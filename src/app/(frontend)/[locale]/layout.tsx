@@ -1,0 +1,78 @@
+import type { Metadata } from 'next'
+import localFont from 'next/font/local'
+import { notFound } from 'next/navigation'
+import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import React from 'react'
+
+import { isRtl, routing } from '@/i18n/routing'
+
+import '../globals.css'
+
+// Self-hosted fonts (OFL) in src/fonts — builds need no network access to Google Fonts.
+const inter = localFont({
+  src: '../../../fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
+  variable: '--font-inter',
+  display: 'swap',
+})
+const instrumentSerif = localFont({
+  src: '../../../fonts/instrument-serif-latin-400-italic.woff2',
+  weight: '400',
+  style: 'italic',
+  variable: '--font-instrument-serif',
+  display: 'swap',
+})
+const plexArabic = localFont({
+  src: [
+    { path: '../../../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', weight: '400' },
+    { path: '../../../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2', weight: '500' },
+    { path: '../../../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-plex-arabic',
+  display: 'swap',
+})
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }))
+}
+
+export async function generateMetadata(props: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await props.params
+  const t = await getTranslations({ locale, namespace: 'Meta' })
+
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+    title: t('title'),
+    description: t('description'),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
+    },
+    // Staging / pre-launch: keep out of search engines until go-live.
+    robots: process.env.SITE_INDEXABLE === 'true' ? undefined : { index: false, follow: false },
+  }
+}
+
+export default async function LocaleLayout(props: {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}) {
+  const { locale } = await props.params
+  if (!hasLocale(routing.locales, locale)) notFound()
+  setRequestLocale(locale)
+
+  return (
+    <html
+      lang={locale}
+      dir={isRtl(locale) ? 'rtl' : 'ltr'}
+      className={`${inter.variable} ${instrumentSerif.variable} ${plexArabic.variable}`}
+    >
+      <body className="bg-forest-950 font-sans text-white antialiased">
+        <NextIntlClientProvider>{props.children}</NextIntlClientProvider>
+      </body>
+    </html>
+  )
+}

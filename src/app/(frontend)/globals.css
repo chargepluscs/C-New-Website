@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/* Charge+ design tokens — palette taken from the logo (see NEW_WEBSITE_PLAN.md §4). */
+@theme {
+  --color-forest-950: #07140b;
+  --color-forest-900: #1b3b21;
+  --color-forest-800: #234d2b;
+  --color-green-500: #22a24a;
+  --color-green-400: #00e070;
+  --color-mint-50: #f2faf4;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-arabic: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang='ar'] body {
+  font-family: var(--font-arabic);
+}
+
+/* Slowly drifting glow blobs behind the hero. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -6%, 0) scale(1.08);
+  }
+}
+
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.55;
+  animation: drift 16s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Background grid of small "+" marks — the Charge+ motif. */
+.plus-grid {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%2300e070' stroke-opacity='.18' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+  }
+}
