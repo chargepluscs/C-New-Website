@@ -8,15 +8,19 @@ import { Container } from '@/components/ui/container'
 import { GlowBlobs, PlusGrid } from '@/components/ui/glow'
 import { Eyebrow } from '@/components/ui/heading'
 import { Typewriter } from '@/components/ui/typewriter'
-import { trustedCompanyCount } from '@/content/home'
+import type { HeroBlock } from '@/payload-types'
 import { routes } from '@/lib/routes'
-import { site, type SocialNetwork, whatsappHref } from '@/lib/site'
+import { getSettings } from '@/lib/settings'
+import type { SocialNetwork } from '@/lib/site'
 
-export async function Hero({ locale }: { locale: string }) {
+export async function Hero({ locale, block }: { locale: string; block?: HeroBlock }) {
   const t = await getTranslations({ locale, namespace: 'Hero' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
-  const words = t.raw('words') as string[]
-  const prefix = t('typedPrefix')
+  const settings = await getSettings(locale)
+  const cmsWords = block?.words?.map((w) => w.word).filter(Boolean) ?? []
+  const words = cmsWords.length ? cmsWords : (t.raw('words') as string[])
+  const prefix = block?.typedPrefix ?? t('typedPrefix')
+  const trustCount = block?.trustCount ?? 0
 
   return (
     <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden bg-forest-950 pt-36 pb-28 text-white sm:pt-40">
@@ -25,11 +29,11 @@ export async function Hero({ locale }: { locale: string }) {
       <PlusMark className="pointer-events-none absolute -end-24 top-1/2 -z-10 hidden size-[34rem] -translate-y-1/2 text-white/[0.035] lg:block" />
 
       <Container className="relative">
-        <Eyebrow tone="dark">{t('eyebrow')}</Eyebrow>
+        <Eyebrow tone="dark">{block?.eyebrow || t('eyebrow')}</Eyebrow>
 
         <h1 className="font-extrabold tracking-tight uppercase rtl:font-bold rtl:tracking-normal">
           <span className="block text-[clamp(2.75rem,10vw,7.5rem)] leading-[0.95]">
-            {t('headline')}
+            {block?.headline || t('headline')}
           </span>
           {/* Fixed-size, contained line: typing never shifts or re-lays-out the rest of the page. */}
           <span className="mt-2 flex h-[1.2em] w-full items-baseline gap-x-3 overflow-hidden text-[clamp(2.1rem,7.6vw,6rem)] leading-[1.15] whitespace-nowrap [contain:strict]">
@@ -43,17 +47,19 @@ export async function Hero({ locale }: { locale: string }) {
             ) : null}
             <Typewriter words={words} className="text-green-400 normal-case ltr:uppercase" />
           </span>
-          <span className="sr-only">{t('srWords')}</span>
+          <span className="sr-only">{block?.srWords || t('srWords')}</span>
         </h1>
 
         <p className="mt-6 max-w-3xl text-2xl text-white/90 ltr:font-serif ltr:italic sm:text-4xl rtl:font-normal rtl:text-green-300">
-          {t('accent')}
+          {block?.accent || t('accent')}
         </p>
-        <p className="mt-6 max-w-xl text-base text-pretty text-white/70 sm:text-lg">{t('body')}</p>
+        <p className="mt-6 max-w-xl text-base text-pretty text-white/70 sm:text-lg">
+          {block?.body || t('body')}
+        </p>
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <ButtonAnchor
-            href={whatsappHref(tc('whatsapp.defaultMessage'))}
+            href={settings.wa(tc('whatsapp.defaultMessage'))}
             variant="whatsapp"
             size="lg"
           >
@@ -66,13 +72,15 @@ export async function Hero({ locale }: { locale: string }) {
           </ButtonLink>
         </div>
 
-        <p className="mt-8 flex items-center gap-2.5 text-sm text-white/65">
-          <span className="relative flex size-2.5">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-60" />
-            <span className="relative inline-flex size-2.5 rounded-full bg-green-400" />
-          </span>
-          {t('trust', { count: trustedCompanyCount })}
-        </p>
+        {trustCount > 0 ? (
+          <p className="mt-8 flex items-center gap-2.5 text-sm text-white/65">
+            <span className="relative flex size-2.5">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-400 opacity-60" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-green-400" />
+            </span>
+            {t('trust', { count: trustCount })}
+          </p>
+        ) : null}
       </Container>
 
       {/* Scroll-down button */}
@@ -94,12 +102,12 @@ export async function Hero({ locale }: { locale: string }) {
         </span>
         <span aria-hidden className="h-12 w-px bg-white/20" />
         <ul className="flex flex-col gap-1">
-          {(Object.keys(site.socials) as SocialNetwork[]).map((n) => {
+          {(Object.keys(settings.socials) as SocialNetwork[]).map((n) => {
             const Icon = socialIcons[n]
             return (
               <li key={n}>
                 <a
-                  href={site.socials[n]}
+                  href={settings.socials[n]}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={socialLabels[n]}

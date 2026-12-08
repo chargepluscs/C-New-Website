@@ -44,9 +44,17 @@ export const viewport: Viewport = {
   colorScheme: 'dark light',
 }
 
+/*
+ * ISR: pages render on their first request, are cached, and are purged when content changes in
+ * the CMS (src/hooks/revalidate.ts) or after REVALIDATE_SECONDS. Nothing is prerendered at build
+ * time, so the build never reads a database — a bundle built on a laptop can't bake in local
+ * content — and a fresh deploy shows the server's own CMS content.
+ */
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }))
+  return []
 }
+export const dynamicParams = true
+export const revalidate = 300 // keep in sync with REVALIDATE_SECONDS in src/lib/cms.ts
 
 export async function generateMetadata(props: {
   params: Promise<{ locale: string }>
@@ -56,7 +64,7 @@ export async function generateMetadata(props: {
 
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
-    title: t('title'),
+    title: { default: t('title'), template: t('titleTemplate') },
     description: t('description'),
     alternates: {
       canonical: `/${locale}`,

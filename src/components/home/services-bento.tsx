@@ -2,7 +2,8 @@ import { ArrowRight } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
 import { PlusMark } from '@/components/brand/plus-mark'
-import { iconMap } from '@/components/icons/icon-map'
+import { headerCopy } from '@/components/blocks/header-copy'
+import { iconFor } from '@/components/icons/icon-map'
 import { BentoGrid, BentoItem } from '@/components/ui/bento'
 import { ButtonLink } from '@/components/ui/button'
 import { IconBadge } from '@/components/ui/card'
@@ -10,39 +11,62 @@ import { PlusGrid } from '@/components/ui/glow'
 import { SectionHeader } from '@/components/ui/heading'
 import { Reveal } from '@/components/ui/reveal'
 import { Section } from '@/components/ui/section'
-import { services } from '@/content/home'
 import { Link } from '@/i18n/navigation'
-import { isLive, routes } from '@/lib/routes'
+import { getServices } from '@/lib/cms'
+import { routes } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import type { ServicesBlock } from '@/payload-types'
 
-export async function ServicesBento({ locale }: { locale: string }) {
+/**
+ * Services bento. Tile sizes come from each service (CMS); the order should fill a 4-column
+ * grid without gaps (lg = 2×2, wide = 2×1). `showAllLink` is off on the /services page itself.
+ */
+export async function ServicesBento({
+  locale,
+  block,
+  showAllLink = true,
+  bare = false,
+}: {
+  locale: string
+  block?: Partial<ServicesBlock>
+  showAllLink?: boolean
+  /** Grid only, no section heading (when the page hero already says it). */
+  bare?: boolean
+}) {
   const t = await getTranslations({ locale, namespace: 'Services' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
+  const services = await getServices(locale)
+  if (!services.length) return null
+  const h = headerCopy(block, t)
 
   return (
     <Section id="services" tone="mint">
-      <SectionHeader
-        eyebrow={t('eyebrow')}
-        lead={t('lead')}
-        accent={t('accent')}
-        lede={t('lede')}
-        action={
-          isLive(routes.services) ? (
-            <ButtonLink href={routes.services} variant="outline-dark">
-              {t('cta')}
-            </ButtonLink>
-          ) : null
-        }
-      />
+      {bare ? (
+        <h2 className="sr-only">{h.eyebrow}</h2>
+      ) : (
+        <SectionHeader
+          eyebrow={h.eyebrow}
+          lead={h.lead}
+          accent={h.accent}
+          lede={h.lede}
+          action={
+            showAllLink ? (
+              <ButtonLink href={routes.services} variant="outline-dark">
+                {t('cta')}
+              </ButtonLink>
+            ) : null
+          }
+        />
+      )}
 
       <BentoGrid>
         {services.map((s, i) => {
-          const Icon = iconMap[s.icon]
-          const dark = s.featured
-          const href = routes.service(s.id)
-          const points = s.featured ? (t.raw(`items.${s.id}.points`) as string[]) : []
+          const Icon = iconFor(s.icon)
+          const dark = Boolean(s.featured)
+          const size = s.size ?? 'sm'
+          const points = dark ? (s.points?.map((p) => p.text) ?? []) : []
           return (
-            <BentoItem key={s.id} size={s.size}>
+            <BentoItem key={s.id} size={size}>
               <Reveal delay={(i % 4) * 70} className="h-full">
                 <article
                   className={cn(
@@ -50,7 +74,7 @@ export async function ServicesBento({ locale }: { locale: string }) {
                     dark
                       ? 'bg-forest-950 text-white hover:shadow-glow'
                       : 'border border-mint-200 bg-white shadow-soft hover:-translate-y-1 hover:border-green-500/40 hover:shadow-lg',
-                    s.size === 'wide' && 'sm:flex-row sm:items-start sm:gap-6',
+                    size === 'wide' && 'sm:flex-row sm:items-start sm:gap-6',
                   )}
                 >
                   {dark ? (
@@ -73,7 +97,7 @@ export async function ServicesBento({ locale }: { locale: string }) {
                       'flex flex-1 flex-col',
                       dark
                         ? 'mt-8 justify-end lg:mt-auto lg:pt-16'
-                        : s.size === 'wide'
+                        : size === 'wide'
                           ? 'mt-5 sm:mt-0'
                           : 'mt-5',
                     )}
@@ -84,17 +108,13 @@ export async function ServicesBento({ locale }: { locale: string }) {
                         dark ? 'text-2xl text-white sm:text-3xl' : 'text-lg text-forest-900',
                       )}
                     >
-                      {/* Stretched link: the whole card is clickable once service pages exist. */}
-                      {isLive(href) ? (
-                        <Link
-                          href={href}
-                          className="after:absolute after:inset-0 after:content-['']"
-                        >
-                          {t(`items.${s.id}.title`)}
-                        </Link>
-                      ) : (
-                        t(`items.${s.id}.title`)
-                      )}
+                      {/* Stretched link: the whole card is clickable. */}
+                      <Link
+                        href={routes.service(s.slug)}
+                        className="after:absolute after:inset-0 after:content-['']"
+                      >
+                        {s.title}
+                      </Link>
                     </h3>
                     <p
                       className={cn(
@@ -102,7 +122,7 @@ export async function ServicesBento({ locale }: { locale: string }) {
                         dark ? 'max-w-md text-white/70' : 'text-slate-600',
                       )}
                     >
-                      {t(`items.${s.id}.body`)}
+                      {s.summary}
                     </p>
                     {points.length ? (
                       <ul className="mt-6 grid gap-2.5 sm:grid-cols-2">
@@ -114,18 +134,16 @@ export async function ServicesBento({ locale }: { locale: string }) {
                         ))}
                       </ul>
                     ) : null}
-                    {isLive(href) ? (
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold',
-                          dark ? 'text-green-400' : 'text-green-600',
-                        )}
-                      >
-                        {tc('learnMore')}
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
-                      </span>
-                    ) : null}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold',
+                        dark ? 'text-green-400' : 'text-green-600',
+                      )}
+                    >
+                      {tc('learnMore')}
+                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
+                    </span>
                   </div>
                 </article>
               </Reveal>

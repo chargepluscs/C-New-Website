@@ -1,10 +1,14 @@
 import {
+  Award,
   Boxes,
   Building2,
   Cctv,
+  Clock,
+  Cloud,
   Factory,
   HardHat,
   Headset,
+  Laptop,
   LifeBuoy,
   type LucideIcon,
   Network,
@@ -13,14 +17,20 @@ import {
   ShieldCheck,
   ShieldHalf,
   Stethoscope,
+  Target,
+  Users,
   Wrench,
 } from 'lucide-react'
 
+import type { IconName } from './icon-names'
+
+export type { IconName } from './icon-names'
+
 /**
- * Icons referenced by name from content data (and, in Phase 2, from a CMS select field).
+ * Icons referenced by name from CMS select fields (names in icon-names.ts).
  * Only icons listed here end up in the bundle.
  */
-export const iconMap = {
+export const iconMap: Record<IconName, LucideIcon> = {
   boxes: Boxes,
   building: Building2,
   cctv: Cctv,
@@ -35,6 +45,14 @@ export const iconMap = {
   shield: ShieldHalf,
   shieldCheck: ShieldCheck,
   wrench: Wrench,
-} satisfies Record<string, LucideIcon>
+  laptop: Laptop,
+  cloud: Cloud,
+  users: Users,
+  award: Award,
+  clock: Clock,
+  target: Target,
+}
 
-export type IconName = keyof typeof iconMap
+/** Lookup that tolerates unknown / empty names coming from the CMS. */
+export const iconFor = (name?: string | null): LucideIcon =>
+  (name && iconMap[name as IconName]) || Boxes

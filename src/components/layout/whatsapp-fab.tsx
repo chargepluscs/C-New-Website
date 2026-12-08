@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { WhatsAppIcon } from '@/components/icons/social'
-import { whatsappHref } from '@/lib/site'
+import { getSettings } from '@/lib/settings'
 
 /**
  * Floating WhatsApp button, bottom-end (right in EN, left in AR).
@@ -9,9 +9,10 @@ import { whatsappHref } from '@/lib/site'
  */
 export async function WhatsAppFab({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Common.whatsapp' })
+  const settings = await getSettings(locale)
   return (
     <a
-      href={whatsappHref(t('defaultMessage'))}
+      href={settings.wa(t('defaultMessage'))}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('fabLabel')}

@@ -1,34 +1,35 @@
 /**
- * Internal routes in one place.
- *
- * Phase 1 ships only the homepage, so routes whose pages arrive in Phase 2/3 point at the
- * matching homepage section for now. When a page lands, change its entry here — every link
- * on the site follows. (Target route in the trailing comment.)
+ * Internal routes in one place. Routes still waiting for their Phase 3 page point at the
+ * matching homepage section; `isLive` hides "see all" links to those.
  */
 export const routes = {
   home: '/',
-  services: '/#services', // /services
-  service: (_slug: string) => '/#services', // /services/[slug]
-  industries: '/#industries', // /industries
-  industry: (_slug: string) => '/#industries', // /industries/[slug]
-  caseStudies: '/#case-studies', // /case-studies
-  caseStudy: (_slug: string) => '/#case-studies', // /case-studies/[slug]
-  plans: '/#plans', // /plans
-  insights: '/#insights', // /insights
-  insight: (_slug: string) => '/#insights', // /insights/[slug]
-  resources: '/#insights', // /resources
+  services: '/services',
+  service: (slug: string) => `/services/${slug}`,
+  industries: '/industries',
+  industry: (slug: string) => `/industries/${slug}`,
+  caseStudies: '/case-studies',
+  caseStudy: (slug: string) => `/case-studies/${slug}`,
+  plans: '/plans',
+  products: '/products',
+  product: (slug: string) => `/products/${slug}`,
+  insights: '/insights',
+  insight: (slug: string) => `/insights/${slug}`,
+  resources: '/#insights', // /resources (Phase 3: gated guides)
   healthCheck: '/#health-check', // /it-health-check (Phase 3)
   assessment: '/#get-started', // /free-it-assessment (Phase 3)
-  about: '/#results', // /about
-  careers: '/#get-started', // /careers
-  contact: '/#get-started', // /contact
-  privacy: '/', // /privacy
-  terms: '/', // /terms
+  about: '/about',
+  careers: '/careers',
+  contact: '/contact',
+  privacy: '/privacy',
+  terms: '/terms',
 } as const
 
 /**
  * True once a route points at its own page rather than a homepage anchor. "See all"-style
- * links and per-item detail links render only for live routes, so Phase 1 has no links that
- * just jump back to the section they sit in.
+ * links render only for live routes, so no link just jumps back to the section it sits in.
  */
 export const isLive = (href: string) => !href.startsWith('/#')
+
+/** External (absolute) URL? */
+export const isExternal = (href: string) => /^https?:\/\//.test(href)

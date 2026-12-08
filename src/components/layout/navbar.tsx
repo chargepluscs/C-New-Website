@@ -1,43 +1,68 @@
 import { getTranslations } from 'next-intl/server'
 
-import { industries, services } from '@/content/home'
+import { getHeader, getIndustries, getServices } from '@/lib/cms'
 import { routes } from '@/lib/routes'
-import { site } from '@/lib/site'
+import { getSettings } from '@/lib/settings'
+import type { Header } from '@/payload-types'
 
 import { NavbarClient, type NavGroup, type NavLink } from './navbar-client'
 
-/** Server wrapper: resolves all labels so no message catalogue ships to the browser. */
+type Item = NonNullable<Header['navItems']>[number]
+
+/** Server wrapper: resolves labels and menu data so no message catalogue ships to the browser. */
 export async function Navbar({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Common' })
-  const ts = await getTranslations({ locale, namespace: 'Services.items' })
-  const ti = await getTranslations({ locale, namespace: 'Industries.items' })
+  const [header, services, industries, settings] = await Promise.all([
+    getHeader(locale).catch(() => null),
+    getServices(locale).catch(() => []),
+    getIndustries(locale).catch(() => []),
+    getSettings(locale),
+  ])
 
-  const items: (NavLink | NavGroup)[] = [
+  const submenus = {
+    services: services.map((s) => ({ label: s.title, href: routes.service(s.slug) })),
+    industries: industries.map((i) => ({ label: i.title, href: routes.industry(i.slug) })),
+  }
+
+  // Default menu (used while the Header global is empty).
+  const defaults: Item[] = [
     {
       label: t('nav.services'),
       href: routes.services,
+      submenu: 'services',
       allLabel: t('nav.allServices'),
-      children: services.map((s) => ({ label: ts(`${s.id}.title`), href: routes.service(s.id) })),
     },
     {
       label: t('nav.industries'),
       href: routes.industries,
+      submenu: 'industries',
       allLabel: t('nav.allIndustries'),
-      children: industries.map((i) => ({
-        label: ti(`${i.id}.title`),
-        href: routes.industry(i.id),
-      })),
     },
     { label: t('nav.plans'), href: routes.plans },
     { label: t('nav.caseStudies'), href: routes.caseStudies },
     { label: t('nav.insights'), href: routes.insights },
   ]
+  const source = header?.navItems?.length ? header.navItems : defaults
+
+  const items: (NavLink | NavGroup)[] = source.map((item) => {
+    const children = item.submenu && item.submenu !== 'none' ? submenus[item.submenu] : null
+    return children?.length
+      ? { label: item.label, href: item.href, allLabel: item.allLabel || item.label, children }
+      : { label: item.label, href: item.href }
+  })
 
   return (
     <NavbarClient
       items={items}
-      portal={{ label: t('nav.clientPortal'), href: site.clientPortalUrl }}
-      cta={{ label: t('cta.assessment'), href: routes.assessment }}
+      portal={
+        header?.showClientPortal === false
+          ? null
+          : { label: t('nav.clientPortal'), href: settings.clientPortalUrl }
+      }
+      cta={{
+        label: header?.cta?.label || t('cta.assessment'),
+        href: header?.cta?.href || routes.assessment,
+      }}
       labels={{
         home: t('homeLabel'),
         open: t('openMenu'),

@@ -5,7 +5,9 @@ import { ButtonAnchor } from '@/components/ui/button'
 import { GlowBlobs } from '@/components/ui/glow'
 import { Eyebrow, Heading, Lede } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
-import { whatsappHref } from '@/lib/site'
+import { headerCopy } from '@/components/blocks/header-copy'
+import { getSettings } from '@/lib/settings'
+import type { HealthCheckBlock } from '@/payload-types'
 
 const checks = [
   { id: 'backups', ok: true },
@@ -16,9 +18,17 @@ const checks = [
 
 const SCORE = 72 // illustrative only
 
-export async function HealthCheck({ locale }: { locale: string }) {
+export async function HealthCheck({
+  locale,
+  block,
+}: {
+  locale: string
+  block?: Partial<HealthCheckBlock>
+}) {
   const t = await getTranslations({ locale, namespace: 'HealthCheck' })
   const tw = await getTranslations({ locale, namespace: 'Common.whatsapp' })
+  const settings = await getSettings(locale)
+  const h = headerCopy(block, t)
   const circumference = 2 * Math.PI * 52
 
   return (
@@ -40,11 +50,11 @@ export async function HealthCheck({ locale }: { locale: string }) {
       />
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
         <div>
-          <Eyebrow tone="dark">{t('eyebrow')}</Eyebrow>
-          <Heading tone="dark" size="lg" lead={t('lead')} accent={t('accent')} accentBreak />
-          <Lede tone="dark">{t('body')}</Lede>
+          <Eyebrow tone="dark">{h.eyebrow}</Eyebrow>
+          <Heading tone="dark" size="lg" lead={h.lead} accent={h.accent} accentBreak />
+          <Lede tone="dark">{block?.lede || t('body')}</Lede>
           {/* Phase 3: link to /it-health-check (the interactive quiz). Until then it opens WhatsApp. */}
-          <ButtonAnchor href={whatsappHref(tw('healthCheckMessage'))} size="lg" className="mt-9">
+          <ButtonAnchor href={settings.wa(tw('healthCheckMessage'))} size="lg" className="mt-9">
             {t('cta')}
             <ArrowRight
               aria-hidden

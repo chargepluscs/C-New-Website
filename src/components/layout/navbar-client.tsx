@@ -35,7 +35,7 @@ export function NavbarClient({
   labels,
 }: {
   items: (NavLink | NavGroup)[]
-  portal: NavLink
+  portal: NavLink | null
   cta: NavLink
   labels: Labels
 }) {
@@ -104,18 +104,20 @@ export function NavbarClient({
                 </li>
               ),
             )}
-            <li>
-              <a
-                href={portal.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white"
-              >
-                {portal.label}
-                <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
-                <span className="sr-only">({labels.external})</span>
-              </a>
-            </li>
+            {portal ? (
+              <li>
+                <a
+                  href={portal.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white"
+                >
+                  {portal.label}
+                  <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
+                  <span className="sr-only">({labels.external})</span>
+                </a>
+              </li>
+            ) : null}
           </ul>
         </nav>
 
@@ -178,18 +180,20 @@ export function NavbarClient({
                 ) : null}
               </li>
             ))}
-            <li>
-              <a
-                href={portal.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
-              >
-                {portal.label}
-                <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                <span className="sr-only">({labels.external})</span>
-              </a>
-            </li>
+            {portal ? (
+              <li>
+                <a
+                  href={portal.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
+                >
+                  {portal.label}
+                  <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                  <span className="sr-only">({labels.external})</span>
+                </a>
+              </li>
+            ) : null}
           </ul>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 px-1 pt-4">

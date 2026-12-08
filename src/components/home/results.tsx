@@ -1,13 +1,18 @@
 import { getTranslations } from 'next-intl/server'
 
+import { headerCopy } from '@/components/blocks/header-copy'
 import { Counter } from '@/components/ui/counter'
 import { GlowBlobs, PlusGrid } from '@/components/ui/glow'
 import { Eyebrow, Heading } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
-import { stats } from '@/content/home'
+import type { StatsBlock } from '@/payload-types'
 
-export async function Results({ locale }: { locale: string }) {
+export async function Results({ locale, block }: { locale: string; block?: StatsBlock }) {
   const t = await getTranslations({ locale, namespace: 'Results' })
+  const stats = block?.items ?? []
+  if (!stats.length) return null
+  const h = headerCopy(block, t)
+  const cols = stats.length >= 5 ? 'lg:grid-cols-5' : stats.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
   return (
     <Section id="results" tone="dark" className="overflow-hidden">
       <GlowBlobs
@@ -27,21 +32,23 @@ export async function Results({ locale }: { locale: string }) {
       />
       <PlusGrid className="mask-radial" />
       <div className="mb-14 text-center">
-        <Eyebrow tone="dark">{t('eyebrow')}</Eyebrow>
-        <Heading tone="dark" lead={t('lead')} accent={t('accent')} align="center" />
+        {h.eyebrow ? <Eyebrow tone="dark">{h.eyebrow}</Eyebrow> : null}
+        <Heading tone="dark" lead={h.lead} accent={h.accent} align="center" />
       </div>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 lg:grid-cols-5">
+      <dl
+        className={`grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 ${cols}`}
+      >
         {stats.map((s, i) => (
           <div
-            key={s.id}
-            className={`flex flex-col-reverse gap-2 bg-forest-950/90 px-5 py-8 text-center sm:px-6 sm:py-10 ${i === stats.length - 1 ? 'col-span-2 lg:col-span-1' : ''}`}
+            key={s.id ?? i}
+            className={`flex flex-col-reverse gap-2 bg-forest-950/90 px-5 py-8 text-center sm:px-6 sm:py-10 ${i === stats.length - 1 && stats.length % 2 === 1 ? 'col-span-2 lg:col-span-1' : ''}`}
           >
-            <dt className="text-sm text-white/65">{t(`items.${s.id}.label`)}</dt>
+            <dt className="text-sm text-white/65">{s.label}</dt>
             <dd className="text-4xl font-extrabold tracking-tight text-green-400 sm:text-5xl">
               <Counter
                 value={s.value}
-                decimals={s.decimals}
-                suffix={t(`items.${s.id}.suffix`)}
+                decimals={s.decimals ?? 0}
+                suffix={s.suffix ?? ''}
                 locale={locale}
               />
             </dd>

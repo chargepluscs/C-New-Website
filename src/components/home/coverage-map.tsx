@@ -1,9 +1,11 @@
 import { MapPin } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
+import { headerCopy } from '@/components/blocks/header-copy'
 import { SectionHeader } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
-import { cities } from '@/content/home'
+import { getSettings, type Office } from '@/lib/settings'
+import type { CoverageBlock } from '@/payload-types'
 
 /*
  * Dotted map of Egypt + the Arabian Peninsula. Land is a set of hand-simplified outlines
@@ -97,14 +99,39 @@ const IRAN = poly([
   [60.2, 33.6],
 ])
 
-export async function CoverageMap({ locale }: { locale: string }) {
+export async function CoverageMap({
+  locale,
+  block,
+  offices: given,
+  showList = true,
+}: {
+  locale: string
+  block?: Partial<CoverageBlock>
+  offices?: Office[]
+  showList?: boolean
+}) {
   const t = await getTranslations({ locale, namespace: 'Coverage' })
-  const pts = Object.fromEntries(cities.map((c) => [c.id, xy(c.lon, c.lat)]))
+  const offices = given ?? (await getSettings(locale)).offices
+  if (!offices.length) return null
+  const h = headerCopy(block, t)
+  const pts = offices.map((o) => xy(o.lon, o.lat))
+  const hqIndex = Math.max(
+    0,
+    offices.findIndex((o) => o.hq),
+  )
   const route = (a: readonly [number, number], b: readonly [number, number]) => {
     const mx = (a[0] + b[0]) / 2
     const my = Math.min(a[1], b[1]) - 60
     return `M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}`
   }
+  // Arcs from the headquarters to every office, plus a faint arc between neighbours.
+  const arcs = pts.flatMap((p, i) => {
+    const out: { d: string; faint?: boolean }[] = []
+    if (i !== hqIndex) out.push({ d: route(pts[hqIndex]!, p) })
+    if (i > 0 && i - 1 !== hqIndex && i !== hqIndex) out.push({ d: route(pts[i - 1]!, p), faint: true })
+    return out
+  })
+  const mapLabel = t('mapLabel', { cities: offices.map((o) => o.city).join(', ') })
 
   return (
     <Section id="coverage" tone="dark" className="overflow-hidden">
@@ -112,38 +139,35 @@ export async function CoverageMap({ locale }: { locale: string }) {
         <div className="lg:col-span-2">
           <SectionHeader
             tone="dark"
-            eyebrow={t('eyebrow')}
-            lead={t('lead')}
-            accent={t('accent')}
-            lede={t('lede')}
+            eyebrow={h.eyebrow}
+            lead={h.lead}
+            accent={h.accent}
+            lede={h.lede}
             className="mb-10 sm:mb-10"
           />
-          <ul className="space-y-3">
-            {cities.map((c) => (
-              <li
-                key={c.id}
-                className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"
-              >
-                <span className="grid size-10 place-items-center rounded-full bg-green-400/10 text-green-400">
-                  <MapPin aria-hidden className="size-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-white">{t(`cities.${c.id}.name`)}</span>
-                  <span className="block text-sm text-white/65">{t(`cities.${c.id}.role`)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          {showList ? (
+            <ul className="space-y-3">
+              {offices.map((o) => (
+                <li
+                  key={o.city}
+                  className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"
+                >
+                  <span className="grid size-10 place-items-center rounded-full bg-green-400/10 text-green-400">
+                    <MapPin aria-hidden className="size-5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-white">{o.city}</span>
+                    <span className="block text-sm text-white/65">{o.role}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
 
         <figure dir="ltr" className="relative lg:col-span-3">
           {/* The map is geographic, so it is never mirrored in RTL. */}
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            role="img"
-            aria-label={t('mapLabel')}
-            className="h-auto w-full"
-          >
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={mapLabel} className="h-auto w-full">
             <defs>
               <pattern id="map-dots" width="9" height="9" patternUnits="userSpaceOnUse">
                 <circle cx="4.5" cy="4.5" r="1.9" fill="rgb(255 255 255 / 0.22)" />
@@ -165,20 +189,20 @@ export async function CoverageMap({ locale }: { locale: string }) {
               strokeDasharray="5 6"
               strokeOpacity="0.7"
             >
-              <path d={route(pts.cairo!, pts.riyadh!)} />
-              <path d={route(pts.riyadh!, pts.dubai!)} />
-              <path d={route(pts.cairo!, pts.dubai!)} strokeOpacity="0.35" />
+              {arcs.map((a, i) => (
+                <path key={i} d={a.d} strokeOpacity={a.faint ? 0.35 : undefined} />
+              ))}
             </g>
-            {cities.map((c) => {
-              const [x, y] = pts[c.id]!
+            {offices.map((o, i) => {
+              const [x, y] = pts[i]!
               return (
-                <g key={c.id}>
-                  <circle cx={x} cy={y} r={c.hq ? 42 : 30} fill="url(#pin-glow)" />
-                  <circle cx={x} cy={y} r={c.hq ? 8 : 6} fill="var(--color-green-400)" />
+                <g key={o.city}>
+                  <circle cx={x} cy={y} r={o.hq ? 42 : 30} fill="url(#pin-glow)" />
+                  <circle cx={x} cy={y} r={o.hq ? 8 : 6} fill="var(--color-green-400)" />
                   <circle
                     cx={x}
                     cy={y}
-                    r={c.hq ? 14 : 11}
+                    r={o.hq ? 14 : 11}
                     fill="none"
                     stroke="var(--color-green-400)"
                     strokeOpacity="0.5"
@@ -186,12 +210,12 @@ export async function CoverageMap({ locale }: { locale: string }) {
                   />
                   <text
                     x={x}
-                    y={y + (c.hq ? -26 : 36)}
+                    y={y + (o.hq ? -26 : 36)}
                     textAnchor="middle"
                     className="fill-white text-[22px] font-semibold"
                     style={{ fontFamily: locale === 'ar' ? 'var(--font-arabic)' : undefined }}
                   >
-                    {t(`cities.${c.id}.name`)}
+                    {o.city}
                   </text>
                 </g>
               )

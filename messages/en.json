@@ -1,7 +1,8 @@
 {
   "Meta": {
     "title": "Charge+ | Full Stack IT for SMEs in Egypt & the Gulf",
-    "description": "Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses in Egypt, Saudi Arabia and the UAE. One accountable partner for all your IT."
+    "description": "Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses in Egypt, Saudi Arabia and the UAE. One accountable partner for all your IT.",
+    "titleTemplate": "%s | Charge+"
   },
   "Common": {
     "skipToContent": "Skip to content",
@@ -23,7 +24,8 @@
       "insights": "Insights",
       "clientPortal": "Client portal",
       "allServices": "All services",
-      "allIndustries": "All industries"
+      "allIndustries": "All industries",
+      "products": "Products"
     },
     "cta": {
       "whatsapp": "Talk on WhatsApp",
@@ -35,7 +37,18 @@
       "assessmentMessage": "Hi Charge+, I'd like to book a free IT assessment.",
       "healthCheckMessage": "Hi Charge+, I'd like to do the IT health check.",
       "planMessage": "Hi Charge+, I'd like a quote for the {plan} plan.",
-      "guideMessage": "Hi Charge+, please send me the guide: {guide}"
+      "guideMessage": "Hi Charge+, please send me the guide: {guide}",
+      "interestMessage": "Hi Charge+, I'm interested in {item} — {url}",
+      "productMessage": "Hi Charge+, I'd like to buy {product} — {url}",
+      "productsMessage": "Hi Charge+, I'm looking for IT hardware. Can you help?"
+    },
+    "home": "Home",
+    "breadcrumbs": "Breadcrumb",
+    "filters": {
+      "label": "Filter the list",
+      "results": "Showing {count}",
+      "empty": "Nothing matches these filters yet. Try another combination.",
+      "reset": "Clear filters"
     }
   },
   "Announcement": {
@@ -47,7 +60,13 @@
     "eyebrow": "Managed IT · Egypt & the Gulf",
     "headline": "Full stack IT",
     "typedPrefix": "for your",
-    "words": ["Network", "Security", "Cameras", "Help Desk", "ERP"],
+    "words": [
+      "Network",
+      "Security",
+      "Cameras",
+      "Help Desk",
+      "ERP"
+    ],
     "srWords": "for your network, security, cameras, help desk and ERP",
     "accent": "one accountable partner for all your IT.",
     "body": "From the network cable to the help desk ticket, we design, run and secure the IT of growing businesses in Egypt, Saudi Arabia and the UAE, so your team can get on with the work.",
@@ -62,156 +81,32 @@
     "eyebrow": "Start here",
     "lead": "What do you",
     "accent": "need?",
-    "lede": "Pick the closest match and we'll take it from there.",
-    "items": {
-      "support": {
-        "title": "Need ongoing IT support?",
-        "body": "A monthly plan with a help desk, on-site engineers and proactive monitoring, for one predictable fee.",
-        "cta": "See managed IT plans"
-      },
-      "new-office": {
-        "title": "Opening a new office?",
-        "body": "Network, Wi-Fi, devices, cameras and phones, designed and installed in days, not months.",
-        "cta": "Plan your IT setup"
-      },
-      "cameras": {
-        "title": "Cameras & access control?",
-        "body": "IP cameras, recorders and door access for offices, warehouses and sites, installed and maintained.",
-        "cta": "Explore surveillance"
-      },
-      "security": {
-        "title": "Worried about security?",
-        "body": "Firewalls, endpoint protection, backups and email security that keep attackers and accidents out.",
-        "cta": "Secure your business"
-      }
-    }
+    "lede": "Pick the closest match and we'll take it from there."
   },
   "Services": {
     "eyebrow": "Services",
     "lead": "Everything IT.",
     "accent": "One team.",
     "lede": "Eight service lines that work together, so nothing falls between vendors.",
-    "cta": "All services",
-    "items": {
-      "managed-it": {
-        "title": "IT Outsourcing & Managed Services",
-        "body": "Your complete IT department, not just support. We run your systems day to day and plan what comes next.",
-        "points": ["Help desk and on-site engineers", "24/7 monitoring and patching", "Asset and licence management", "Monthly reports and IT roadmap"]
-      },
-      "cybersecurity": {
-        "title": "Cybersecurity & Data Protection",
-        "body": "Layered protection sized for SMEs: from the firewall to the inbox to the backup you hope you never need.",
-        "points": ["Next-gen firewalls and VPN", "Endpoint protection (EDR)", "Email security and phishing defence", "Backup and disaster recovery"]
-      },
-      "network": {
-        "title": "Network Services",
-        "body": "Structured cabling, switching, Wi-Fi and site-to-site links that stay fast and stable."
-      },
-      "surveillance": {
-        "title": "Surveillance & Access Control",
-        "body": "IP cameras, NVRs and door access, with remote viewing on your phone."
-      },
-      "help-desk": {
-        "title": "Technical Support & Help Desk",
-        "body": "One number for every IT problem, with tickets you can follow in our client portal."
-      },
-      "call-center": {
-        "title": "Call Center Solutions",
-        "body": "IP telephony, headsets and contact-center software, ready for your agents."
-      },
-      "erp-crm": {
-        "title": "ERP & CRM Software",
-        "body": "Odoo and business systems, set up around how your company actually works."
-      },
-      "maintenance": {
-        "title": "Hardware & Software Maintenance",
-        "body": "Preventive maintenance, repairs and licensing for every device you own."
-      }
-    }
+    "cta": "All services"
   },
   "Results": {
     "eyebrow": "Results",
     "lead": "Numbers that",
-    "accent": "keep us honest.",
-    "items": {
-      "clients": { "label": "Companies served", "suffix": "+" },
-      "devices": { "label": "Devices under management", "suffix": "+" },
-      "response": { "label": "Average first response", "suffix": " min" },
-      "uptime": { "label": "Uptime on managed sites", "suffix": "%" },
-      "years": { "label": "Years in business", "suffix": "+" }
-    }
+    "accent": "keep us honest."
   },
   "CaseStudies": {
     "eyebrow": "Case studies",
     "lead": "Real projects.",
     "accent": "Measurable results.",
     "cta": "All case studies",
-    "read": "Read the story",
-    "items": {
-      "rmg": {
-        "client": "RMG Group",
-        "industry": "Supplying & contracting",
-        "metric": "EGP 246K",
-        "metricLabel": "saved a year vs. an in-house IT hire",
-        "title": "From IT chaos to a fully managed infrastructure",
-        "detail": "95% uptime · 37 computers · 28 users"
-      },
-      "evaco": {
-        "client": "Evaco",
-        "industry": "Manufacturing",
-        "metric": "77",
-        "metricLabel": "IP cameras installed in 10 days",
-        "title": "Plant-wide surveillance, live in under two weeks",
-        "detail": "Cameras · NVRs · remote viewing"
-      },
-      "euronox": {
-        "client": "Euronox",
-        "industry": "Trading",
-        "metric": "10 days",
-        "metricLabel": "to full IT for offices in Cairo and Dubai",
-        "title": "Two offices, two countries, one IT rollout",
-        "detail": "Network · devices · email · security"
-      },
-      "canon-medical": {
-        "client": "Canon Medical",
-        "industry": "Medical",
-        "metric": "12 hours",
-        "metricLabel": "to deploy 32 cameras and 30 laptops",
-        "title": "An overnight deployment for a medical leader",
-        "detail": "Surveillance · laptops · imaging"
-      },
-      "holoul-al-bayan": {
-        "client": "Holoul Al Bayan",
-        "industry": "Call center",
-        "metric": "25 seats",
-        "metricLabel": "live in Cairo and Riyadh in 10 days",
-        "title": "A complete call center, from zero, in 10 days",
-        "detail": "IP telephony · network · workstations"
-      }
-    }
+    "read": "Read the story"
   },
   "Industries": {
     "eyebrow": "Industries",
     "lead": "Built for how",
     "accent": "your sector works.",
-    "items": {
-      "manufacturing": {
-        "title": "Manufacturing",
-        "body": "Plant networks, camera coverage and ERP that keep production lines and warehouses connected."
-      },
-      "medical": {
-        "title": "Medical",
-        "body": "Reliable systems and protected patient data for clinics, labs and medical suppliers."
-      },
-      "call-centers": {
-        "title": "Call centers",
-        "body": "Seats, telephony and uptime engineered for agents who can't afford to drop a call."
-      },
-      "contracting": {
-        "title": "Contracting",
-        "body": "Head office, site offices and cameras, set up fast and moved with every new project."
-      }
-    }
+    "cta": "All industries"
   },
   "Plans": {
     "eyebrow": "Managed IT plans",
@@ -224,23 +119,7 @@
     "cta": "Get a quote",
     "compare": "Compare all plans",
     "popular": "Most popular",
-    "items": {
-      "essential": {
-        "name": "Essential",
-        "for": "Small offices, up to 15 users",
-        "features": ["Remote help desk, business hours", "Monitoring and patching", "Antivirus and backup checks", "Quarterly health report"]
-      },
-      "core": {
-        "name": "CORE+",
-        "for": "Growing teams, 15 to 75 users",
-        "features": ["Everything in Essential", "Scheduled on-site engineer visits", "Endpoint protection (EDR)", "Network and firewall management", "Monthly report and IT roadmap"]
-      },
-      "premium": {
-        "name": "Premium",
-        "for": "Multi-site and regulated businesses",
-        "features": ["Everything in CORE+", "Extended hours and priority SLA", "Email security and phishing training", "Disaster-recovery testing", "Dedicated IT lead"]
-      }
-    }
+    "currency": "EGP"
   },
   "HealthCheck": {
     "eyebrow": "2-minute check",
@@ -259,24 +138,7 @@
   "Testimonials": {
     "eyebrow": "Testimonials",
     "lead": "What clients",
-    "accent": "say about us.",
-    "items": {
-      "t1": {
-        "quote": "We stopped thinking about IT. Problems get fixed before we notice them, and the monthly report tells us exactly where our money goes.",
-        "name": "Operations Manager",
-        "company": "Contracting company, Cairo"
-      },
-      "t2": {
-        "quote": "They took our new office from bare walls to a working network, cameras and phones in a week. Every cable is labelled.",
-        "name": "Managing Director",
-        "company": "Trading company, Cairo & Dubai"
-      },
-      "t3": {
-        "quote": "Our agents were taking calls in Cairo and Riyadh on day ten, exactly as promised.",
-        "name": "Call Center Director",
-        "company": "Customer service provider"
-      }
-    }
+    "accent": "say about us."
   },
   "Partners": {
     "eyebrow": "Partners & certifications",
@@ -289,12 +151,7 @@
     "lead": "On the ground in",
     "accent": "Cairo, Riyadh & Dubai.",
     "lede": "Our engineers work on site across Greater Cairo and travel with your projects to Saudi Arabia and the UAE. Remote support covers every office you open.",
-    "mapLabel": "Map of Egypt and the Gulf showing Charge+ locations in Cairo, Riyadh and Dubai",
-    "cities": {
-      "cairo": { "name": "Cairo", "role": "Headquarters · on-site team" },
-      "riyadh": { "name": "Riyadh", "role": "Projects & remote support" },
-      "dubai": { "name": "Dubai", "role": "Projects & remote support" }
-    }
+    "mapLabel": "Map of Egypt and the Gulf showing Charge+ locations: {cities}"
   },
   "Insights": {
     "eyebrow": "Insights",
@@ -303,34 +160,7 @@
     "cta": "All insights",
     "minRead": "{minutes} min read",
     "guidesTitle": "Free guides",
-    "guideCta": "Get the guide",
-    "posts": {
-      "email-authentication": {
-        "category": "Security",
-        "title": "Is your business email ready for SPF, DKIM and DMARC?",
-        "excerpt": "Why your invoices land in spam, and the three DNS records that fix it."
-      },
-      "managed-vs-in-house": {
-        "category": "Managed IT",
-        "title": "Managed IT vs. an in-house hire: the real cost for an SME",
-        "excerpt": "Salary is only the start. We add up what a single IT employee really costs."
-      },
-      "ip-camera-questions": {
-        "category": "Surveillance",
-        "title": "Buying IP cameras? Seven questions to ask first",
-        "excerpt": "Resolution, storage, night vision and who can watch: decide before you drill."
-      }
-    },
-    "guides": {
-      "security-checklist": {
-        "title": "The SME cybersecurity checklist",
-        "body": "25 checks you can run this week, no IT team required."
-      },
-      "new-office": {
-        "title": "New office IT setup guide",
-        "body": "A step-by-step plan from floor plan to first login."
-      }
-    }
+    "guideCta": "Get the guide"
   },
   "FinalCta": {
     "lead": "Let's take IT",
@@ -356,5 +186,162 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "social": "Charge+ on social media"
+  },
+  "Faq": {
+    "eyebrow": "FAQ",
+    "lead": "Questions,",
+    "accent": "answered.",
+    "lede": "Can't find yours? Ask us on WhatsApp."
+  },
+  "Team": {
+    "eyebrow": "Our team",
+    "lead": "The people",
+    "accent": "behind your IT."
+  },
+  "Careers": {
+    "eyebrow": "Open roles",
+    "lead": "Join the",
+    "accent": "team.",
+    "lede": "We hire engineers who like solving problems for real businesses.",
+    "types": {
+      "full-time": "Full-time",
+      "part-time": "Part-time",
+      "contract": "Contract",
+      "internship": "Internship"
+    },
+    "details": "View role",
+    "applySubject": "Application: {role}",
+    "applyEmail": "Apply by email",
+    "applyWhatsapp": "Hi Charge+, I'd like to apply for the {role} role.",
+    "applyWhatsappLabel": "Ask on WhatsApp",
+    "noRoles": "No open roles right now. Send your CV to {email} and we’ll keep it on file."
+  },
+  "Contact": {
+    "eyebrow": "Contact",
+    "lead": "Talk to a",
+    "accent": "real engineer.",
+    "lede": "WhatsApp is the fastest way to reach us. Calls and email work too.",
+    "whatsapp": {
+      "default": "WhatsApp",
+      "egypt": "WhatsApp · Egypt",
+      "ksa": "WhatsApp · Saudi Arabia",
+      "uae": "WhatsApp · UAE"
+    },
+    "call": "Call us",
+    "email": "Email",
+    "offices": "Offices",
+    "directions": "Get directions"
+  },
+  "ServicesPage": {
+    "title": "Services",
+    "eyebrow": "Services",
+    "lead": "Everything IT.",
+    "accent": "One accountable team.",
+    "lede": "Eight service lines that work together, from the network cable to the help desk ticket, so nothing falls between vendors.",
+    "atAGlance": "At a glance",
+    "includedEyebrow": "Scope",
+    "includedLead": "What's",
+    "includedAccent": "included.",
+    "relatedEyebrow": "Proof",
+    "relatedLead": "Where we",
+    "relatedAccent": "did this.",
+    "others": "Other services"
+  },
+  "IndustriesPage": {
+    "title": "Industries",
+    "eyebrow": "Industries",
+    "lead": "IT built for",
+    "accent": "how your sector works.",
+    "lede": "Every sector has its own deadlines, risks and rules. We design around them.",
+    "challengesEyebrow": "Challenges",
+    "challengesLead": "What we",
+    "challengesAccent": "solve.",
+    "servicesEyebrow": "Services",
+    "servicesLead": "How we",
+    "servicesAccent": "help.",
+    "relatedEyebrow": "Case studies",
+    "relatedLead": "Results in",
+    "relatedAccent": "this sector.",
+    "others": "Other industries"
+  },
+  "CaseStudiesPage": {
+    "title": "Case studies",
+    "eyebrow": "Case studies",
+    "lead": "Real projects.",
+    "accent": "Measurable results.",
+    "lede": "How companies in Egypt and the Gulf use Charge+ to run, secure and grow their IT.",
+    "listTitle": "All case studies",
+    "filterService": "Service",
+    "allServices": "All services",
+    "filterIndustry": "Industry",
+    "allIndustries": "All industries",
+    "challenge": "The challenge",
+    "solution": "What we did",
+    "results": "The results",
+    "similar": "Talk about a similar project",
+    "metricsLabel": "Key results",
+    "client": "Client",
+    "industry": "Industry",
+    "servicesUsed": "Services",
+    "moreEyebrow": "More stories",
+    "moreLead": "Keep",
+    "moreAccent": "reading."
+  },
+  "PlansPage": {
+    "title": "Plans & pricing",
+    "eyebrow": "Managed IT plans",
+    "lead": "Predictable IT.",
+    "accent": "One monthly fee.",
+    "lede": "Pick a starting point. After a free assessment we size the plan to your users, sites and devices.",
+    "compareEyebrow": "Compare",
+    "compareLead": "Compare",
+    "compareAccent": "every plan.",
+    "tableCaption": "What each managed IT plan includes",
+    "feature": "Feature",
+    "included": "Included",
+    "excluded": "Not included",
+    "note": "Prices exclude VAT and hardware. Every plan starts with a free IT assessment."
+  },
+  "ProductsPage": {
+    "title": "Products",
+    "eyebrow": "Hardware & software",
+    "lead": "The right gear,",
+    "accent": "set up properly.",
+    "lede": "Laptops, network equipment, cameras and licences from brands we support, supplied, installed and covered by our team.",
+    "listTitle": "Product catalogue",
+    "askWhatsapp": "Ask for a product",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Name, brand or model",
+    "filterCategory": "Category",
+    "allCategories": "All categories",
+    "askPrice": "Ask for price",
+    "currency": "EGP",
+    "outOfStock": "On order",
+    "inStock": "Available",
+    "image": "Show image",
+    "model": "Model",
+    "buyWhatsapp": "Buy on WhatsApp",
+    "buyNote": "We confirm price, stock and delivery on WhatsApp.",
+    "specs": "Specifications",
+    "description": "Details",
+    "related": "Related products"
+  },
+  "InsightsPage": {
+    "title": "Insights",
+    "eyebrow": "Insights",
+    "lead": "Practical IT advice",
+    "accent": "for busy owners.",
+    "lede": "Short, practical articles on security, networks, cameras and running IT in a growing company.",
+    "listTitle": "All articles",
+    "filterCategory": "Topic",
+    "allCategories": "All topics",
+    "relatedServices": "Related services",
+    "more": "More insights"
+  },
+  "NotFound": {
+    "lead": "Page",
+    "accent": "not found.",
+    "lede": "The page you’re looking for has moved or no longer exists.",
+    "home": "Back to home"
   }
 }
