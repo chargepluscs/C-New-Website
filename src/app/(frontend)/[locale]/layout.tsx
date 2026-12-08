@@ -1,10 +1,14 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { notFound } from 'next/navigation'
 import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
+import { AnnouncementBar } from '@/components/layout/announcement-bar'
+import { Footer } from '@/components/layout/footer'
+import { Navbar } from '@/components/layout/navbar'
+import { WhatsAppFab } from '@/components/layout/whatsapp-fab'
 import { isRtl, routing } from '@/i18n/routing'
 
 import '../globals.css'
@@ -31,7 +35,14 @@ const plexArabic = localFont({
   ],
   variable: '--font-plex-arabic',
   display: 'swap',
+  // Only Arabic pages use it; preloading would cost English mobile visitors ~70 KB.
+  preload: false,
 })
+
+export const viewport: Viewport = {
+  themeColor: '#07140b',
+  colorScheme: 'dark light',
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -64,14 +75,40 @@ export default async function LocaleLayout(props: {
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
 
+  const t = await getTranslations({ locale, namespace: 'Common' })
+
   return (
     <html
       lang={locale}
       dir={isRtl(locale) ? 'rtl' : 'ltr'}
       className={`${inter.variable} ${instrumentSerif.variable} ${plexArabic.variable}`}
+      suppressHydrationWarning
     >
-      <body className="bg-forest-950 font-sans text-white antialiased">
-        <NextIntlClientProvider>{props.children}</NextIntlClientProvider>
+      <head>
+        {/* Enables scroll-reveal hiding only when JS runs (content stays visible without JS). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js-reveal')",
+          }}
+        />
+      </head>
+      <body className="bg-forest-950 font-sans text-slate-700 antialiased">
+        <a
+          href="#main"
+          className="sr-only z-[60] rounded-full bg-green-400 px-5 py-3 font-semibold text-forest-950 focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+        >
+          {t('skipToContent')}
+        </a>
+        {/* Labels are resolved on the server and passed as props, so no message catalogue ships to the browser. */}
+        <NextIntlClientProvider messages={null}>
+          <AnnouncementBar locale={locale} />
+          <Navbar locale={locale} />
+          <main id="main" tabIndex={-1} className="outline-none">
+            {props.children}
+          </main>
+          <Footer locale={locale} />
+          <WhatsAppFab locale={locale} />
+        </NextIntlClientProvider>
       </body>
     </html>
   )
