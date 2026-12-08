@@ -67,8 +67,27 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    pages: Page;
+    services: Service;
+    industries: Industry;
+    'case-studies': CaseStudy;
+    plans: Plan;
+    'plan-features': PlanFeature;
+    products: Product;
+    'product-categories': ProductCategory;
+    posts: Post;
+    'post-categories': PostCategory;
+    guides: Guide;
+    testimonials: Testimonial;
+    clients: Client;
+    partners: Partner;
+    team: Team;
+    faqs: Faq;
+    jobs: Job;
     media: Media;
+    leads: Lead;
+    users: User;
+    redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +95,27 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    industries: IndustriesSelect<false> | IndustriesSelect<true>;
+    'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
+    plans: PlansSelect<false> | PlansSelect<true>;
+    'plan-features': PlanFeaturesSelect<false> | PlanFeaturesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    'post-categories': PostCategoriesSelect<false> | PostCategoriesSelect<true>;
+    guides: GuidesSelect<false> | GuidesSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    team: TeamSelect<false> | TeamSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    jobs: JobsSelect<false> | JobsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    leads: LeadsSelect<false> | LeadsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +125,18 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    header: Header;
+    footer: Footer;
+    'site-settings': SiteSetting;
+    'quiz-config': QuizConfig;
+  };
+  globalsSelect: {
+    header: HeaderSelect<false> | HeaderSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'quiz-config': QuizConfigSelect<false> | QuizConfigSelect<true>;
+  };
   locale: 'en' | 'ar';
   widgets: {
     collections: CollectionsWidget;
@@ -119,29 +167,350 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "pages".
  */
-export interface User {
+export interface Page {
   id: number;
+  title: string;
+  layout: (
+    | HeroBlock
+    | PageHeroBlock
+    | ClientLogosBlock
+    | IntentsBlock
+    | ServicesBlock
+    | StatsBlock
+    | CaseStudiesBlock
+    | IndustriesBlock
+    | PlansBlock
+    | HealthCheckBlock
+    | TestimonialsBlock
+    | PartnersBlock
+    | CoverageBlock
+    | InsightsBlock
+    | CtaBlock
+    | ContentBlock
+    | FaqBlock
+    | TeamBlock
+    | JobsBlock
+    | ContactBlock
+  )[];
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  eyebrow?: string | null;
+  /**
+   * e.g. "Full stack IT"
+   */
+  headline?: string | null;
+  /**
+   * e.g. "for your"
+   */
+  typedPrefix?: string | null;
+  /**
+   * The typed line as one sentence, for screen readers
+   */
+  srWords?: string | null;
+  words?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
+        word: string;
+        id?: string | null;
       }[]
     | null;
-  password?: string | null;
-  collection: 'users';
+  accent?: string | null;
+  body?: string | null;
+  /**
+   * "Trusted by {count}+ companies"
+   */
+  trustCount?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeroBlock".
+ */
+export interface PageHeroBlock {
+  eyebrow?: string | null;
+  lead: string;
+  accent?: string | null;
+  lede?: string | null;
+  showWhatsApp?: boolean | null;
+  secondary?: {
+    label?: string | null;
+    /**
+     * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+     */
+    href?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'pageHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClientLogosBlock".
+ */
+export interface ClientLogosBlock {
+  label?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'clientLogos';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IntentsBlock".
+ */
+export interface IntentsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  items?:
+    | {
+        icon:
+          | 'boxes'
+          | 'building'
+          | 'cctv'
+          | 'factory'
+          | 'hardHat'
+          | 'headset'
+          | 'lifeBuoy'
+          | 'medical'
+          | 'network'
+          | 'phone'
+          | 'server'
+          | 'shield'
+          | 'shieldCheck'
+          | 'wrench'
+          | 'laptop'
+          | 'cloud'
+          | 'users'
+          | 'award'
+          | 'clock'
+          | 'target';
+        /**
+         * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+         */
+        href: string;
+        title: string;
+        body?: string | null;
+        cta?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'intents';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicesBlock".
+ */
+export interface ServicesBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'services';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock".
+ */
+export interface StatsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  items?:
+    | {
+        value: number;
+        decimals?: number | null;
+        /**
+         * e.g. "+" or "%"
+         */
+        suffix?: string | null;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'stats';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CaseStudiesBlock".
+ */
+export interface CaseStudiesBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  /**
+   * Leave empty to show the featured case studies.
+   */
+  items?: (number | CaseStudy)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'caseStudies';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies".
+ */
+export interface CaseStudy {
+  id: number;
+  title: string;
+  client: string;
+  clientLogo?: (number | null) | Media;
+  industry?: (number | null) | Industry;
+  services?: (number | Service)[] | null;
+  /**
+   * Headline number, e.g. "77" or "EGP 246K"
+   */
+  metric: string;
+  /**
+   * e.g. "IP cameras installed in 10 days"
+   */
+  metricLabel: string;
+  /**
+   * Short facts line, e.g. "Cameras · NVRs · remote viewing"
+   */
+  detail?: string | null;
+  summary?: string | null;
+  coverImage?: (number | null) | Media;
+  challenge?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  solution?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  results?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  testimonial?: (number | null) | Testimonial;
+  /**
+   * Show on the homepage carousel
+   */
+  featured?: boolean | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -149,7 +518,15 @@ export interface User {
  */
 export interface Media {
   id: number;
+  /**
+   * Describe the image for screen readers and search engines.
+   */
   alt: string;
+  caption?: string | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -190,6 +567,1071 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries".
+ */
+export interface Industry {
+  id: number;
+  title: string;
+  summary: string;
+  icon:
+    | 'boxes'
+    | 'building'
+    | 'cctv'
+    | 'factory'
+    | 'hardHat'
+    | 'headset'
+    | 'lifeBuoy'
+    | 'medical'
+    | 'network'
+    | 'phone'
+    | 'server'
+    | 'shield'
+    | 'shieldCheck'
+    | 'wrench'
+    | 'laptop'
+    | 'cloud'
+    | 'users'
+    | 'award'
+    | 'clock'
+    | 'target';
+  /**
+   * Real project photo (no stock). Shown on the industry tile and page.
+   */
+  image?: (number | null) | Media;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  challenges?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  services?: (number | Service)[] | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  /**
+   * One or two sentences. Shown on cards and at the top of the page.
+   */
+  summary: string;
+  icon:
+    | 'boxes'
+    | 'building'
+    | 'cctv'
+    | 'factory'
+    | 'hardHat'
+    | 'headset'
+    | 'lifeBuoy'
+    | 'medical'
+    | 'network'
+    | 'phone'
+    | 'server'
+    | 'shield'
+    | 'shieldCheck'
+    | 'wrench'
+    | 'laptop'
+    | 'cloud'
+    | 'users'
+    | 'award'
+    | 'clock'
+    | 'target';
+  /**
+   * Tile size in the services grid
+   */
+  size?: ('sm' | 'wide' | 'lg') | null;
+  /**
+   * Dark tile with bullet points
+   */
+  featured?: boolean | null;
+  /**
+   * Short bullets for the services grid (featured tiles) and the page.
+   */
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  included?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  quote: string;
+  /**
+   * Person, or their role if they prefer not to be named
+   */
+  name: string;
+  company?: string | null;
+  photo?: (number | null) | Media;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IndustriesBlock".
+ */
+export interface IndustriesBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'industries';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlansBlock".
+ */
+export interface PlansBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  showCompareLink?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'plans';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HealthCheckBlock".
+ */
+export interface HealthCheckBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'healthCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock".
+ */
+export interface TestimonialsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'testimonials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PartnersBlock".
+ */
+export interface PartnersBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'partners';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CoverageBlock".
+ */
+export interface CoverageBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'coverage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InsightsBlock".
+ */
+export interface InsightsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  showGuides?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'insights';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock".
+ */
+export interface CtaBlock {
+  lead?: string | null;
+  accent?: string | null;
+  body?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'cta';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock".
+ */
+export interface ContentBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  tone?: ('light' | 'mint') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'content';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock".
+ */
+export interface FaqBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'faq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamBlock".
+ */
+export interface TeamBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'team';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "JobsBlock".
+ */
+export interface JobsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'jobs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock".
+ */
+export interface ContactBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contact';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plans".
+ */
+export interface Plan {
+  id: number;
+  name: string;
+  /**
+   * Who it is for, e.g. "Small offices, up to 15 users"
+   */
+  audience?: string | null;
+  description?: string | null;
+  /**
+   * Leave empty to show "Request a quote"
+   */
+  priceFromEgp?: number | null;
+  /**
+   * Optional, e.g. "per user / month"
+   */
+  priceNote?: string | null;
+  /**
+   * Highlight as most popular
+   */
+  popular?: boolean | null;
+  highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-features".
+ */
+export interface PlanFeature {
+  id: number;
+  label: string;
+  /**
+   * Table section, e.g. "Support" or "Security"
+   */
+  group?: string | null;
+  description?: string | null;
+  /**
+   * One row per plan. Plans without a row show "—".
+   */
+  values?:
+    | {
+        plan: number | Plan;
+        availability: 'included' | 'excluded' | 'text';
+        /**
+         * e.g. "Business hours" or "Monthly"
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  title: string;
+  category: number | ProductCategory;
+  brand?: string | null;
+  sku?: string | null;
+  summary: string;
+  /**
+   * The first image is the main one.
+   */
+  images?: (number | Media)[] | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  specs?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Leave empty to show "Ask for price"
+   */
+  priceEgp?: number | null;
+  inStock?: boolean | null;
+  featured?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories".
+ */
+export interface ProductCategory {
+  id: number;
+  title: string;
+  description?: string | null;
+  icon?:
+    | (
+        | 'boxes'
+        | 'building'
+        | 'cctv'
+        | 'factory'
+        | 'hardHat'
+        | 'headset'
+        | 'lifeBuoy'
+        | 'medical'
+        | 'network'
+        | 'phone'
+        | 'server'
+        | 'shield'
+        | 'shieldCheck'
+        | 'wrench'
+        | 'laptop'
+        | 'cloud'
+        | 'users'
+        | 'award'
+        | 'clock'
+        | 'target'
+      )
+    | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  category?: (number | null) | PostCategory;
+  excerpt: string;
+  coverImage?: (number | null) | Media;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  publishedAt: string;
+  readingMinutes?: number | null;
+  author?: (number | null) | Team;
+  relatedServices?: (number | Service)[] | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-categories".
+ */
+export interface PostCategory {
+  id: number;
+  title: string;
+  description?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team".
+ */
+export interface Team {
+  id: number;
+  name: string;
+  role: string;
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  linkedin?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guides".
+ */
+export interface Guide {
+  id: number;
+  title: string;
+  summary: string;
+  icon?:
+    | (
+        | 'boxes'
+        | 'building'
+        | 'cctv'
+        | 'factory'
+        | 'hardHat'
+        | 'headset'
+        | 'lifeBuoy'
+        | 'medical'
+        | 'network'
+        | 'phone'
+        | 'server'
+        | 'shield'
+        | 'shieldCheck'
+        | 'wrench'
+        | 'laptop'
+        | 'cloud'
+        | 'users'
+        | 'award'
+        | 'clock'
+        | 'target'
+      )
+    | null;
+  /**
+   * PDF for this language
+   */
+  file?: (number | null) | Media;
+  coverImage?: (number | null) | Media;
+  /**
+   * Ask for an email before the download (Phase 3)
+   */
+  gated?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: number;
+  name: string;
+  logo: number | Media;
+  website?: string | null;
+  /**
+   * Show in the logo strip (needs the client’s permission)
+   */
+  showInMarquee?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  /**
+   * Official badge. Without one, the name is shown as text.
+   */
+  logo?: (number | null) | Media;
+  kind?: ('partner' | 'certification') | null;
+  website?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: string;
+  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers') | null;
+  /**
+   * Also show on these service pages
+   */
+  services?: (number | Service)[] | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs".
+ */
+export interface Job {
+  id: number;
+  title: string;
+  department?: string | null;
+  location: string;
+  employmentType?: ('full-time' | 'part-time' | 'contract' | 'internship') | null;
+  summary: string;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Untick to hide the role
+   */
+  isOpen?: boolean | null;
+  publishedAt?: string | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: number;
+  name: string;
+  company?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  companySize?: ('1-10' | '11-25' | '26-50' | '51-100' | '100+') | null;
+  country?: ('eg' | 'sa' | 'ae' | 'other') | null;
+  locale?: ('en' | 'ar') | null;
+  source: 'assessment' | 'quiz' | 'guide' | 'contact' | 'careers' | 'assistant';
+  painPoints?: string | null;
+  message?: string | null;
+  pageUrl?: string | null;
+  quizScore?: number | null;
+  quizAnswers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  guide?: (number | null) | Guide;
+  status?: ('new' | 'contacted' | 'qualified' | 'won' | 'lost' | 'spam') | null;
+  /**
+   * Set when synced to Odoo
+   */
+  odooLeadId?: number | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  roles: ('admin' | 'editor')[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * Old path including the language, e.g. /en/home or /ar/services/details/12
+   */
+  from: string;
+  to?: {
+    type?: ('reference' | 'custom') | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'services';
+          value: number | Service;
+        } | null)
+      | ({
+          relationTo: 'industries';
+          value: number | Industry;
+        } | null)
+      | ({
+          relationTo: 'case-studies';
+          value: number | CaseStudy;
+        } | null)
+      | ({
+          relationTo: 'products';
+          value: number | Product;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -213,12 +1655,88 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'industries';
+        value: number | Industry;
+      } | null)
+    | ({
+        relationTo: 'case-studies';
+        value: number | CaseStudy;
+      } | null)
+    | ({
+        relationTo: 'plans';
+        value: number | Plan;
+      } | null)
+    | ({
+        relationTo: 'plan-features';
+        value: number | PlanFeature;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'product-categories';
+        value: number | ProductCategory;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'post-categories';
+        value: number | PostCategory;
+      } | null)
+    | ({
+        relationTo: 'guides';
+        value: number | Guide;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'clients';
+        value: number | Client;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'team';
+        value: number | Team;
+      } | null)
+    | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'jobs';
+        value: number | Job;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'leads';
+        value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -264,26 +1782,695 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "pages_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  layout?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
+        hero?: T | HeroBlockSelect<T>;
+        pageHero?: T | PageHeroBlockSelect<T>;
+        clientLogos?: T | ClientLogosBlockSelect<T>;
+        intents?: T | IntentsBlockSelect<T>;
+        services?: T | ServicesBlockSelect<T>;
+        stats?: T | StatsBlockSelect<T>;
+        caseStudies?: T | CaseStudiesBlockSelect<T>;
+        industries?: T | IndustriesBlockSelect<T>;
+        plans?: T | PlansBlockSelect<T>;
+        healthCheck?: T | HealthCheckBlockSelect<T>;
+        testimonials?: T | TestimonialsBlockSelect<T>;
+        partners?: T | PartnersBlockSelect<T>;
+        coverage?: T | CoverageBlockSelect<T>;
+        insights?: T | InsightsBlockSelect<T>;
+        cta?: T | CtaBlockSelect<T>;
+        content?: T | ContentBlockSelect<T>;
+        faq?: T | FaqBlockSelect<T>;
+        team?: T | TeamBlockSelect<T>;
+        jobs?: T | JobsBlockSelect<T>;
+        contact?: T | ContactBlockSelect<T>;
       };
+  generateSlug?: T;
+  slug?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock_select".
+ */
+export interface HeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  headline?: T;
+  typedPrefix?: T;
+  srWords?: T;
+  words?:
+    | T
+    | {
+        word?: T;
+        id?: T;
+      };
+  accent?: T;
+  body?: T;
+  trustCount?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PageHeroBlock_select".
+ */
+export interface PageHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  showWhatsApp?: T;
+  secondary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ClientLogosBlock_select".
+ */
+export interface ClientLogosBlockSelect<T extends boolean = true> {
+  label?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IntentsBlock_select".
+ */
+export interface IntentsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        href?: T;
+        title?: T;
+        body?: T;
+        cta?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ServicesBlock_select".
+ */
+export interface ServicesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "StatsBlock_select".
+ */
+export interface StatsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  items?:
+    | T
+    | {
+        value?: T;
+        decimals?: T;
+        suffix?: T;
+        label?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CaseStudiesBlock_select".
+ */
+export interface CaseStudiesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  items?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "IndustriesBlock_select".
+ */
+export interface IndustriesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PlansBlock_select".
+ */
+export interface PlansBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  showCompareLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HealthCheckBlock_select".
+ */
+export interface HealthCheckBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TestimonialsBlock_select".
+ */
+export interface TestimonialsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PartnersBlock_select".
+ */
+export interface PartnersBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CoverageBlock_select".
+ */
+export interface CoverageBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "InsightsBlock_select".
+ */
+export interface InsightsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  showGuides?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CtaBlock_select".
+ */
+export interface CtaBlockSelect<T extends boolean = true> {
+  lead?: T;
+  accent?: T;
+  body?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentBlock_select".
+ */
+export interface ContentBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  body?: T;
+  tone?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FaqBlock_select".
+ */
+export interface FaqBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  topic?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TeamBlock_select".
+ */
+export interface TeamBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "JobsBlock_select".
+ */
+export interface JobsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactBlock_select".
+ */
+export interface ContactBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services_select".
+ */
+export interface ServicesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  icon?: T;
+  size?: T;
+  featured?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  body?: T;
+  included?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "industries_select".
+ */
+export interface IndustriesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  icon?: T;
+  image?: T;
+  body?: T;
+  challenges?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  services?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "case-studies_select".
+ */
+export interface CaseStudiesSelect<T extends boolean = true> {
+  title?: T;
+  client?: T;
+  clientLogo?: T;
+  industry?: T;
+  services?: T;
+  metric?: T;
+  metricLabel?: T;
+  detail?: T;
+  summary?: T;
+  coverImage?: T;
+  challenge?: T;
+  solution?: T;
+  results?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  testimonial?: T;
+  featured?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plans_select".
+ */
+export interface PlansSelect<T extends boolean = true> {
+  name?: T;
+  audience?: T;
+  description?: T;
+  priceFromEgp?: T;
+  priceNote?: T;
+  popular?: T;
+  highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "plan-features_select".
+ */
+export interface PlanFeaturesSelect<T extends boolean = true> {
+  label?: T;
+  group?: T;
+  description?: T;
+  values?:
+    | T
+    | {
+        plan?: T;
+        availability?: T;
+        note?: T;
+        id?: T;
+      };
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  brand?: T;
+  sku?: T;
+  summary?: T;
+  images?: T;
+  description?: T;
+  specs?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  priceEgp?: T;
+  inStock?: T;
+  featured?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories_select".
+ */
+export interface ProductCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  icon?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  excerpt?: T;
+  coverImage?: T;
+  body?: T;
+  publishedAt?: T;
+  readingMinutes?: T;
+  author?: T;
+  relatedServices?: T;
+  generateSlug?: T;
+  slug?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "post-categories_select".
+ */
+export interface PostCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guides_select".
+ */
+export interface GuidesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  icon?: T;
+  file?: T;
+  coverImage?: T;
+  gated?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  company?: T;
+  photo?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients_select".
+ */
+export interface ClientsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  website?: T;
+  showInMarquee?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  kind?: T;
+  website?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team_select".
+ */
+export interface TeamSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  bio?: T;
+  photo?: T;
+  linkedin?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  topic?: T;
+  services?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs_select".
+ */
+export interface JobsSelect<T extends boolean = true> {
+  title?: T;
+  department?: T;
+  location?: T;
+  employmentType?: T;
+  summary?: T;
+  description?: T;
+  isOpen?: T;
+  publishedAt?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -291,6 +2478,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  caption?: T;
+  isPlaceholder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -339,6 +2528,72 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_select".
+ */
+export interface LeadsSelect<T extends boolean = true> {
+  name?: T;
+  company?: T;
+  email?: T;
+  phone?: T;
+  companySize?: T;
+  country?: T;
+  locale?: T;
+  source?: T;
+  painPoints?: T;
+  message?: T;
+  pageUrl?: T;
+  quizScore?: T;
+  quizAnswers?: T;
+  guide?: T;
+  status?: T;
+  odooLeadId?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  roles?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?:
+    | T
+    | {
+        type?: T;
+        reference?: T;
+        url?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -376,6 +2631,369 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header".
+ */
+export interface Header {
+  id: number;
+  /**
+   * Empty = default menu. "Services" and "Industries" menus list their pages.
+   */
+  navItems?:
+    | {
+        label: string;
+        /**
+         * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+         */
+        href: string;
+        submenu?: ('none' | 'services' | 'industries') | null;
+        /**
+         * Last submenu link, e.g. "All services"
+         */
+        allLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  cta?: {
+    label?: string | null;
+    /**
+     * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+     */
+    href?: string | null;
+  };
+  showClientPortal?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: number;
+  tagline?: string | null;
+  /**
+   * Columns between "Services" (automatic) and "Contact" (from Site settings). Empty = defaults.
+   */
+  columns?:
+    | {
+        title: string;
+        links?:
+          | {
+              label: string;
+              /**
+               * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Bottom row, e.g. Privacy and Terms. Empty = defaults.
+   */
+  legalLinks?:
+    | {
+        label: string;
+        /**
+         * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * International format, digits only (e.g. 201080855155).
+   */
+  whatsapp?: {
+    egypt?: string | null;
+    ksa?: string | null;
+    uae?: string | null;
+  };
+  phones?:
+    | {
+        number: string;
+        id?: string | null;
+      }[]
+    | null;
+  email?: string | null;
+  careersEmail?: string | null;
+  /**
+   * Odoo help desk
+   */
+  clientPortalUrl?: string | null;
+  /**
+   * Shown on the contact page, footer and coverage map.
+   */
+  offices?:
+    | {
+        city: string;
+        /**
+         * e.g. "Headquarters · on-site team"
+         */
+        role?: string | null;
+        hq?: boolean | null;
+        address?: string | null;
+        phone?: string | null;
+        /**
+         * Google Maps link
+         */
+        mapUrl?: string | null;
+        /**
+         * Longitude (map pin)
+         */
+        lon: number;
+        /**
+         * Latitude (map pin)
+         */
+        lat: number;
+        id?: string | null;
+      }[]
+    | null;
+  socials?: {
+    facebook?: string | null;
+    instagram?: string | null;
+    linkedin?: string | null;
+    youtube?: string | null;
+    tiktok?: string | null;
+  };
+  announcement?: {
+    enabled?: boolean | null;
+    badge?: string | null;
+    text?: string | null;
+    cta?: string | null;
+    /**
+     * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+     */
+    href?: string | null;
+  };
+  analytics?: {
+    gtmId?: string | null;
+    ga4Id?: string | null;
+    metaPixelId?: string | null;
+    clarityId?: string | null;
+  };
+  assistant?: {
+    enabled?: boolean | null;
+    /**
+     * Extra instructions for the assistant (tone, limits).
+     */
+    instructions?: string | null;
+    maxTokensPerConversation?: number | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-config".
+ */
+export interface QuizConfig {
+  id: number;
+  intro?: string | null;
+  questions?:
+    | {
+        question: string;
+        help?: string | null;
+        category?: ('backups' | 'security' | 'network' | 'devices' | 'support') | null;
+        weight?: number | null;
+        options?:
+          | {
+              label: string;
+              points: number;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  resultBands?:
+    | {
+        minScore: number;
+        maxScore: number;
+        rating: 'red' | 'amber' | 'green';
+        title: string;
+        summary?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header_select".
+ */
+export interface HeaderSelect<T extends boolean = true> {
+  navItems?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        submenu?: T;
+        allLabel?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+      };
+  showClientPortal?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  tagline?: T;
+  columns?:
+    | T
+    | {
+        title?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  whatsapp?:
+    | T
+    | {
+        egypt?: T;
+        ksa?: T;
+        uae?: T;
+      };
+  phones?:
+    | T
+    | {
+        number?: T;
+        id?: T;
+      };
+  email?: T;
+  careersEmail?: T;
+  clientPortalUrl?: T;
+  offices?:
+    | T
+    | {
+        city?: T;
+        role?: T;
+        hq?: T;
+        address?: T;
+        phone?: T;
+        mapUrl?: T;
+        lon?: T;
+        lat?: T;
+        id?: T;
+      };
+  socials?:
+    | T
+    | {
+        facebook?: T;
+        instagram?: T;
+        linkedin?: T;
+        youtube?: T;
+        tiktok?: T;
+      };
+  announcement?:
+    | T
+    | {
+        enabled?: T;
+        badge?: T;
+        text?: T;
+        cta?: T;
+        href?: T;
+      };
+  analytics?:
+    | T
+    | {
+        gtmId?: T;
+        ga4Id?: T;
+        metaPixelId?: T;
+        clarityId?: T;
+      };
+  assistant?:
+    | T
+    | {
+        enabled?: T;
+        instructions?: T;
+        maxTokensPerConversation?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quiz-config_select".
+ */
+export interface QuizConfigSelect<T extends boolean = true> {
+  intro?: T;
+  questions?:
+    | T
+    | {
+        question?: T;
+        help?: T;
+        category?: T;
+        weight?: T;
+        options?:
+          | T
+          | {
+              label?: T;
+              points?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  resultBands?:
+    | T
+    | {
+        minScore?: T;
+        maxScore?: T;
+        rating?: T;
+        title?: T;
+        summary?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

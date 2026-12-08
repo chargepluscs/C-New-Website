@@ -1,16 +1,54 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
-import { fileURLToPath } from 'url'
+import { buildConfig, type Field } from 'payload'
 import sharp from 'sharp'
+import { fileURLToPath } from 'url'
 
-import { Users } from './collections/Users'
+import { anyone, isStaff } from './access'
+import { CaseStudies } from './collections/CaseStudies'
+import { Clients } from './collections/Clients'
+import { FAQs } from './collections/FAQs'
+import { Guides } from './collections/Guides'
+import { Industries } from './collections/Industries'
+import { Jobs } from './collections/Jobs'
+import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
+import { Pages } from './collections/Pages'
+import { Partners } from './collections/Partners'
+import { PlanFeatures } from './collections/PlanFeatures'
+import { Plans } from './collections/Plans'
+import { PostCategories } from './collections/PostCategories'
+import { Posts } from './collections/Posts'
+import { ProductCategories } from './collections/ProductCategories'
+import { Products } from './collections/Products'
+import { Services } from './collections/Services'
+import { Team } from './collections/Team'
+import { Testimonials } from './collections/Testimonials'
+import { Users } from './collections/Users'
+import { Footer } from './globals/Footer'
+import { Header } from './globals/Header'
+import { QuizConfig } from './globals/QuizConfig'
+import { SiteSettings } from './globals/SiteSettings'
+import { revalidateHooks } from './hooks/revalidate'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+/** Public path of each collection with pages (used by the SEO preview and redirects). */
+const publicPath: Record<string, string> = {
+  pages: '',
+  services: '/services',
+  industries: '/industries',
+  'case-studies': '/case-studies',
+  products: '/products',
+  posts: '/insights',
+  guides: '/resources',
+  jobs: '/careers',
+}
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -23,7 +61,29 @@ export default buildConfig({
       titleSuffix: ' — Charge+ CMS',
     },
   },
-  collections: [Users, Media],
+  collections: [
+    Pages,
+    Services,
+    Industries,
+    CaseStudies,
+    Plans,
+    PlanFeatures,
+    Products,
+    ProductCategories,
+    Posts,
+    PostCategories,
+    Guides,
+    Testimonials,
+    Clients,
+    Partners,
+    Team,
+    FAQs,
+    Jobs,
+    Media,
+    Leads,
+    Users,
+  ],
+  globals: [Header, Footer, SiteSettings, QuizConfig],
   editor: lexicalEditor(),
   localization: {
     locales: [
@@ -47,5 +107,40 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    seoPlugin({
+      collections: Object.keys(publicPath).filter((c) => c !== 'guides' && c !== 'jobs'),
+      uploadsCollection: 'media',
+      tabbedUI: true,
+      generateTitle: ({ doc }) => `${doc?.title ?? ''} | Charge+`,
+      generateDescription: ({ doc }) => doc?.summary ?? doc?.excerpt ?? '',
+      generateURL: ({ doc, collectionConfig, locale }) => {
+        const base = process.env.NEXT_PUBLIC_SERVER_URL || ''
+        const prefix = publicPath[collectionConfig?.slug ?? ''] ?? ''
+        const slug = doc?.slug === 'home' ? '' : `/${doc?.slug ?? ''}`
+        return `${base}/${locale ?? 'en'}${prefix}${slug}`
+      },
+    }),
+    redirectsPlugin({
+      collections: ['pages', 'services', 'industries', 'case-studies', 'products', 'posts'],
+      overrides: {
+        admin: { group: 'Settings' },
+        access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
+        hooks: revalidateHooks,
+        fields: ({ defaultFields }) =>
+          defaultFields.map((f) =>
+            'name' in f && f.name === 'from'
+              ? ({
+                  ...f,
+                  admin: {
+                    ...f.admin,
+                    description:
+                      'Old path including the language, e.g. /en/home or /ar/services/details/12',
+                  },
+                } as Field)
+              : f,
+          ),
+      },
+    }),
+  ],
 })
