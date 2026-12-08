@@ -14,10 +14,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   images: {
-    localPatterns: [
-      { pathname: '/api/media/file/**' },
-      { pathname: '/brand/**' },
-    ],
+    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
@@ -33,4 +30,17 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false })
+const config = withPayload(withNextIntl(nextConfig), { devBundleServerPackages: false })
+
+// Payload adds `Accept-CH` / `Critical-CH: Sec-CH-Prefers-Color-Scheme` to every path (for the
+// admin theme). On public pages Critical-CH makes browsers re-request the document once (~600 ms on
+// mobile), so scope those headers to the admin.
+const payloadHeaders = config.headers
+config.headers = async () =>
+  ((await payloadHeaders?.()) ?? []).map((rule) =>
+    rule.source === '/:path*' && rule.headers.some((h) => h.key === 'Critical-CH')
+      ? { ...rule, source: '/admin/:path*' }
+      : rule,
+  )
+
+export default config
