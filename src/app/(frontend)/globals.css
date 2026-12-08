@@ -1,53 +1,180 @@
 @import 'tailwindcss';
 
-/* Charge+ design tokens — palette taken from the logo (see NEW_WEBSITE_PLAN.md §4). */
+/*
+ * Charge+ design tokens — palette taken from the logo (see NEW_WEBSITE_PLAN.md §4).
+ *
+ * Contrast notes (WCAG AA, checked):
+ *   green-400 on forest-950 10.7:1 · green-500 on forest-950 5.7:1 · green-600 on white 5.1:1
+ *   forest-950 on green-400 10.7:1 · forest-950 on whatsapp 9.5:1
+ *   White text on green-500 / whatsapp FAILS — use forest-950 text on bright greens,
+ *   and green-600 (not green-500) for small text / buttons on light backgrounds.
+ *   green-400 is for dark backgrounds only.
+ */
 @theme {
   --color-forest-950: #07140b;
+  --color-forest-925: #0b1d11;
   --color-forest-900: #1b3b21;
   --color-forest-800: #234d2b;
+  --color-forest-700: #2d5f36;
+
+  --color-green-700: #146530;
+  --color-green-600: #1a7f3a;
   --color-green-500: #22a24a;
   --color-green-400: #00e070;
+  --color-green-300: #5cf0a0;
+
   --color-mint-50: #f2faf4;
+  --color-mint-100: #e1f3e6;
+  --color-mint-200: #c4e7cf;
+
+  --color-teal-400: #2dd4bf;
   --color-whatsapp: #25d366;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-arabic: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-soft: 0 1px 2px rgb(7 20 11 / 0.04), 0 8px 24px -8px rgb(7 20 11 / 0.12);
+  --shadow-glow: 0 0 0 1px rgb(0 224 112 / 0.25), 0 10px 40px -10px rgb(0 224 112 / 0.45);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-caret: caret 1s step-end infinite;
 }
 
-html[lang='ar'] body {
-  font-family: var(--font-arabic);
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-50% * var(--marquee-dir, 1)), 0, 0);
+  }
 }
 
-/* Slowly drifting glow blobs behind the hero. */
 @keyframes drift {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
-  50% {
-    transform: translate3d(4%, -6%, 0) scale(1.08);
+  33% {
+    transform: translate3d(6%, -8%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-5%, 5%, 0) scale(0.95);
   }
 }
 
-.glow {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.55;
-  animation: drift 16s ease-in-out infinite;
-  pointer-events: none;
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
 }
 
-/* Background grid of small "+" marks — the Charge+ motif. */
-.plus-grid {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%2300e070' stroke-opacity='.18' stroke-width='1.2'/%3E%3C/svg%3E");
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse at center, black 25%, transparent 75%);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html[lang='ar'] body {
+    font-family: var(--font-arabic);
+  }
+
+  /* Arabic text needs a little more line height than Latin. */
+  html[lang='ar'] :is(h1, h2, h3) {
+    line-height: 1.3;
+  }
+
+  [dir='rtl'] {
+    --marquee-dir: -1;
+  }
+
+  /* One consistent, highly visible focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--color-green-400);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+  .on-light :focus-visible,
+  :focus-visible.ring-dark {
+    outline-color: var(--color-green-600);
+  }
+
+  ::selection {
+    background: var(--color-green-400);
+    color: var(--color-forest-950);
+  }
+}
+
+@layer components {
+  /* Background grid of small "+" marks — the Charge+ motif. */
+  .plus-grid {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%2300e070' stroke-opacity='.2' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+  }
+  .plus-grid-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 12v8M12 16h8' stroke='%231b3b21' stroke-opacity='.12' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 32px 32px;
+  }
+  .mask-radial {
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 72%);
+  }
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* Glow blobs: radial gradients (cheaper than filter: blur) drifting slowly. */
+  .glow-blob {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(circle at center, var(--blob-color) 0%, transparent 68%);
+    opacity: var(--blob-opacity, 0.5);
+    animation: var(--animate-drift);
+    will-change: transform;
+  }
+
+  /* Scroll-reveal (see components/ui/reveal.tsx). Content is visible without JS. */
+  .js-reveal [data-reveal='hidden'] {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+  [data-reveal] {
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glow {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .glow-blob,
+  .animate-marquee {
+    animation: none !important;
+  }
+  .js-reveal [data-reveal='hidden'] {
+    opacity: 1;
+    transform: none;
   }
 }

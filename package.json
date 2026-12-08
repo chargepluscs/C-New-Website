@@ -23,9 +23,13 @@
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@tailwindcss/postcss": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
+    "lucide-react": "^1.89.0",
+    "motion": "^15.0.2",
     "next": "16.4.6",
     "next-intl": "^4.16.4",
     "payload": "3.94.2",
@@ -33,6 +37,7 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "sharp": "0.35.4",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
