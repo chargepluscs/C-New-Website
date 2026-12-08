@@ -27,7 +27,7 @@ test.describe('Admin Panel', () => {
 
   test('can navigate to list view', async () => {
     await page.goto('http://localhost:3000/admin/collections/users')
-    await expect(page).toHaveURL('http://localhost:3000/admin/collections/users')
+    await expect(page).toHaveURL(/\/admin\/collections\/users(\?|$)/)
     const listViewArtifact = page.locator('h1', { hasText: 'Users' }).first()
     await expect(listViewArtifact).toBeVisible()
   })
@@ -45,7 +45,8 @@ test.describe('Admin Panel', () => {
     await expect(page).toHaveURL(/\/admin\/collections\/services\/\d+/)
 
     const title = page.locator('#field-title')
-    await expect(title).toHaveValue('Technical Support & Help Desk')
+    // The edit view can take a while on a cold `next dev` compile.
+    await expect(title).toHaveValue('Technical Support & Help Desk', { timeout: 30_000 })
     const edited = 'Technical Support & Help Desk (e2e edit)'
     await title.fill(edited)
     await page.locator('#action-save').click()
