@@ -1,0 +1,346 @@
+/**
+ * LOCAL-ONLY seed: loads PLACEHOLDER content (English + Arabic) so every page renders.
+ *
+ *   npm run seed
+ *
+ * - Refuses to run against anything but a local database, or with NODE_ENV=production.
+ * - Re-runnable: deletes documents marked "PLACEHOLDER content" (isPlaceholder) and recreates
+ *   them. Content you add or edit and untick is never touched. Globals are overwritten.
+ * - Creates no users: open /admin and create the first user (it becomes an admin).
+ * - Not the old-site migration (Phase 5).
+ */
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { type CollectionSlug, getPayload, type Payload } from 'payload'
+
+import arMessages from '../../messages/ar.json'
+import enMessages from '../../messages/en.json'
+import config from '../payload.config'
+import * as content from './content'
+import { type Locale, placeholderImage, resolve, withIds } from './helpers'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const ctx = { disableRevalidate: true }
+
+function assertLocal() {
+  const url = process.env.DATABASE_URL ?? ''
+  let host = ''
+  try {
+    host = new URL(url).hostname
+  } catch {
+    // fall through
+  }
+  if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '::1'].includes(host)) {
+    throw new Error(`Refusing to seed: this script only runs against a local database (got "${host || 'none'}").`)
+  }
+}
+
+type Doc = { id: number } & Record<string, unknown>
+
+/** Create in English, then fill the Arabic locale of the same document. */
+async function createBi(payload: Payload, collection: CollectionSlug, data: unknown): Promise<Doc> {
+  const en = resolve(data, 'en') as Record<string, unknown>
+  const created = (await payload.create({
+    collection,
+    locale: 'en',
+    data: { ...en, isPlaceholder: true, generateSlug: false },
+    context: ctx,
+    depth: 0,
+  } as never)) as unknown as Doc
+  const ar = resolve(data, 'ar') as Record<string, unknown>
+  await payload.update({
+    collection,
+    id: created.id,
+    locale: 'ar',
+    data: withIds(ar, created) as never,
+    context: ctx,
+    depth: 0,
+  } as never)
+  return created
+}
+
+async function wipe(payload: Payload, collection: CollectionSlug) {
+  const { docs } = await payload.find({
+    collection,
+    where: { isPlaceholder: { equals: true } },
+    limit: 1000,
+    depth: 0,
+    pagination: false,
+  } as never)
+  for (const d of docs) await payload.delete({ collection, id: d.id, context: ctx } as never)
+  return docs.length
+}
+
+async function upload(
+  payload: Payload,
+  file: { data: Buffer; name: string; mimetype: string },
+  alt: { en: string; ar: string },
+): Promise<number> {
+  const doc = (await payload.create({
+    collection: 'media',
+    locale: 'en',
+    data: { alt: alt.en, isPlaceholder: true },
+    file: { ...file, size: file.data.length },
+    context: ctx,
+  })) as unknown as Doc
+  await payload.update({ collection: 'media', id: doc.id, locale: 'ar', data: { alt: alt.ar }, context: ctx })
+  return doc.id
+}
+
+async function main() {
+  assertLocal()
+  const payload = await getPayload({ config })
+  const log = (m: string) => payload.logger.info(`[seed] ${m}`)
+
+  // Dependents first, so relationships never point at deleted documents.
+  const order: CollectionSlug[] = [
+    'pages',
+    'posts',
+    'case-studies',
+    'products',
+    'plan-features',
+    'faqs',
+    'industries',
+    'services',
+    'plans',
+    'product-categories',
+    'post-categories',
+    'guides',
+    'testimonials',
+    'clients',
+    'partners',
+    'team',
+    'jobs',
+    'media',
+  ]
+  for (const c of order) {
+    const n = await wipe(payload, c)
+    if (n) log(`removed ${n} placeholder ${c}`)
+  }
+  for (const from of ['/en/home', '/ar/home']) {
+    await payload.delete({ collection: 'redirects', where: { from: { equals: from } }, context: ctx })
+  }
+
+  /* ---- Media: client logos (from the old site) and generated product images */
+  const logoIds: Record<string, number> = {}
+  const clientIds: Record<string, number> = {}
+  for (const [i, c] of content.clientLogos.entries()) {
+    const data = await readFile(path.join(root, c.file))
+    logoIds[c.slug] = await upload(
+      payload,
+      { data, name: `${c.slug}.webp`, mimetype: 'image/webp' },
+      { en: `${c.name} logo`, ar: `شعار ${c.name}` },
+    )
+    const client = await createBi(payload, 'clients', {
+      slug: c.slug,
+      name: c.name,
+      logo: logoIds[c.slug],
+      showInMarquee: true,
+      order: (i + 1) * 10,
+    })
+    clientIds[c.slug] = client.id
+  }
+  log(`clients: ${content.clientLogos.length}`)
+
+  /* ---- Services, industries */
+  const serviceIds: Record<string, number> = {}
+  for (const s of content.services) serviceIds[s.slug] = (await createBi(payload, 'services', s)).id
+  const industryIds: Record<string, number> = {}
+  for (const { _services, ...i } of content.industries) {
+    industryIds[i.slug] = (
+      await createBi(payload, 'industries', { ...i, services: _services.map((s) => serviceIds[s]) })
+    ).id
+  }
+  log(`services: ${content.services.length}, industries: ${content.industries.length}`)
+
+  /* ---- Testimonials, case studies */
+  const testimonialIds: number[] = []
+  for (const t of content.testimonials) testimonialIds.push((await createBi(payload, 'testimonials', t)).id)
+  for (const { _industry, _services, _logo, _testimonial, ...c } of content.caseStudies) {
+    await createBi(payload, 'case-studies', {
+      ...c,
+      industry: _industry ? industryIds[_industry] : null,
+      services: _services.map((s) => serviceIds[s]),
+      clientLogo: _logo ? logoIds[_logo] : null,
+      testimonial: _testimonial !== undefined ? testimonialIds[_testimonial] : null,
+    })
+  }
+  log(`case studies: ${content.caseStudies.length}`)
+
+  /* ---- Plans + comparison */
+  const planIds: number[] = []
+  for (const p of content.plans) planIds.push((await createBi(payload, 'plans', p)).id)
+  for (const { _values, ...f } of content.planFeatures) {
+    await createBi(payload, 'plan-features', {
+      ...f,
+      values: _values.map((v, i) =>
+        typeof v === 'string'
+          ? { plan: planIds[i], availability: v }
+          : { plan: planIds[i], availability: 'text', note: { __bi: true, en: v[0], ar: v[1] } },
+      ),
+    })
+  }
+  log(`plans: ${planIds.length}, comparison rows: ${content.planFeatures.length}`)
+
+  /* ---- FAQs */
+  for (const { _services, ...f } of content.faqs) {
+    await createBi(payload, 'faqs', { ...f, services: _services.map((s) => serviceIds[s]) })
+  }
+
+  /* ---- Products */
+  const categoryIds: Record<string, number> = {}
+  for (const c of content.productCategories) categoryIds[c.slug] = (await createBi(payload, 'product-categories', c)).id
+  for (const [i, { _category, ...p }] of content.products.entries()) {
+    const title = (p.title as { en: string }).en
+    const images: number[] = []
+    for (const v of [0, 1]) {
+      images.push(
+        await upload(
+          payload,
+          { data: await placeholderImage(title, i + v), name: `${p.slug}-${v + 1}.webp`, mimetype: 'image/webp' },
+          { en: `${title} (placeholder image)`, ar: `${(p.title as { ar: string }).ar} (صورة مؤقتة)` },
+        ),
+      )
+    }
+    await createBi(payload, 'products', { ...p, category: categoryIds[_category], images })
+  }
+  log(`products: ${content.products.length}`)
+
+  /* ---- Insights, guides */
+  const postCategoryIds: Record<string, number> = {}
+  for (const c of content.postCategories) postCategoryIds[c.slug] = (await createBi(payload, 'post-categories', c)).id
+  for (const { _category, _services, ...p } of content.posts) {
+    await createBi(payload, 'posts', {
+      ...p,
+      _status: 'published',
+      category: postCategoryIds[_category],
+      relatedServices: _services.map((s) => serviceIds[s]),
+    })
+  }
+  for (const g of content.guides) await createBi(payload, 'guides', g)
+  log(`posts: ${content.posts.length}, guides: ${content.guides.length}`)
+
+  /* ---- Company */
+  for (const p of content.partners) await createBi(payload, 'partners', p)
+  for (const m of content.team) await createBi(payload, 'team', m)
+  for (const j of content.jobs) await createBi(payload, 'jobs', j)
+
+  /* ---- Pages */
+  const home = await createBi(payload, 'pages', {
+    ...content.homePage({ en: enMessages.Hero, ar: arMessages.Hero }),
+    _status: 'published',
+  })
+  for (const p of content.pages) await createBi(payload, 'pages', { ...p, _status: 'published' })
+  log(`pages: ${content.pages.length + 1}`)
+
+  // Example redirects (old site → new). Phase 5 generates the full list from the old database.
+  for (const from of ['/en/home', '/ar/home']) {
+    await payload.create({
+      collection: 'redirects',
+      data: { from, to: { type: 'reference', reference: { relationTo: 'pages', value: home.id } } },
+      context: ctx,
+    })
+  }
+
+  /* ---- Globals */
+  const g = (locale: Locale, data: unknown) => resolve(data, locale) as Record<string, unknown>
+  const settings = {
+    whatsapp: { egypt: '201080855155', ksa: '', uae: '' },
+    phones: [{ number: '+20 108 085 5155' }, { number: '+20 103 322 5375' }],
+    email: 'info@chargepluscs.com',
+    careersEmail: 'info@chargepluscs.com', // PLACEHOLDER: a dedicated careers address?
+    clientPortalUrl: 'https://odoo8.chargepluscs.com',
+    offices: content.offices,
+    socials: {
+      facebook: 'https://www.facebook.com/ghchargerplus',
+      instagram: 'https://www.instagram.com/chargeplus92',
+      youtube: 'https://www.youtube.com/@ChargePlus-cpcs',
+      tiktok: 'https://www.tiktok.com/@chargepluscs',
+      linkedin: 'https://www.linkedin.com/', // PLACEHOLDER: company page URL
+    },
+    announcement: {
+      enabled: true,
+      badge: { __bi: true, en: enMessages.Announcement.badge, ar: arMessages.Announcement.badge },
+      text: { __bi: true, en: enMessages.Announcement.text, ar: arMessages.Announcement.text },
+      cta: { __bi: true, en: enMessages.Announcement.cta, ar: arMessages.Announcement.cta },
+      href: '/plans',
+    },
+    assistant: { enabled: false },
+  }
+  const savedSettings = await payload.updateGlobal({
+    slug: 'site-settings',
+    locale: 'en',
+    data: g('en', settings) as never,
+    context: ctx,
+  })
+  await payload.updateGlobal({
+    slug: 'site-settings',
+    locale: 'ar',
+    data: withIds(g('ar', settings), savedSettings) as never,
+    context: ctx,
+  })
+
+  const nav = (k: string) => ({ __bi: true, en: (enMessages.Common.nav as Record<string, string>)[k], ar: (arMessages.Common.nav as Record<string, string>)[k] })
+  const header = {
+    navItems: [
+      { label: nav('services'), href: '/services', submenu: 'services', allLabel: nav('allServices') },
+      { label: nav('industries'), href: '/industries', submenu: 'industries', allLabel: nav('allIndustries') },
+      { label: nav('plans'), href: '/plans', submenu: 'none' },
+      { label: nav('caseStudies'), href: '/case-studies', submenu: 'none' },
+      { label: nav('insights'), href: '/insights', submenu: 'none' },
+    ],
+    cta: {
+      label: { __bi: true, en: enMessages.Common.cta.assessment, ar: arMessages.Common.cta.assessment },
+      href: '/#get-started',
+    },
+    showClientPortal: true,
+  }
+  const savedHeader = await payload.updateGlobal({ slug: 'header', locale: 'en', data: g('en', header) as never, context: ctx })
+  await payload.updateGlobal({ slug: 'header', locale: 'ar', data: withIds(g('ar', header), savedHeader) as never, context: ctx })
+
+  const F = (k: string) => ({ __bi: true, en: (enMessages.Footer as Record<string, string>)[k], ar: (arMessages.Footer as Record<string, string>)[k] })
+  const footer = {
+    tagline: F('tagline'),
+    columns: [
+      {
+        title: F('company'),
+        links: [
+          { label: F('about'), href: '/about' },
+          { label: nav('caseStudies'), href: '/case-studies' },
+          { label: nav('plans'), href: '/plans' },
+          { label: nav('products'), href: '/products' },
+          { label: F('careers'), href: '/careers' },
+          { label: F('contactUs'), href: '/contact' },
+        ],
+      },
+      {
+        title: F('resources'),
+        links: [
+          { label: nav('insights'), href: '/insights' },
+          { label: F('guides'), href: '/#insights' },
+          { label: F('healthCheck'), href: '/#health-check' },
+        ],
+      },
+    ],
+    legalLinks: [
+      { label: F('privacy'), href: '/privacy' },
+      { label: F('terms'), href: '/terms' },
+    ],
+  }
+  const savedFooter = await payload.updateGlobal({ slug: 'footer', locale: 'en', data: g('en', footer) as never, context: ctx })
+  await payload.updateGlobal({ slug: 'footer', locale: 'ar', data: withIds(g('ar', footer), savedFooter) as never, context: ctx })
+  log('globals: site settings, header, footer')
+
+  log('done — PLACEHOLDER content loaded in English and Arabic.')
+  process.exit(0)
+}
+
+// Top-level await: `payload run` exits as soon as the module finishes evaluating.
+try {
+  await main()
+} catch (err) {
+  console.error(err)
+  process.exit(1)
+}
