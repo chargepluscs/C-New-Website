@@ -1,12 +1,11 @@
 'use client'
 
 import { ArrowUpRight, ChevronDown, Globe, Menu, X } from 'lucide-react'
-import { useLocale } from 'next-intl'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { Logo } from '@/components/brand/logo'
 import { buttonVariants } from '@/components/ui/button'
-import { Link, usePathname } from '@/i18n/navigation'
+import { Link, useLocale, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
 export type NavLink = { label: string; href: string }

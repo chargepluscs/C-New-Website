@@ -1,5 +1,2 @@
-import { createNavigation } from 'next-intl/navigation'
-
-import { routing } from './routing'
-
-export const { Link, redirect, usePathname, useRouter, getPathname } = createNavigation(routing)
+// Client-side navigation is our own (see ./link.tsx for why it avoids next-intl's context).
+export { Link, localizeHref, useLocale, usePathname } from './link'

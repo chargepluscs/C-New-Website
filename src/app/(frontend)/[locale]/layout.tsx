@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { notFound } from 'next/navigation'
-import { hasLocale, NextIntlClientProvider } from 'next-intl'
+import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
@@ -107,16 +107,15 @@ export default async function LocaleLayout(props: {
         >
           {t('skipToContent')}
         </a>
-        {/* Labels are resolved on the server and passed as props, so no message catalogue ships to the browser. */}
-        <NextIntlClientProvider messages={null}>
-          <AnnouncementBar locale={locale} />
-          <Navbar locale={locale} />
-          <main id="main" tabIndex={-1} className="outline-none">
-            {props.children}
-          </main>
-          <Footer locale={locale} />
-          <WhatsAppFab locale={locale} />
-        </NextIntlClientProvider>
+        {/* Labels are resolved on the server and passed as props, and client navigation reads the
+            locale from the URL (src/i18n/link.tsx), so no NextIntlClientProvider is needed. */}
+        <AnnouncementBar locale={locale} />
+        <Navbar locale={locale} />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {props.children}
+        </main>
+        <Footer locale={locale} />
+        <WhatsAppFab locale={locale} />
       </body>
     </html>
   )
