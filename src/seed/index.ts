@@ -6,7 +6,8 @@
  * - Refuses to run against anything but a local database, or with NODE_ENV=production.
  * - Re-runnable: deletes documents marked "PLACEHOLDER content" (isPlaceholder) and recreates
  *   them. Content you add or edit and untick is never touched. Globals are overwritten.
- * - Creates no users: open /admin and create the first user (it becomes an admin).
+ * - Creates a local admin login (`localAdmin` below) if it doesn't exist yet. An existing one is
+ *   left alone, so a changed password sticks. The values are for this local database only.
  * - Not the old-site migration (Phase 5).
  */
 import { readFile } from 'node:fs/promises'
@@ -35,6 +36,20 @@ function assertLocal() {
   if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '::1'].includes(host)) {
     throw new Error(`Refusing to seed: this script only runs against a local database (got "${host || 'none'}").`)
   }
+}
+
+/** Local-only admin login. The seed refuses to run against anything but a local database. */
+export const localAdmin = {
+  email: 'admin@chargeplus.local',
+  password: 'chargeplus-local',
+  name: 'Local admin',
+}
+
+async function ensureLocalAdmin(payload: Payload): Promise<boolean> {
+  const { totalDocs } = await payload.count({ collection: 'users', where: { email: { equals: localAdmin.email } } })
+  if (totalDocs) return false
+  await payload.create({ collection: 'users', data: { ...localAdmin, roles: ['admin'] } })
+  return true
 }
 
 type Doc = { id: number } & Record<string, unknown>
@@ -93,6 +108,12 @@ async function main() {
   assertLocal()
   const payload = await getPayload({ config })
   const log = (m: string) => payload.logger.info(`[seed] ${m}`)
+
+  log(
+    (await ensureLocalAdmin(payload))
+      ? `created local admin ${localAdmin.email} (password in src/seed/index.ts)`
+      : `local admin ${localAdmin.email} already exists, left as is`,
+  )
 
   // Dependents first, so relationships never point at deleted documents.
   const order: CollectionSlug[] = [
