@@ -48,6 +48,8 @@ Then, under **Environment variables**, add these. They stay in cPanel only and a
 | `PAYLOAD_SECRET` | a long random string (on the laptop: `openssl rand -hex 32`) |
 | `MEDIA_DIR` | `/home/CPUSER/chargeplus-media/staging` (full path) |
 | `NODE_OPTIONS` | `--max-old-space-size=768` |
+| `TURNSTILE_SECRET_KEY` | Turnstile secret key from Cloudflare (see `docs/CLOUDFLARE.md`). Without it, production forms refuse every submission |
+| `BEHIND_CLOUDFLARE` | `true`, only after the origin lock in `docs/CLOUDFLARE.md` step 6 is in place |
 
 Click **Create** or **Save**. Don't click "Run NPM Install"; the bundle brings its own dependencies.
 

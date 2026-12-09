@@ -4,6 +4,8 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import { securityHeaderRules } from './src/lib/security-headers'
+
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
@@ -36,11 +38,14 @@ const config = withPayload(withNextIntl(nextConfig), { devBundleServerPackages: 
 // admin theme). On public pages Critical-CH makes browsers re-request the document once (~600 ms on
 // mobile), so scope those headers to the admin.
 const payloadHeaders = config.headers
-config.headers = async () =>
-  ((await payloadHeaders?.()) ?? []).map((rule) =>
+config.headers = async () => [
+  ...((await payloadHeaders?.()) ?? []).map((rule) =>
     rule.source === '/:path*' && rule.headers.some((h) => h.key === 'Critical-CH')
       ? { ...rule, source: '/admin/:path*' }
       : rule,
-  )
+  ),
+  // HSTS, CSP, frame and referrer rules (src/lib/security-headers.ts, docs/CLOUDFLARE.md).
+  ...securityHeaderRules(),
+]
 
 export default config

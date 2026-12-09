@@ -13,6 +13,11 @@ export const Users: CollectionConfig = {
     // Lock the account for 10 minutes after 5 failed sign-ins.
     maxLoginAttempts: 5,
     lockTime: 10 * 60 * 1000,
+    // Sign-in cookie only over HTTPS once the site is served over HTTPS (Cloudflare Full strict).
+    cookies: {
+      secure: (process.env.NEXT_PUBLIC_SERVER_URL || '').startsWith('https://'),
+      sameSite: 'Lax',
+    },
   },
   access: {
     // Only staff can open the admin panel.
