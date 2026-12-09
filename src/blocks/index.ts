@@ -204,6 +204,8 @@ export const JobsBlock = block('jobs', 'Open roles', [...sectionHeaderFields])
 
 export const ContactBlock = block('contact', 'Contact details & offices', [...sectionHeaderFields])
 
+export const ContactFormBlock = block('contactForm', 'Contact form', [...sectionHeaderFields])
+
 export const pageBlocks: Block[] = [
   HeroBlock,
   PageHeroBlock,
@@ -225,4 +227,5 @@ export const pageBlocks: Block[] = [
   TeamBlock,
   JobsBlock,
   ContactBlock,
+  ContactFormBlock,
 ]

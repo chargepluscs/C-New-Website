@@ -33,18 +33,20 @@ const recipientIds: number[] = []
 const latestCode = async (email: string, after = new Date(Date.now() - 2000)) =>
   codeIn(await waitForMail(email, { after, subject: /code|رمز/ }))
 
+// After every describe block (they all create test data).
+afterAll(async () => {
+  await payload.delete({ collection: 'email-verifications', where: { email: { like: `-${stamp}@` } }, overrideAccess: true })
+  if (leadIds.length) await payload.delete({ collection: 'leads', where: { id: { in: leadIds } }, overrideAccess: true })
+  if (recipientIds.length) {
+    await payload.delete({ collection: 'recipient-emails', where: { id: { in: recipientIds } }, overrideAccess: true })
+  }
+})
+
 describe('verification codes', () => {
   beforeAll(async () => {
     payload = await getPayload({ config: await config })
   })
 
-  afterAll(async () => {
-    await payload.delete({ collection: 'email-verifications', where: { email: { like: `-${stamp}@` } }, overrideAccess: true })
-    if (leadIds.length) await payload.delete({ collection: 'leads', where: { id: { in: leadIds } }, overrideAccess: true })
-    if (recipientIds.length) {
-      await payload.delete({ collection: 'recipient-emails', where: { id: { in: recipientIds } }, overrideAccess: true })
-    }
-  })
 
   it('normalizes typed codes (Arabic-Indic digits, spaces)', () => {
     expect(normalizeCode('١٢٣ ٤٥٦')).toBe('123456')
@@ -247,6 +249,20 @@ describe('recipient addresses', () => {
       context: { recipientVerified: { by: 'int-test' } },
     })
     expect(verified).toMatchObject({ status: 'verified', verifiedBy: 'int-test' })
+    // A verified address can be picked as a form recipient.
+    const before = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+    const saved = await payload.updateGlobal({
+      slug: 'site-settings',
+      data: { formRecipients: { serviceRequests: [doc.id] } },
+      context: { disableRevalidate: true },
+      depth: 0,
+    })
+    expect(saved.formRecipients?.serviceRequests).toEqual([doc.id])
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: { formRecipients: { serviceRequests: before.formRecipients?.serviceRequests ?? [] } },
+      context: { disableRevalidate: true },
+    })
 
     const changed = await payload.update({ collection: 'recipient-emails', id: doc.id, data: { email: addr('recipient3') }, overrideAccess: true })
     expect(changed.status).toBe('pending')

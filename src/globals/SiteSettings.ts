@@ -90,6 +90,12 @@ export const SiteSettings: GlobalConfig = {
                   label: 'Service requests (default)',
                   admin: { description: 'Used when a service has no request email of its own.' },
                 },
+                {
+                  name: 'contactAutoReply',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'Send visitors a "we received your message" email (contact form)',
+                },
               ],
             },
             {

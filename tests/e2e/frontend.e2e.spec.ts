@@ -67,7 +67,7 @@ test.describe('Frontend', () => {
   test('language switcher goes to the other locale', async ({ page }) => {
     await page.goto(`${BASE}/en`)
     await page.locator('header a[hreflang="ar"]').first().click()
-    await expect(page).toHaveURL(/\/ar$/)
+    await expect(page).toHaveURL(/\/ar$/, { timeout: 15_000 })
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   })
 

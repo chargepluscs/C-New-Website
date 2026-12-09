@@ -199,6 +199,7 @@ export interface Page {
     | TeamBlock
     | JobsBlock
     | ContactBlock
+    | ContactFormBlock
   )[];
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -1036,6 +1037,25 @@ export interface ContactBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock".
+ */
+export interface ContactFormBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contactForm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "plans".
  */
 export interface Plan {
@@ -1551,6 +1571,10 @@ export interface Lead {
    * From Cloudflare, when the site runs behind it.
    */
   ipCountry?: string | null;
+  /**
+   * Contact form topic
+   */
+  topic?: ('sales' | 'support' | 'partnership' | 'other') | null;
   painPoints?: string | null;
   message?: string | null;
   pageUrl?: string | null;
@@ -1915,6 +1939,7 @@ export interface PagesSelect<T extends boolean = true> {
         team?: T | TeamBlockSelect<T>;
         jobs?: T | JobsBlockSelect<T>;
         contact?: T | ContactBlockSelect<T>;
+        contactForm?: T | ContactFormBlockSelect<T>;
       };
   generateSlug?: T;
   slug?: T;
@@ -2200,6 +2225,18 @@ export interface JobsBlockSelect<T extends boolean = true> {
  * via the `definition` "ContactBlock_select".
  */
 export interface ContactBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContactFormBlock_select".
+ */
+export interface ContactFormBlockSelect<T extends boolean = true> {
   eyebrow?: T;
   lead?: T;
   accent?: T;
@@ -2647,6 +2684,7 @@ export interface LeadsSelect<T extends boolean = true> {
   source?: T;
   emailVerified?: T;
   ipCountry?: T;
+  topic?: T;
   painPoints?: T;
   message?: T;
   pageUrl?: T;
@@ -2912,6 +2950,7 @@ export interface SiteSetting {
      * Used when a service has no request email of its own.
      */
     serviceRequests?: (number | RecipientEmail)[] | null;
+    contactAutoReply?: boolean | null;
   };
   /**
    * Odoo help desk
@@ -3096,6 +3135,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         contact?: T;
         serviceRequests?: T;
+        contactAutoReply?: T;
       };
   clientPortalUrl?: T;
   offices?:

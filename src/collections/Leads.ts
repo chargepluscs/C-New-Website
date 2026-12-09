@@ -88,6 +88,17 @@ export const Leads: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'topic',
+      type: 'select',
+      admin: { description: 'Contact form topic' },
+      options: [
+        { label: 'Sales', value: 'sales' },
+        { label: 'Support', value: 'support' },
+        { label: 'Partnership', value: 'partnership' },
+        { label: 'Other', value: 'other' },
+      ],
+    },
     { name: 'painPoints', type: 'textarea' },
     { name: 'message', type: 'textarea' },
     { name: 'pageUrl', type: 'text' },

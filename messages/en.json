@@ -394,5 +394,35 @@
       "rateLimited": "Too many codes for now. Please try again later, or message us on WhatsApp.",
       "server": "Something went wrong on our side. Please try again."
     }
+  },
+  "ContactForm": {
+    "eyebrow": "Send a message",
+    "lead": "Write to us,",
+    "accent": "we'll reply within a day.",
+    "lede": "Tell us what you need. We'll email you a short code to confirm your address, so your message reaches the right person.",
+    "fields": {
+      "name": "Your name",
+      "email": "Email",
+      "phone": "Phone",
+      "company": "Company",
+      "country": "Country",
+      "topic": "What is it about?",
+      "message": "Message"
+    },
+    "topics": {
+      "sales": "Sales: a new service or quote",
+      "support": "Support for an existing client",
+      "partnership": "Partnership",
+      "other": "Something else"
+    },
+    "countries": {
+      "eg": "Egypt",
+      "sa": "Saudi Arabia",
+      "ae": "UAE",
+      "other": "Other"
+    },
+    "send": "Send message",
+    "aside": "Prefer to chat? WhatsApp is the fastest way to reach an engineer.",
+    "privacy": "We use your details only to answer you."
   }
 }

@@ -21,6 +21,7 @@ import { getSettings } from '@/lib/settings'
 import type { Page } from '@/payload-types'
 
 import { ContactSection } from './contact'
+import { ContactFormSection } from './contact-form'
 import { ContentSection } from './content'
 import { FaqSection } from './faq'
 import { JobsSection } from './jobs'
@@ -105,6 +106,8 @@ export async function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[]; 
             return <JobsSection key={key} locale={locale} block={block} />
           case 'contact':
             return <ContactSection key={key} locale={locale} block={block} />
+          case 'contactForm':
+            return <ContactFormSection key={key} locale={locale} block={block} />
           default:
             return <Fragment key={key} />
         }

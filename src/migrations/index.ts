@@ -3,6 +3,7 @@ import * as migration_20261208_185742_phase2_cms from './20261208_185742_phase2_
 import * as migration_20261209_205406_careers_switch from './20261209_205406_careers_switch';
 import * as migration_20261209_210637_form_foundation from './20261209_210637_form_foundation';
 import * as migration_20261209_211807_email_verification from './20261209_211807_email_verification';
+import * as migration_20261209_212859_contact_form from './20261209_212859_contact_form';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261209_211807_email_verification.up,
     down: migration_20261209_211807_email_verification.down,
-    name: '20261209_211807_email_verification'
+    name: '20261209_211807_email_verification',
+  },
+  {
+    up: migration_20261209_212859_contact_form.up,
+    down: migration_20261209_212859_contact_form.down,
+    name: '20261209_212859_contact_form'
   },
 ];

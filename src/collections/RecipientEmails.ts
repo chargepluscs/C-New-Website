@@ -142,7 +142,15 @@ export const RecipientEmails: CollectionConfig = {
       'Addresses that receive form emails. A new address gets a 6-digit code and must be verified here before forms can use it.',
   },
   // Editors can see addresses (to pick one on a service) but only admins can change them.
-  access: { read: isStaff, create: isAdmin, update: isAdmin, delete: isAdmin },
+  // Server code (Local API) may read them too: Payload checks "verified only" on SiteSettings
+  // and Services with read access, even for trusted scripts (seed, setup) that have no user.
+  // REST and GraphQL stay staff-only.
+  access: {
+    read: (args) => args.req.payloadAPI === 'local' || isStaff(args),
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+  },
   endpoints: [verifyEndpoint, resendEndpoint],
   hooks: {
     beforeChange: [statusAndLog],

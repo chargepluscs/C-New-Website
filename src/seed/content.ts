@@ -1107,6 +1107,7 @@ export const pages = [
         ),
         showWhatsApp: true,
       },
+      { blockType: 'contactForm' },
       { blockType: 'contact' },
       { blockType: 'faq', topic: 'general' },
     ],

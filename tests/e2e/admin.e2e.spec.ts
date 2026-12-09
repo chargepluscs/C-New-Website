@@ -50,7 +50,8 @@ test.describe('Admin Panel', () => {
     const edited = 'Technical Support & Help Desk (e2e edit)'
     await title.fill(edited)
     await page.locator('#action-save').click()
-    await expect(page.getByText(/updated successfully/i).first()).toBeVisible()
+    // Saving can be slow while the dev server compiles for parallel specs.
+    await expect(page.getByText(/updated successfully/i).first()).toBeVisible({ timeout: 20_000 })
 
     try {
       const site = await page.context().newPage()
@@ -64,7 +65,8 @@ test.describe('Admin Panel', () => {
       // Put the seed title back.
       await title.fill('Technical Support & Help Desk')
       await page.locator('#action-save').click()
-      await expect(page.getByText(/updated successfully/i).first()).toBeVisible()
+      // Saving can be slow while the dev server compiles for parallel specs.
+      await expect(page.getByText(/updated successfully/i).first()).toBeVisible({ timeout: 20_000 })
     }
   })
 })
