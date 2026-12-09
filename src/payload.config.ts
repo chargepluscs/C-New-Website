@@ -25,6 +25,7 @@ import { PostCategories } from './collections/PostCategories'
 import { Posts } from './collections/Posts'
 import { ProductCategories } from './collections/ProductCategories'
 import { Brands } from './collections/Brands'
+import { Videos } from './collections/Videos'
 import { Products } from './collections/Products'
 import { RateLimits } from './collections/RateLimits'
 import { RecipientEmails } from './collections/RecipientEmails'
@@ -36,6 +37,7 @@ import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
 import { QuizConfig } from './globals/QuizConfig'
 import { SiteSettings } from './globals/SiteSettings'
+import { YouTubeCache } from './globals/YouTubeCache'
 import { revalidateHooks } from './hooks/revalidate'
 import { migrations } from './migrations'
 
@@ -75,6 +77,7 @@ export default buildConfig({
     Products,
     ProductCategories,
     Brands,
+    Videos,
     Posts,
     PostCategories,
     Guides,
@@ -91,7 +94,7 @@ export default buildConfig({
     RateLimits,
     EmailVerifications,
   ],
-  globals: [Header, Footer, SiteSettings, QuizConfig],
+  globals: [Header, Footer, SiteSettings, QuizConfig, YouTubeCache],
   editor: lexicalEditor(),
   localization: {
     locales: [

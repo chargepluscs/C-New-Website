@@ -1137,6 +1137,7 @@ export function homePage(hero: { en: Record<string, unknown>; ar: Record<string,
       { blockType: 'partners' },
       { blockType: 'coverage' },
       { blockType: 'insights', showGuides: true },
+      { blockType: 'videos' },
       { blockType: 'cta' },
     ],
   }

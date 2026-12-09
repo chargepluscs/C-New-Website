@@ -81,7 +81,17 @@ async function cmsDocs(): Promise<{ path: string; updatedAt: string; collection:
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixed = staticPaths.flatMap(({ path, ...rest }) => entry(path, rest))
+  let videos = false
+  try {
+    const payload = await getPayloadClient()
+    videos = (await payload.findGlobal({ slug: 'site-settings', depth: 0 })).youtube?.enabled === true
+  } catch {
+    // Database unavailable: leave /videos out.
+  }
+  const fixed = [
+    ...staticPaths,
+    ...(videos ? [{ path: routes.videos, priority: 0.5, changeFrequency: 'weekly' as const }] : []),
+  ].flatMap(({ path, ...rest }) => entry(path, rest))
   let docs: Awaited<ReturnType<typeof cmsDocs>> = []
   try {
     docs = await cmsDocs()

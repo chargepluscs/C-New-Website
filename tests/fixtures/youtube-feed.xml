@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A synthetic sample in the shape of YouTube's channel feed (videos.xml), for the parser tests. -->
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv"/>
+ <id>yt:channel:abcdefghijklmnopqrstuv</id>
+ <yt:channelId>abcdefghijklmnopqrstuv</yt:channelId>
+ <title>Sample channel</title>
+ <published>2023-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:AAAAAAAAAA1</id>
+  <yt:videoId>AAAAAAAAAA1</yt:videoId>
+  <yt:channelId>UCabcdefghijklmnopqrstuv</yt:channelId>
+  <title>Older video: network cabling &amp; racks</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=AAAAAAAAAA1"/>
+  <published>2026-10-01T09:00:00+00:00</published>
+  <updated>2026-10-02T09:00:00+00:00</updated>
+  <media:group>
+   <media:title>Older video: network cabling &amp; racks</media:title>
+   <media:content url="https://www.youtube.com/v/AAAAAAAAAA1?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/AAAAAAAAAA1/hqdefault.jpg" width="480" height="360"/>
+   <media:description>How we cable a server room.
+Second line &lt;with&gt; symbols.</media:description>
+   <media:community>
+    <media:starRating count="10" average="5.00" min="1" max="5"/>
+    <media:statistics views="1234"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:BBBBBBBBBB2</id>
+  <yt:videoId>BBBBBBBBBB2</yt:videoId>
+  <yt:channelId>UCabcdefghijklmnopqrstuv</yt:channelId>
+  <title>شرح كاميرات المراقبة</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=BBBBBBBBBB2"/>
+  <published>2026-11-20T12:30:00+00:00</published>
+  <updated>2026-11-21T12:30:00+00:00</updated>
+  <media:group>
+   <media:title>شرح كاميرات المراقبة</media:title>
+   <media:thumbnail url="https://i3.ytimg.com/vi/BBBBBBBBBB2/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:statistics views="0"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:broken</id>
+  <yt:videoId>bad</yt:videoId>
+  <title>Entry without a valid id is skipped</title>
+  <published>2026-12-01T00:00:00+00:00</published>
+ </entry>
+</feed>

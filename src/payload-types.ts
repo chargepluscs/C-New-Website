@@ -76,6 +76,7 @@ export interface Config {
     products: Product;
     'product-categories': ProductCategory;
     brands: Brand;
+    videos: Video;
     posts: Post;
     'post-categories': PostCategory;
     guides: Guide;
@@ -116,6 +117,7 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'post-categories': PostCategoriesSelect<false> | PostCategoriesSelect<true>;
     guides: GuidesSelect<false> | GuidesSelect<true>;
@@ -146,12 +148,14 @@ export interface Config {
     footer: Footer;
     'site-settings': SiteSetting;
     'quiz-config': QuizConfig;
+    'youtube-cache': YoutubeCache;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'quiz-config': QuizConfigSelect<false> | QuizConfigSelect<true>;
+    'youtube-cache': YoutubeCacheSelect<false> | YoutubeCacheSelect<true>;
   };
   locale: 'en' | 'ar';
   widgets: {
@@ -203,6 +207,7 @@ export interface Page {
     | PartnersBlock
     | CoverageBlock
     | InsightsBlock
+    | VideosBlock
     | CtaBlock
     | ContentBlock
     | FaqBlock
@@ -1081,6 +1086,25 @@ export interface InsightsBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideosBlock".
+ */
+export interface VideosBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videos';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CtaBlock".
  */
 export interface CtaBlock {
@@ -1510,6 +1534,46 @@ export interface Brand {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  /**
+   * Any YouTube link to the video: watch, youtu.be or shorts.
+   */
+  url: string;
+  videoId?: string | null;
+  title: string;
+  description?: string | null;
+  /**
+   * Shown first on the videos page and the homepage.
+   */
+  pinned?: boolean | null;
+  /**
+   * When it went up on YouTube (for search engines).
+   */
+  publishedAt?: string | null;
+  services?: (number | Service)[] | null;
+  industries?: (number | Industry)[] | null;
+  caseStudies?: (number | CaseStudy)[] | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
@@ -1918,6 +1982,10 @@ export interface PayloadLockedDocument {
         value: number | Brand;
       } | null)
     | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
+    | ({
         relationTo: 'posts';
         value: number | Post;
       } | null)
@@ -2046,6 +2114,7 @@ export interface PagesSelect<T extends boolean = true> {
         partners?: T | PartnersBlockSelect<T>;
         coverage?: T | CoverageBlockSelect<T>;
         insights?: T | InsightsBlockSelect<T>;
+        videos?: T | VideosBlockSelect<T>;
         cta?: T | CtaBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         faq?: T | FaqBlockSelect<T>;
@@ -2268,6 +2337,18 @@ export interface InsightsBlockSelect<T extends boolean = true> {
   accent?: T;
   lede?: T;
   showGuides?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideosBlock_select".
+ */
+export interface VideosBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
   id?: T;
   blockName?: T;
 }
@@ -2601,6 +2682,27 @@ export interface ProductCategoriesSelect<T extends boolean = true> {
 export interface BrandsSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  url?: T;
+  videoId?: T;
+  title?: T;
+  description?: T;
+  pinned?: T;
+  publishedAt?: T;
+  services?: T;
+  industries?: T;
+  caseStudies?: T;
   generateSlug?: T;
   slug?: T;
   order?: T;
@@ -3156,6 +3258,24 @@ export interface SiteSetting {
      */
     href?: string | null;
   };
+  youtube?: {
+    /**
+     * e.g. https://www.youtube.com/@ChargePlus-cpcs
+     */
+    channelUrl?: string | null;
+    /**
+     * Looked up from the URL when you save.
+     */
+    channelId?: string | null;
+    /**
+     * The videos page, the homepage section and related videos.
+     */
+    enabled?: boolean | null;
+    /**
+     * 0 hides the homepage section.
+     */
+    homeCount?: number | null;
+  };
   analytics?: {
     gtmId?: string | null;
     ga4Id?: string | null;
@@ -3205,6 +3325,27 @@ export interface QuizConfig {
         summary?: string | null;
         id?: string | null;
       }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-cache".
+ */
+export interface YoutubeCache {
+  id: number;
+  channelId?: string | null;
+  fetchedAt?: string | null;
+  lastError?: string | null;
+  videos?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3324,6 +3465,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         cta?: T;
         href?: T;
       };
+  youtube?:
+    | T
+    | {
+        channelUrl?: T;
+        channelId?: T;
+        enabled?: T;
+        homeCount?: T;
+      };
   analytics?:
     | T
     | {
@@ -3375,6 +3524,19 @@ export interface QuizConfigSelect<T extends boolean = true> {
         summary?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "youtube-cache_select".
+ */
+export interface YoutubeCacheSelect<T extends boolean = true> {
+  channelId?: T;
+  fetchedAt?: T;
+  lastError?: T;
+  videos?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

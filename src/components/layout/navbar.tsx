@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { getHeader, getIndustries, getServices } from '@/lib/cms'
-import { isCareersHref, routes } from '@/lib/routes'
+import { isCareersHref, isVideosHref, routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import type { Header } from '@/payload-types'
 
@@ -44,7 +44,10 @@ export async function Navbar({ locale }: { locale: string }) {
   ]
   const source = header?.navItems?.length ? header.navItems : defaults
 
-  const shown = settings.showCareers ? source : source.filter((i) => !isCareersHref(i.href))
+  const shown = source.filter(
+    (i) =>
+      (settings.showCareers || !isCareersHref(i.href)) && (settings.youtube.enabled || !isVideosHref(i.href)),
+  )
   const items: (NavLink | NavGroup)[] = shown.map((item) => {
     const children = item.submenu && item.submenu !== 'none' ? submenus[item.submenu] : null
     return children?.length

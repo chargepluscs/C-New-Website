@@ -8,7 +8,7 @@ import { Container } from '@/components/ui/container'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Link } from '@/i18n/navigation'
 import { getFooter, getServices } from '@/lib/cms'
-import { isCareersHref, routes } from '@/lib/routes'
+import { isCareersHref, isVideosHref, routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { type SocialNetwork, telHref } from '@/lib/site'
 
@@ -45,7 +45,8 @@ export async function Footer({ locale }: { locale: string }) {
       ],
     },
   ]
-  const visible = (l: LinkItem) => settings.showCareers || !isCareersHref(l.href)
+  const visible = (l: LinkItem) =>
+    (settings.showCareers || !isCareersHref(l.href)) && (settings.youtube.enabled || !isVideosHref(l.href))
   const columns = (
     footer?.columns?.length
       ? footer.columns.map((c) => ({ title: c.title, links: c.links ?? [] }))

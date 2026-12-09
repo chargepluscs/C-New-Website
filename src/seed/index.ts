@@ -322,6 +322,13 @@ async function main() {
       cta: { __bi: true, en: enMessages.Announcement.cta, ar: arMessages.Announcement.cta },
       href: '/plans',
     },
+    // The ID is looked up from the URL on save; this one is used if YouTube can't be reached.
+    youtube: {
+      channelUrl: 'https://www.youtube.com/@ChargePlus-cpcs',
+      channelId: 'UCbJQzj0c8xQ1dFxoJXbYz7A',
+      enabled: true,
+      homeCount: 3,
+    },
     assistant: { enabled: false },
   }
   const savedSettings = await payload.updateGlobal({
@@ -374,6 +381,7 @@ async function main() {
         title: F('resources'),
         links: [
           { label: nav('insights'), href: '/insights' },
+          { label: F('videos'), href: '/videos' },
           { label: F('guides'), href: '/#insights' },
           { label: F('healthCheck'), href: '/#health-check' },
         ],

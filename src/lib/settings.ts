@@ -29,6 +29,8 @@ export type Settings = {
   offices: Office[]
   socials: Record<SocialNetwork, string>
   announcement: { enabled: boolean; badge: string; text: string; cta: string; href: string }
+  /** SiteSettings → YouTube (§8.1 D). */
+  youtube: { enabled: boolean; channelId: string | null; channelUrl: string; homeCount: number }
   /** wa.me link to the default number with a pre-filled message. */
   wa: (message?: string) => string
 }
@@ -89,6 +91,12 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
       text: pick(a?.text, t('text')),
       cta: pick(a?.cta, t('cta')),
       href: pick(a?.href, '/plans'),
+    },
+    youtube: {
+      enabled: doc.youtube?.enabled === true,
+      channelId: doc.youtube?.channelId || null,
+      channelUrl: doc.youtube?.channelUrl ?? '',
+      homeCount: doc.youtube?.homeCount ?? 3,
     },
     wa: (message?: string) => whatsappHref(message, egypt),
   }

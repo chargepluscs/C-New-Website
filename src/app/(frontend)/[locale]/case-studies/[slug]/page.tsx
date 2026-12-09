@@ -10,6 +10,7 @@ import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
 import { RichText } from '@/components/rich-text'
 import { Section } from '@/components/ui/section'
+import { RelatedVideos } from '@/components/video/related-videos'
 import { Link } from '@/i18n/navigation'
 import { getCaseStudies, getCaseStudy, mediaUrl, rel, rels } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
@@ -210,6 +211,7 @@ export default async function CaseStudyPage({ params }: Props) {
           block={{ eyebrow: t('moreEyebrow'), lead: t('moreLead'), accent: t('moreAccent') }}
         />
       ) : null}
+      <RelatedVideos locale={locale} field="caseStudies" id={study.id} />
       <FinalCta locale={locale} whatsappMessage={message} />
     </>
   )

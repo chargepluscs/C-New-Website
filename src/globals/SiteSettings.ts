@@ -1,9 +1,42 @@
-import type { GlobalConfig } from 'payload'
+import { type GlobalBeforeChangeHook, type GlobalConfig, ValidationError } from 'payload'
 
 import { anyone, isAdmin } from '../access'
 import { verifiedRecipientsOnly } from '../collections/RecipientEmails'
 import { hrefField } from '../fields'
 import { revalidateGlobal } from '../hooks/revalidate'
+import { resolveChannelId } from '../lib/youtube/channel'
+import { isChannelId } from '../lib/youtube/ids'
+
+/**
+ * YouTube channel URL saved → look up and store its channel ID (§8.1 D). A failed lookup blocks
+ * the save with the reason, unless the save already carries a valid ID (e.g. the seed, offline).
+ */
+const youtubeChannel: GlobalBeforeChangeHook = async ({ data, originalDoc }) => {
+  const yt = data.youtube
+  if (!yt) return data
+  // Partial updates (e.g. only the switch) keep the saved URL and ID.
+  if (yt.channelUrl === undefined) {
+    yt.channelUrl = originalDoc?.youtube?.channelUrl ?? null
+    if (yt.channelId === undefined) yt.channelId = originalDoc?.youtube?.channelId ?? null
+  }
+  const url = (yt.channelUrl ?? '').trim()
+  if (!url) {
+    yt.channelId = null
+    return data
+  }
+  const changed = url !== (originalDoc?.youtube?.channelUrl ?? '').trim()
+  if (!changed && isChannelId(yt.channelId)) return data
+  try {
+    yt.channelId = await resolveChannelId(url)
+  } catch (e) {
+    if (isChannelId(yt.channelId) && yt.channelId !== originalDoc?.youtube?.channelId) return data
+    throw new ValidationError({
+      global: 'site-settings',
+      errors: [{ path: 'youtube.channelUrl', message: (e as Error).message }],
+    })
+  }
+  return data
+}
 
 /**
  * Contact details, offices, socials, analytics IDs, announcement bar and assistant switch.
@@ -16,7 +49,7 @@ export const SiteSettings: GlobalConfig = {
   admin: { group: 'Settings' },
   // Admin-only: analytics IDs and assistant instructions are not for every editor.
   access: { read: anyone, update: isAdmin },
-  hooks: { afterChange: [revalidateGlobal] },
+  hooks: { beforeChange: [youtubeChannel], afterChange: [revalidateGlobal] },
   fields: [
     {
       type: 'tabs',
@@ -193,6 +226,52 @@ export const SiteSettings: GlobalConfig = {
                 {
                   type: 'row',
                   fields: [{ name: 'cta', type: 'text', localized: true }, hrefField('href')],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'YouTube',
+          description:
+            "The channel's latest uploads (up to 15) show on the site automatically, refreshed every hour. Hand-picked videos go in Content → Videos.",
+          fields: [
+            {
+              name: 'youtube',
+              type: 'group',
+              fields: [
+                {
+                  name: 'channelUrl',
+                  type: 'text',
+                  label: 'Channel URL',
+                  admin: { description: 'e.g. https://www.youtube.com/@ChargePlus-cpcs' },
+                },
+                {
+                  name: 'channelId',
+                  type: 'text',
+                  label: 'Channel ID',
+                  admin: { readOnly: true, description: 'Looked up from the URL when you save.' },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'enabled',
+                      type: 'checkbox',
+                      label: 'Show videos on the site',
+                      defaultValue: false,
+                      admin: { description: 'The videos page, the homepage section and related videos.' },
+                    },
+                    {
+                      name: 'homeCount',
+                      type: 'number',
+                      label: 'Videos on the homepage',
+                      defaultValue: 3,
+                      min: 0,
+                      max: 12,
+                      admin: { description: '0 hides the homepage section.' },
+                    },
+                  ],
                 },
               ],
             },

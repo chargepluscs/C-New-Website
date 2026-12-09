@@ -12,6 +12,7 @@ import { RichText } from '@/components/rich-text'
 import { IconBadge } from '@/components/ui/card'
 import { SectionHeader } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
+import { RelatedVideos } from '@/components/video/related-videos'
 import { Link } from '@/i18n/navigation'
 import { getCaseStudies, getIndustries, getIndustry, mediaUrl, rel, rels } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
@@ -200,6 +201,7 @@ export default async function IndustryPage({ params }: Props) {
         </Section>
       ) : null}
 
+      <RelatedVideos locale={locale} field="industries" id={industry.id} />
       <FinalCta locale={locale} whatsappMessage={message} />
     </>
   )

@@ -33,6 +33,7 @@ import type {
   SiteSetting,
   Team,
   Testimonial,
+  Video,
 } from '@/payload-types'
 
 /** Time-based backstop for the on-demand purge (seconds). */
@@ -133,6 +134,13 @@ export const getProductCategory = cache((slug: string, locale: L) =>
 export const getProducts = cache((locale: L) => findAll<Product>('products', locale, { limit: 0 }))
 export const getProduct = cache((slug: string, locale: L) =>
   findBySlug<Product>('products', slug, locale),
+)
+
+/* ------------------------------------------------------------------ Videos */
+
+/** Hand-picked videos (pinned first), with their linked pages as IDs. */
+export const getVideos = cache((locale: L) =>
+  findAll<Video>('videos', locale, { depth: 0, sort: 'order', limit: 0 }),
 )
 
 /* ------------------------------------------------------------------ Insights & guides */

@@ -179,6 +179,7 @@
     "careers": "Careers",
     "contactUs": "Contact us",
     "guides": "Free guides",
+    "videos": "Videos",
     "healthCheck": "IT health check",
     "address": "34 Dr. Naguib Mahfouz St., Nasr City, Cairo, Egypt",
     "gulf": "Riyadh · Dubai: projects and remote support",
@@ -461,5 +462,17 @@
     },
     "bandLead": "Ready to start with",
     "bandText": "Send a request and we'll call you back, or message us on WhatsApp for the fastest answer."
+  },
+  "Videos": {
+    "eyebrow": "Videos",
+    "lead": "See how we work,",
+    "accent": "on video.",
+    "lede": "Short explainers and real projects from the Charge+ team.",
+    "title": "Videos",
+    "cta": "All videos",
+    "play": "Play: {title}",
+    "youtube": "Watch on YouTube",
+    "related": "Videos",
+    "empty": "New videos are on their way. Meanwhile, see our YouTube channel."
   }
 }

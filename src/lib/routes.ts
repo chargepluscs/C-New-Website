@@ -15,6 +15,7 @@ export const routes = {
   product: (slug: string) => `/products/${slug}`,
   productCategory: (slug: string) => `/products/category/${slug}`,
   insights: '/insights',
+  videos: '/videos',
   insight: (slug: string) => `/insights/${slug}`,
   resources: '/#insights', // /resources (Phase 3: gated guides)
   healthCheck: '/#health-check', // /it-health-check (Phase 3)
@@ -38,3 +39,7 @@ export const isExternal = (href: string) => /^https?:\/\//.test(href)
 /** Link to the careers page (any locale prefix, anchor or query), hidden while careers is off. */
 export const isCareersHref = (href: string) =>
   /^(?:\/(?:en|ar))?\/careers(?:[/?#]|$)/.test(href.replace(/^https?:\/\/[^/]+/, ''))
+
+/** Links to /videos are hidden while SiteSettings → YouTube is switched off. */
+export const isVideosHref = (href: string) =>
+  /^(?:\/(?:en|ar))?\/videos(?:[/?#]|$)/.test(href.replace(/^https?:\/\/[^/]+/, ''))

@@ -9,6 +9,7 @@ import { HealthCheck } from '@/components/home/health-check'
 import { Hero } from '@/components/home/hero'
 import { Industries } from '@/components/home/industries'
 import { Insights } from '@/components/home/insights'
+import { LatestVideos } from '@/components/home/latest-videos'
 import { Intents } from '@/components/home/intents'
 import { Partners } from '@/components/home/partners'
 import { PlansTeaser } from '@/components/home/plans-teaser'
@@ -94,6 +95,8 @@ export async function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[]; 
             return <CoverageMap key={key} locale={locale} block={block} />
           case 'insights':
             return <Insights key={key} locale={locale} block={block} />
+          case 'videos':
+            return <LatestVideos key={key} locale={locale} block={block} />
           case 'cta':
             return <FinalCta key={key} locale={locale} block={block} />
           case 'content':
@@ -140,5 +143,6 @@ export const defaultHomeLayout = [
   'partners',
   'coverage',
   'insights',
+  'videos',
   'cta',
 ].map((blockType) => ({ blockType })) as LayoutBlock[]

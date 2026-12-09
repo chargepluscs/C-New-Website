@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle (server.js + traced node_modules) for cPanel / Passenger.
   output: 'standalone',
   poweredByHeader: false,
+  // Old Laravel site video URLs (§8.1 D).
+  redirects: async () => [
+    { source: '/youtube-videos/:id*', destination: '/en/videos', permanent: true },
+    { source: '/:locale(en|ar)/youtube-videos/:id*', destination: '/:locale/videos', permanent: true },
+  ],
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],
   },

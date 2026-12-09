@@ -6,7 +6,7 @@
  * Third-party origins allowed by the Content Security Policy:
  * - challenges.cloudflare.com: Turnstile (form spam protection)
  * - static.cloudflareinsights.com / cloudflareinsights.com: Cloudflare Web Analytics beacon
- * - youtube-nocookie.com: embedded videos
+ * - youtube-nocookie.com: embedded videos (player loads on click); i.ytimg.com: their thumbnails
  * Add analytics origins (GTM, Meta Pixel, Clarity) here when the consent banner lands.
  */
 
@@ -26,7 +26,7 @@ export function contentSecurityPolicy(dev = isDev, https = isHttps): string {
       'https://static.cloudflareinsights.com',
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    'img-src': ["'self'", 'data:', 'blob:', 'https://i.ytimg.com'],
     'font-src': ["'self'", 'data:'],
     'connect-src': [
       "'self'",

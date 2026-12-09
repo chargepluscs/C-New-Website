@@ -157,6 +157,8 @@ export const InsightsBlock = block('insights', 'Latest insights + guides', [
   { name: 'showGuides', type: 'checkbox', defaultValue: true },
 ])
 
+export const VideosBlock = block('videos', 'Latest videos (YouTube)', [...sectionHeaderFields])
+
 export const CtaBlock = block('cta', 'Closing call to action', [
   {
     type: 'row',
@@ -221,6 +223,7 @@ export const pageBlocks: Block[] = [
   PartnersBlock,
   CoverageBlock,
   InsightsBlock,
+  VideosBlock,
   CtaBlock,
   ContentBlock,
   FaqBlock,
