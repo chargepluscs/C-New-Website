@@ -365,13 +365,34 @@
       "too-fast": "That was quick! Please check your details and press Send again.",
       "rate-limited": "Too many attempts. Please wait a few minutes and try again, or",
       "turnstile": "We couldn't confirm you're not a robot. Please try again, or",
-      "server": "Something went wrong on our side. Please try again, or"
+      "server": "Something went wrong on our side. Please try again, or",
+      "wrong-code": "That code isn't right.",
+      "code-expired": "Your code expired. Please press Send again.",
+      "code-cancelled": "Too many wrong codes, so we cancelled that one. Please press Send again for a new code, or",
+      "too-soon": "Please wait a moment before asking for a new code."
     },
     "phoneCountry": "Country code",
     "countries": {
       "EG": "Egypt",
       "SA": "KSA",
       "AE": "UAE"
+    },
+    "code": {
+      "title": "Check your email",
+      "text": "Enter the 6-digit code we sent to {email}.",
+      "label": "Verification code",
+      "incomplete": "Please enter all 6 digits.",
+      "verify": "Confirm and send",
+      "verifying": "Checking…",
+      "changeEmail": "Change email",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds} s",
+      "resent": "We sent you a new code.",
+      "wrong": "That code isn't right. Tries left: {tries}.",
+      "expired": "This code has expired. Send yourself a new one.",
+      "tooSoon": "Please wait {seconds} seconds before asking for a new code.",
+      "rateLimited": "Too many codes for now. Please try again later, or message us on WhatsApp.",
+      "server": "Something went wrong on our side. Please try again."
     }
   }
 }

@@ -66,8 +66,31 @@ export type GuardInput = {
   turnstileToken?: string | null
 }
 
-export type FormError = 'invalid' | 'too-fast' | 'rate-limited' | 'turnstile' | 'server'
+export type FormError =
+  | 'invalid'
+  | 'too-fast'
+  | 'rate-limited'
+  | 'turnstile'
+  | 'server'
+  | 'wrong-code'
+  | 'code-expired'
+  | 'code-cancelled'
+  | 'too-soon'
 
 export type FormResult =
   | { status: 'done' }
-  | { status: 'error'; error: FormError; fieldErrors?: FieldErrors; retryAfterSeconds?: number }
+  /** A code was emailed: the browser shows the code step for this token. */
+  | { status: 'code'; token: string; email: string; resendAfterSeconds: number }
+  | {
+      status: 'error'
+      error: FormError
+      fieldErrors?: FieldErrors
+      retryAfterSeconds?: number
+      triesLeft?: number
+    }
+
+/** What a form submission keeps while it waits for its email code. */
+export type PendingSubmission = {
+  data: unknown
+  meta: Pick<SubmissionMeta, 'locale' | 'pageUrl' | 'ipCountry'>
+}

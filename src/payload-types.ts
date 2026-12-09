@@ -87,7 +87,9 @@ export interface Config {
     media: Media;
     leads: Lead;
     users: User;
+    'recipient-emails': RecipientEmail;
     'rate-limits': RateLimit;
+    'email-verifications': EmailVerification;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -116,7 +118,9 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'recipient-emails': RecipientEmailsSelect<false> | RecipientEmailsSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
+    'email-verifications': EmailVerificationsSelect<false> | EmailVerificationsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1608,6 +1612,33 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Addresses that receive form emails. A new address gets a 6-digit code and must be verified here before forms can use it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipient-emails".
+ */
+export interface RecipientEmail {
+  id: number;
+  email: string;
+  /**
+   * e.g. "Sales inbox", "Surveillance engineer"
+   */
+  label?: string | null;
+  status?: ('pending' | 'verified') | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  log?:
+    | {
+        at?: string | null;
+        by?: string | null;
+        action?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rate-limits".
  */
@@ -1616,6 +1647,38 @@ export interface RateLimit {
   key: string;
   count: number;
   windowStart: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-verifications".
+ */
+export interface EmailVerification {
+  id: number;
+  token: string;
+  purpose: 'form' | 'recipient';
+  email: string;
+  codeHash: string;
+  expiresAt: string;
+  lastSentAt: string;
+  tries: number;
+  status: 'pending' | 'verified' | 'cancelled';
+  locale?: string | null;
+  formId?: string | null;
+  /**
+   * Form submission waiting for the code
+   */
+  pending?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  recipient?: (number | null) | RecipientEmail;
   updatedAt: string;
   createdAt: string;
 }
@@ -1766,8 +1829,16 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'recipient-emails';
+        value: number | RecipientEmail;
+      } | null)
+    | ({
         relationTo: 'rate-limits';
         value: number | RateLimit;
+      } | null)
+    | ({
+        relationTo: 'email-verifications';
+        value: number | EmailVerification;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -2623,12 +2694,53 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipient-emails_select".
+ */
+export interface RecipientEmailsSelect<T extends boolean = true> {
+  email?: T;
+  label?: T;
+  status?: T;
+  verifiedBy?: T;
+  verifiedAt?: T;
+  log?:
+    | T
+    | {
+        at?: T;
+        by?: T;
+        action?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rate-limits_select".
  */
 export interface RateLimitsSelect<T extends boolean = true> {
   key?: T;
   count?: T;
   windowStart?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-verifications_select".
+ */
+export interface EmailVerificationsSelect<T extends boolean = true> {
+  token?: T;
+  purpose?: T;
+  email?: T;
+  codeHash?: T;
+  expiresAt?: T;
+  lastSentAt?: T;
+  tries?: T;
+  status?: T;
+  locale?: T;
+  formId?: T;
+  pending?: T;
+  recipient?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2791,6 +2903,16 @@ export interface SiteSetting {
    * Off: no Careers link in the menu or footer, /careers returns "not found" and is left out of the sitemap. Jobs stay editable here.
    */
   showCareers?: boolean | null;
+  /**
+   * Who gets the emails from the website forms. Only verified addresses can be picked: add and verify them under Settings → Recipient emails. With none set, emails go to the server fallback address; leads are always saved in Sales → Leads.
+   */
+  formRecipients?: {
+    contact?: (number | RecipientEmail)[] | null;
+    /**
+     * Used when a service has no request email of its own.
+     */
+    serviceRequests?: (number | RecipientEmail)[] | null;
+  };
   /**
    * Odoo help desk
    */
@@ -2969,6 +3091,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   email?: T;
   careersEmail?: T;
   showCareers?: T;
+  formRecipients?:
+    | T
+    | {
+        contact?: T;
+        serviceRequests?: T;
+      };
   clientPortalUrl?: T;
   offices?:
     | T

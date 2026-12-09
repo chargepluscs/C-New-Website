@@ -26,6 +26,8 @@ export async function guardSubmission(
     limits: Limit[]
     /** Code resend: no fill-time check (the form was filled long ago). */
     skipFillTime?: boolean
+    /** Code check: the visitor already passed Turnstile when the code was requested. */
+    skipTurnstile?: boolean
     now?: number
   },
 ): Promise<GuardResult> {
@@ -45,6 +47,7 @@ export async function guardSubmission(
     return { ok: false, error: 'rate-limited', retryAfterSeconds: limited.retryAfterSeconds }
   }
 
+  if (opts.skipTurnstile) return { ok: true }
   const turnstile = await verifyTurnstile(guard.turnstileToken, opts.ip)
   if (!turnstile.ok) {
     payload.logger.warn(`Turnstile refused a submission: ${turnstile.reason}`)

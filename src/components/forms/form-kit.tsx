@@ -3,7 +3,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckCircle2, LoaderCircle } from 'lucide-react'
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import { type DefaultValues, type FieldValues, type Path, useForm, type UseFormReturn } from 'react-hook-form'
+import {
+  type DefaultValues,
+  type FieldValues,
+  type Path,
+  useForm,
+  type UseFormReturn,
+} from 'react-hook-form'
 import type { z } from 'zod'
 
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
@@ -13,6 +19,7 @@ import { submitForm } from '@/lib/forms/actions'
 import type { FormError, FormResult } from '@/lib/forms/types'
 import { cn } from '@/lib/utils'
 
+import { type CodeLabels, CodeStep } from './code-step'
 import type { FieldLabels } from './fields'
 import { Turnstile } from './turnstile'
 
@@ -31,6 +38,7 @@ export type KitLabels = FieldLabels & {
   whatsapp: string
   /** Label of the hidden honeypot field (read by bots, hidden from people and screen readers). */
   honeypot: string
+  code: CodeLabels
 }
 
 type Props<S extends z.ZodType<FieldValues, FieldValues>> = {
@@ -68,6 +76,11 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   const [turnstileKey, setTurnstileKey] = useState(0)
   const [error, setError] = useState<FormError | null>(null)
   const [done, setDone] = useState(false)
+  const [pending, setPending] = useState<{
+    token: string
+    email: string
+    resendAfterSeconds: number
+  } | null>(null)
   const banner = useRef<HTMLDivElement>(null)
   const thanks = useRef<HTMLDivElement>(null)
 
@@ -90,6 +103,11 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
     if (result.status === 'done') {
       setDone(true)
       track('lead_submit', { form: formId, locale })
+      return
+    }
+    if (result.status === 'code') {
+      setPending(result)
+      track('lead_code_sent', { form: formId, locale })
       return
     }
     if (result.fieldErrors) {
@@ -134,39 +152,89 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
     )
   }
 
+  const codeStep = pending ? (
+    <CodeStep
+      key={pending.token}
+      {...pending}
+      locale={locale}
+      formId={formId}
+      labels={labels.code}
+      onDone={() => {
+        setPending(null)
+        setDone(true)
+        track('lead_submit', { form: formId, locale })
+      }}
+      onCancelled={() => {
+        setPending(null)
+        setError('code-cancelled')
+      }}
+      onChangeEmail={() => {
+        setPending(null)
+        setTimeout(() => form.setFocus('email' as Path<z.input<S>>), 0)
+      }}
+    />
+  ) : null
+
   const submitting = form.formState.isSubmitting
   return (
-    <form noValidate onSubmit={onSubmit} className={cn('space-y-5', className)} data-form={formId}>
-      {error ? (
-        <div
-          ref={banner}
-          tabIndex={-1}
-          role="alert"
-          className="rounded-2xl border border-red-600/30 bg-red-50 p-4 text-sm text-red-800 outline-none"
-        >
-          {labels.formErrors[error]}{' '}
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
-            {labels.whatsapp}
-          </a>
+    <>
+      {codeStep}
+      <form
+        noValidate
+        onSubmit={onSubmit}
+        hidden={Boolean(pending)}
+        className={cn('space-y-5', className)}
+        data-form={formId}
+      >
+        {error ? (
+          <div
+            ref={banner}
+            tabIndex={-1}
+            role="alert"
+            className="rounded-2xl border border-red-600/30 bg-red-50 p-4 text-sm text-red-800 outline-none"
+          >
+            {labels.formErrors[error]}{' '}
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline"
+            >
+              {labels.whatsapp}
+            </a>
+          </div>
+        ) : null}
+
+        {children(form)}
+
+        {/* Honeypot: off-screen and out of the tab order; people never fill it in. */}
+        <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
+          <label>
+            {labels.honeypot}
+            <input
+              ref={honeypot}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              defaultValue=""
+            />
+          </label>
         </div>
-      ) : null}
 
-      {children(form)}
+        <Turnstile key={turnstileKey} locale={locale} action={formId} onToken={onToken} />
 
-      {/* Honeypot: off-screen and out of the tab order; people never fill it in. */}
-      <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
-        <label>
-          {labels.honeypot}
-          <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
-        </label>
-      </div>
-
-      <Turnstile key={turnstileKey} locale={locale} action={formId} onToken={onToken} />
-
-      <Button type="submit" variant="solid" size="lg" disabled={submitting} className="w-full sm:w-auto">
-        {submitting ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
-        {submitting ? labels.sending : (submitLabel ?? labels.send)}
-      </Button>
-    </form>
+        <Button
+          type="submit"
+          variant="solid"
+          size="lg"
+          disabled={submitting}
+          className="w-full sm:w-auto"
+        >
+          {submitting ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
+          {submitting ? labels.sending : (submitLabel ?? labels.send)}
+        </Button>
+      </form>
+    </>
   )
 }

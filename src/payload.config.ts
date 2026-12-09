@@ -14,6 +14,7 @@ import { FAQs } from './collections/FAQs'
 import { Guides } from './collections/Guides'
 import { Industries } from './collections/Industries'
 import { Jobs } from './collections/Jobs'
+import { EmailVerifications } from './collections/EmailVerifications'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -25,6 +26,7 @@ import { Posts } from './collections/Posts'
 import { ProductCategories } from './collections/ProductCategories'
 import { Products } from './collections/Products'
 import { RateLimits } from './collections/RateLimits'
+import { RecipientEmails } from './collections/RecipientEmails'
 import { Services } from './collections/Services'
 import { Team } from './collections/Team'
 import { Testimonials } from './collections/Testimonials'
@@ -83,7 +85,9 @@ export default buildConfig({
     Media,
     Leads,
     Users,
+    RecipientEmails,
     RateLimits,
+    EmailVerifications,
   ],
   globals: [Header, Footer, SiteSettings, QuizConfig],
   editor: lexicalEditor(),

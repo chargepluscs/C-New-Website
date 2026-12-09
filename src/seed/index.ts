@@ -265,6 +265,27 @@ async function main() {
     })
   }
 
+  /* ---- Form recipients: info@ (confirmed 2026-12-09) for the contact form and service requests.
+   * Created as verified without emailing a code, because this is local/staging setup data; on a
+   * real deployment an admin adds and verifies it under Settings → Recipient emails. */
+  const infoEmail = 'info@chargepluscs.com'
+  const existing = await payload.find({ collection: 'recipient-emails', where: { email: { equals: infoEmail } }, limit: 1 })
+  const info =
+    existing.docs[0] ??
+    (await payload.create({
+      collection: 'recipient-emails',
+      data: { email: infoEmail, label: 'Main inbox' },
+      context: { ...ctx, skipCode: true },
+    }))
+  if (info.status !== 'verified') {
+    await payload.update({
+      collection: 'recipient-emails',
+      id: info.id,
+      data: {},
+      context: { ...ctx, recipientVerified: { by: 'seed (setup data)' } },
+    })
+  }
+
   /* ---- Globals */
   const g = (locale: Locale, data: unknown) => resolve(data, locale) as Record<string, unknown>
   const settings = {
@@ -272,6 +293,7 @@ async function main() {
     phones: [{ number: '+20 108 085 5155' }, { number: '+20 103 322 5375' }],
     email: 'info@chargepluscs.com',
     careersEmail: 'info@chargepluscs.com', // PLACEHOLDER: a dedicated careers address?
+    formRecipients: { contact: [info.id], serviceRequests: [info.id] },
     clientPortalUrl: 'https://odoo8.chargepluscs.com',
     offices: content.offices,
     socials: {

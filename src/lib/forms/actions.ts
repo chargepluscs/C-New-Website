@@ -1,17 +1,38 @@
 'use server'
 
+import { cookies } from 'next/headers'
+
 import { getPayloadClient } from '@/lib/cms'
 
 import { requestContext } from './context'
-import { formLimits, guardSubmission } from './protect'
+import { type CookieJar, confirmSubmission, resendSubmissionCode, startSubmission } from './flow'
 import { getForm } from './registry'
-import { completeSubmission, fieldErrors } from './submit'
 import type { FormResult, GuardInput } from './types'
 
 /**
- * Server action behind every public form. The browser has already checked the fields with the
- * same schema; this checks them again, plus honeypot, fill time, rate limits and Turnstile.
+ * Server actions behind every public form. The browser has already checked the fields with the
+ * same schema; the server checks them again, plus honeypot, fill time, rate limits and Turnstile,
+ * then asks for the email code (src/lib/forms/flow.ts).
  */
+
+async function jar(): Promise<CookieJar> {
+  const store = await cookies()
+  return {
+    get: (name) => store.get(name)?.value,
+    set: (name, value, opts) => store.set(name, value, opts),
+  }
+}
+
+async function safely(label: string, run: () => Promise<FormResult>): Promise<FormResult> {
+  try {
+    return await run()
+  } catch (err) {
+    const payload = await getPayloadClient()
+    payload.logger.error({ err }, `${label} failed`)
+    return { status: 'error', error: 'server' }
+  }
+}
+
 export async function submitForm(
   formId: string,
   values: unknown,
@@ -20,25 +41,19 @@ export async function submitForm(
 ): Promise<FormResult> {
   const def = getForm(formId)
   if (!def) return { status: 'error', error: 'server' }
-  const payload = await getPayloadClient()
-  const ctx = await requestContext(page)
-  const ip = ctx.ip ?? 'unknown'
+  return safely(`form ${formId}`, async () =>
+    startSubmission(await getPayloadClient(), def, values, guard, await requestContext(page), await jar()),
+  )
+}
 
-  try {
-    const g = await guardSubmission(payload, {
-      guard,
-      ip: ctx.ip,
-      limits: def.limits?.(ip) ?? formLimits(formId, ip),
-    })
-    if (!g.ok) return g.silent ? { status: 'done' } : { status: 'error', error: g.error, retryAfterSeconds: g.retryAfterSeconds }
+export async function verifyFormCode(token: string, code: string): Promise<FormResult> {
+  return safely('code check', async () =>
+    confirmSubmission(await getPayloadClient(), String(token), String(code), await requestContext({}), await jar()),
+  )
+}
 
-    const parsed = def.schema.safeParse(values)
-    if (!parsed.success) return { status: 'error', error: 'invalid', fieldErrors: fieldErrors(parsed.error) }
-
-    await completeSubmission(payload, def, parsed.data, { ...ctx, emailVerified: false })
-    return { status: 'done' }
-  } catch (err) {
-    payload.logger.error({ err }, `form ${formId} failed`)
-    return { status: 'error', error: 'server' }
-  }
+export async function resendFormCode(token: string, guard: GuardInput): Promise<FormResult> {
+  return safely('code resend', async () =>
+    resendSubmissionCode(await getPayloadClient(), String(token), guard, await requestContext({})),
+  )
 }

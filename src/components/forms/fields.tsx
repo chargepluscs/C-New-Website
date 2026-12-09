@@ -31,7 +31,11 @@ type Base<T extends FieldValues> = {
   className?: string
 }
 
-function errorText<T extends FieldValues>(form: UseFormReturn<T>, name: Path<T>, labels: FieldLabels) {
+function errorText<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  name: Path<T>,
+  labels: FieldLabels,
+) {
   const err = form.formState.errors[name]
   const key = typeof err?.message === 'string' ? (err.message as ErrorKey) : null
   return key ? (labels.errors[key] ?? labels.errors.required) : null

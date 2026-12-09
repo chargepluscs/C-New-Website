@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '../access'
+import { verifiedRecipientsOnly } from '../collections/RecipientEmails'
 import { hrefField } from '../fields'
 import { revalidateGlobal } from '../hooks/revalidate'
 
@@ -62,6 +63,34 @@ export const SiteSettings: GlobalConfig = {
                 description:
                   'Off: no Careers link in the menu or footer, /careers returns "not found" and is left out of the sitemap. Jobs stay editable here.',
               },
+            },
+            {
+              name: 'formRecipients',
+              type: 'group',
+              label: 'Form recipients',
+              admin: {
+                description:
+                  'Who gets the emails from the website forms. Only verified addresses can be picked: add and verify them under Settings → Recipient emails. With none set, emails go to the server fallback address; leads are always saved in Sales → Leads.',
+              },
+              fields: [
+                {
+                  name: 'contact',
+                  type: 'relationship',
+                  relationTo: 'recipient-emails',
+                  hasMany: true,
+                  filterOptions: verifiedRecipientsOnly,
+                  label: 'Contact form',
+                },
+                {
+                  name: 'serviceRequests',
+                  type: 'relationship',
+                  relationTo: 'recipient-emails',
+                  hasMany: true,
+                  filterOptions: verifiedRecipientsOnly,
+                  label: 'Service requests (default)',
+                  admin: { description: 'Used when a service has no request email of its own.' },
+                },
+              ],
             },
             {
               name: 'clientPortalUrl',
