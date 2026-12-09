@@ -37,15 +37,16 @@ export function contentCollection({
   return {
     slug: collectionSlug,
     labels: { singular, plural },
+    access: contentAccess,
+    defaultSort: withOrder ? 'order' : '-createdAt',
+    ...extra,
+    // Merged, not replaced, by extra.admin.
     admin: {
       useAsTitle,
       group,
       defaultColumns: columns ?? [useAsTitle, ...(withOrder ? ['order'] : []), 'isPlaceholder'],
       ...extra?.admin,
     },
-    access: contentAccess,
-    defaultSort: withOrder ? 'order' : '-createdAt',
-    ...extra,
     hooks: {
       ...revalidateHooks,
       ...extra?.hooks,

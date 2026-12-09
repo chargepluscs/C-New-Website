@@ -84,7 +84,9 @@ async function wipe(payload: Payload, collection: CollectionSlug) {
     depth: 0,
     pagination: false,
   } as never)
-  for (const d of docs) await payload.delete({ collection, id: d.id, context: ctx } as never)
+  // Subcategories before their parents (a category with subcategories can't be deleted).
+  const sorted = [...(docs as { id: number; parent?: unknown }[])].sort((a, b) => Number(Boolean(b.parent)) - Number(Boolean(a.parent)))
+  for (const d of sorted) await payload.delete({ collection, id: d.id, context: ctx } as never)
   return docs.length
 }
 
@@ -127,6 +129,7 @@ async function main() {
     'services',
     'plans',
     'product-categories',
+    'brands',
     'post-categories',
     'guides',
     'testimonials',
@@ -211,9 +214,18 @@ async function main() {
   }
 
   /* ---- Products */
+  const brandIds: Record<string, number> = {}
+  for (const br of content.brands) {
+    const existing = await payload.find({ collection: 'brands', where: { name: { equals: br.name } }, limit: 1, depth: 0 })
+    brandIds[br.name] = existing.docs[0]?.id ?? (await createBi(payload, 'brands', br)).id
+  }
   const categoryIds: Record<string, number> = {}
-  for (const c of content.productCategories) categoryIds[c.slug] = (await createBi(payload, 'product-categories', c)).id
-  for (const [i, { _category, ...p }] of content.products.entries()) {
+  for (const { _parent, ...c } of content.productCategories as ((typeof content.productCategories)[number] & {
+    _parent?: string
+  })[]) {
+    categoryIds[c.slug] = (await createBi(payload, 'product-categories', { ...c, parent: _parent ? categoryIds[_parent] : undefined })).id
+  }
+  for (const [i, { _category, brand, ...p }] of content.products.entries()) {
     const title = (p.title as { en: string }).en
     const images: number[] = []
     for (const v of [0, 1]) {
@@ -225,7 +237,7 @@ async function main() {
         ),
       )
     }
-    await createBi(payload, 'products', { ...p, category: categoryIds[_category], images })
+    await createBi(payload, 'products', { ...p, category: categoryIds[_category], brand: brandIds[brand], images })
   }
   log(`products: ${content.products.length}`)
 

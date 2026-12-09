@@ -123,6 +123,9 @@ export const getPlanFeatures = cache((locale: L) =>
 export const getProductCategories = cache((locale: L) =>
   findAll<ProductCategory>('product-categories', locale, { depth: 0 }),
 )
+export const getProductCategory = cache((slug: string, locale: L) =>
+  findBySlug<ProductCategory>('product-categories', slug, locale, 1),
+)
 export const getProducts = cache((locale: L) => findAll<Product>('products', locale))
 export const getProduct = cache((slug: string, locale: L) =>
   findBySlug<Product>('products', slug, locale),

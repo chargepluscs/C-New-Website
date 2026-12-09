@@ -13,6 +13,7 @@ export const routes = {
   plans: '/plans',
   products: '/products',
   product: (slug: string) => `/products/${slug}`,
+  productCategory: (slug: string) => `/products/category/${slug}`,
   insights: '/insights',
   insight: (slug: string) => `/insights/${slug}`,
   resources: '/#insights', // /resources (Phase 3: gated guides)

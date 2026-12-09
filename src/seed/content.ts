@@ -608,94 +608,207 @@ export const faqs = [
 
 /* ------------------------------------------------------------------ Products */
 
+/* PLACEHOLDER catalogue structure until Charge+ sends the real category list and specs. */
+type SpecSeed = {
+  key: string
+  label: ReturnType<typeof b>
+  unit?: ReturnType<typeof b>
+  type: 'text' | 'number' | 'boolean' | 'choice'
+  required?: boolean
+  filterable?: boolean
+  options?: { value: string; label: ReturnType<typeof b> }[]
+}
+const def = (
+  key: string,
+  label: [string, string],
+  type: SpecSeed['type'],
+  extra: Partial<Omit<SpecSeed, 'label' | 'unit'>> & { unit?: [string, string] } = {},
+): SpecSeed => ({ key, label: b(...label), type, ...extra, unit: extra.unit ? b(...extra.unit) : undefined })
+const opt = (value: string, label: [string, string]) => ({ value, label: b(...label) })
+
 export const productCategories = [
-  { slug: 'laptops-pcs', icon: 'laptop', title: b('Laptops & PCs', 'أجهزة اللابتوب والكمبيوتر') },
-  { slug: 'networking', icon: 'network', title: b('Networking', 'معدات الشبكات') },
-  { slug: 'surveillance', icon: 'cctv', title: b('Cameras & recorders', 'الكاميرات وأجهزة التسجيل') },
-  { slug: 'software', icon: 'cloud', title: b('Software & licences', 'البرمجيات والتراخيص') },
+  {
+    slug: 'laptops-pcs',
+    icon: 'laptop',
+    title: b('Laptops & PCs', 'أجهزة اللابتوب والكمبيوتر'),
+    specTemplate: [
+      def('processor', ['Processor', 'المعالج'], 'text', { required: true }),
+      def('memory', ['Memory', 'الذاكرة'], 'number', { unit: ['GB', 'جيجابايت'], required: true, filterable: true }),
+      def('storage', ['Storage', 'التخزين'], 'text'),
+      def('warranty', ['Warranty', 'الضمان'], 'number', { unit: ['years', 'سنوات'] }),
+    ],
+  },
+  { slug: 'laptops', _parent: 'laptops-pcs', icon: 'laptop', title: b('Laptops', 'أجهزة اللابتوب'), specTemplate: [def('screen', ['Screen', 'الشاشة'], 'number', { unit: ['inch', 'بوصة'], filterable: true })] },
+  { slug: 'desktops', _parent: 'laptops-pcs', icon: 'laptop', title: b('Desktops', 'أجهزة الكمبيوتر المكتبية'), specTemplate: [] },
+  {
+    slug: 'networking',
+    icon: 'network',
+    title: b('Networking', 'معدات الشبكات'),
+    specTemplate: [
+      def('management', ['Management', 'الإدارة'], 'choice', {
+        filterable: true,
+        options: [opt('cloud', ['Web & cloud', 'ويب وسحابة']), opt('web', ['Web only', 'ويب فقط']), opt('none', ['Unmanaged', 'غير مُدار'])],
+      }),
+    ],
+  },
+  {
+    slug: 'switches',
+    _parent: 'networking',
+    icon: 'network',
+    title: b('Switches', 'محوّلات الشبكة'),
+    specTemplate: [
+      def('ports', ['Ports', 'المنافذ'], 'number', { required: true, filterable: true }),
+      def('poe', ['PoE', 'تغذية PoE'], 'boolean', { filterable: true }),
+      def('uplinks', ['Uplinks', 'منافذ الربط'], 'text'),
+    ],
+  },
+  {
+    slug: 'wireless',
+    _parent: 'networking',
+    icon: 'network',
+    title: b('Wireless', 'الشبكات اللاسلكية'),
+    specTemplate: [
+      def('wifi', ['Standard', 'المعيار'], 'choice', {
+        required: true,
+        filterable: true,
+        options: [opt('wifi-6', ['Wi-Fi 6', 'واي فاي 6']), opt('wifi-7', ['Wi-Fi 7', 'واي فاي 7'])],
+      }),
+      def('clients', ['Clients', 'عدد المستخدمين'], 'number'),
+    ],
+  },
+  { slug: 'surveillance', icon: 'cctv', title: b('Cameras & recorders', 'الكاميرات وأجهزة التسجيل'), specTemplate: [] },
+  {
+    slug: 'cameras',
+    _parent: 'surveillance',
+    icon: 'cctv',
+    title: b('Cameras', 'الكاميرات'),
+    specTemplate: [
+      def('resolution', ['Resolution', 'الدقة'], 'number', { unit: ['MP', 'ميجابكسل'], required: true, filterable: true }),
+      def('night-vision', ['Night vision', 'الرؤية الليلية'], 'number', { unit: ['m', 'متر'] }),
+      def('protection', ['Protection', 'الحماية'], 'text'),
+    ],
+  },
+  {
+    slug: 'recorders',
+    _parent: 'surveillance',
+    icon: 'cctv',
+    title: b('Recorders', 'أجهزة التسجيل'),
+    specTemplate: [def('channels', ['Channels', 'القنوات'], 'number', { required: true, filterable: true })],
+  },
+  {
+    slug: 'software',
+    icon: 'cloud',
+    title: b('Software & licences', 'البرمجيات والتراخيص'),
+    specTemplate: [
+      def('billing', ['Billing', 'الفوترة'], 'choice', {
+        required: true,
+        filterable: true,
+        options: [opt('per-user', ['Per user / year', 'لكل مستخدم سنويًا']), opt('per-device', ['Per device / year', 'لكل جهاز سنويًا'])],
+      }),
+    ],
+  },
 ].map((c, i) => ({ ...c, order: (i + 1) * 10 }))
 
+export const brands = ['Dell', 'HP', 'Grandstream', 'Uniview', 'Microsoft', 'Sophos'].map((name, i) => ({
+  name,
+  order: (i + 1) * 10,
+}))
+
 const spec = (l: [string, string], v: [string, string]) => ({ label: b(...l), value: b(...v) })
+/**
+ * A spec from the category's template. List them in template order (parent category's specs
+ * first), then the product's own: the Arabic pass of the seed matches rows by position.
+ */
+/** A spec from the category's template: the template sets the label; one value for both languages. */
+const kv = (key: string, value: string | [string, string]) => ({
+  key,
+  value: typeof value === 'string' ? value : b(...value),
+})
 
 export const products = [
   {
     slug: 'business-laptop-14',
-    _category: 'laptops-pcs',
+    _category: 'laptops',
     brand: 'Dell',
     sku: 'PLACEHOLDER-LT14',
     featured: true,
     title: b('Business laptop 14"', 'لابتوب أعمال 14 بوصة'),
     summary: b('A light, durable laptop for office and field staff, set up and ready on day one.', 'لابتوب خفيف ومتين لموظفي المكتب والميدان، مُجهّز وجاهز من أول يوم.'),
     specs: [
-      spec(['Processor', 'المعالج'], ['Intel Core i5', 'Intel Core i5']),
-      spec(['Memory', 'الذاكرة'], ['16 GB', '16 جيجابايت']),
-      spec(['Storage', 'التخزين'], ['512 GB SSD', '512 جيجابايت SSD']),
-      spec(['Warranty', 'الضمان'], ['3 years', '3 سنوات']),
+      kv('processor', 'Intel Core i5'),
+      kv('memory', '16'),
+      kv('storage', ['512 GB SSD', '512 جيجابايت SSD']),
+      kv('warranty', '3'),
+      kv('screen', '14'),
     ],
   },
   {
     slug: 'compact-desktop',
-    _category: 'laptops-pcs',
+    _category: 'desktops',
     brand: 'HP',
     sku: 'PLACEHOLDER-DT01',
     title: b('Compact office desktop', 'كمبيوتر مكتبي صغير'),
     summary: b('A small-form-factor PC for reception, accounts and call-center seats.', 'كمبيوتر صغير الحجم للاستقبال والحسابات ومقاعد مراكز الاتصال.'),
     specs: [
-      spec(['Processor', 'المعالج'], ['Intel Core i3', 'Intel Core i3']),
-      spec(['Memory', 'الذاكرة'], ['8 GB', '8 جيجابايت']),
-      spec(['Storage', 'التخزين'], ['256 GB SSD', '256 جيجابايت SSD']),
+      kv('processor', 'Intel Core i3'),
+      kv('memory', '8'),
+      kv('storage', ['256 GB SSD', '256 جيجابايت SSD']),
+      kv('warranty', '1'),
+      spec(['Form factor', 'الحجم'], ['Small form factor', 'صغير الحجم']),
     ],
   },
   {
     slug: 'managed-switch-24',
-    _category: 'networking',
+    _category: 'switches',
     brand: 'Grandstream',
     sku: 'PLACEHOLDER-SW24',
     featured: true,
     title: b('24-port managed PoE switch', 'محوّل شبكة مُدار 24 منفذ PoE'),
     summary: b('Powers cameras, phones and access points from one rack unit.', 'يغذّي الكاميرات والهواتف ونقاط الوصول من وحدة واحدة.'),
     specs: [
-      spec(['Ports', 'المنافذ'], ['24 × Gigabit PoE+', '24 × جيجابت PoE+']),
-      spec(['Uplinks', 'منافذ الربط'], ['4 × SFP', '4 × SFP']),
-      spec(['Management', 'الإدارة'], ['Web & cloud', 'ويب وسحابة']),
+      kv('management', 'cloud'),
+      kv('ports', '24'),
+      kv('poe', 'yes'),
+      kv('uplinks', '4 × SFP'),
     ],
   },
   {
     slug: 'business-access-point',
-    _category: 'networking',
+    _category: 'wireless',
     brand: 'Grandstream',
     sku: 'PLACEHOLDER-AP6',
     title: b('Wi-Fi 6 access point', 'نقطة وصول واي فاي 6'),
     summary: b('Ceiling-mounted Wi-Fi for offices and warehouses, managed centrally.', 'واي فاي يُثبّت في السقف للمكاتب والمخازن مع إدارة مركزية.'),
     specs: [
-      spec(['Standard', 'المعيار'], ['Wi-Fi 6 (802.11ax)', 'واي فاي 6 (802.11ax)']),
-      spec(['Clients', 'عدد المستخدمين'], ['Up to 200', 'حتى 200']),
+      kv('management', 'cloud'),
+      kv('wifi', 'wifi-6'),
+      kv('clients', '200'),
       spec(['Power', 'التغذية'], ['PoE', 'PoE']),
     ],
   },
   {
     slug: 'ip-dome-camera-4mp',
-    _category: 'surveillance',
+    _category: 'cameras',
     brand: 'Uniview',
     sku: 'PLACEHOLDER-CAM4',
     featured: true,
     title: b('4 MP IP dome camera', 'كاميرا IP قبة 4 ميجابكسل'),
     summary: b('Indoor/outdoor dome camera with night vision for offices, stores and sites.', 'كاميرا قبة داخلية وخارجية مع رؤية ليلية للمكاتب والمخازن والمواقع.'),
     specs: [
-      spec(['Resolution', 'الدقة'], ['4 MP', '4 ميجابكسل']),
-      spec(['Night vision', 'الرؤية الليلية'], ['Up to 30 m', 'حتى 30 مترًا']),
-      spec(['Protection', 'الحماية'], ['IP67', 'IP67']),
+      kv('resolution', '4'),
+      kv('night-vision', '30'),
+      kv('protection', 'IP67'),
     ],
   },
   {
     slug: 'nvr-16-channel',
-    _category: 'surveillance',
+    _category: 'recorders',
     brand: 'Uniview',
     sku: 'PLACEHOLDER-NVR16',
     title: b('16-channel network video recorder', 'جهاز تسجيل شبكي 16 قناة'),
     summary: b('Records up to 16 IP cameras with remote viewing on your phone.', 'يسجل حتى 16 كاميرا IP مع مشاهدة عن بُعد من هاتفك.'),
     specs: [
-      spec(['Channels', 'القنوات'], ['16', '16']),
+      kv('channels', '16'),
       spec(['Drive bays', 'أماكن الأقراص'], ['2 × SATA', '2 × SATA']),
       spec(['Remote viewing', 'المشاهدة عن بُعد'], ['Mobile app', 'تطبيق الهاتف']),
     ],
@@ -708,7 +821,7 @@ export const products = [
     title: b('Microsoft 365 Business licence', 'ترخيص Microsoft 365 للأعمال'),
     summary: b('Email, Office apps and file sharing, set up and secured by our team.', 'البريد وتطبيقات أوفيس ومشاركة الملفات، مع الإعداد والتأمين من فريقنا.'),
     specs: [
-      spec(['Billing', 'الفوترة'], ['Per user / year', 'لكل مستخدم سنويًا']),
+      kv('billing', 'per-user'),
       spec(['Includes', 'يشمل'], ['Exchange, Teams, OneDrive', 'Exchange وTeams وOneDrive']),
     ],
   },
@@ -720,7 +833,7 @@ export const products = [
     title: b('Endpoint protection licence', 'ترخيص حماية الأجهزة'),
     summary: b('Next-generation antivirus and EDR, monitored by our team.', 'مضاد فيروسات وحماية متقدمة EDR تحت مراقبة فريقنا.'),
     specs: [
-      spec(['Billing', 'الفوترة'], ['Per device / year', 'لكل جهاز سنويًا']),
+      kv('billing', 'per-device'),
       spec(['Platforms', 'الأنظمة'], ['Windows, macOS', 'Windows وmacOS']),
     ],
   },

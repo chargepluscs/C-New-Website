@@ -17,6 +17,8 @@ const routes = [
   '/plans',
   '/products',
   '/products/compact-desktop',
+  '/products/category/networking',
+  '/products/category/switches',
   '/insights',
   '/insights/managed-vs-in-house',
   '/about',
@@ -82,10 +84,29 @@ test.describe('Content pages', () => {
     await page.getByRole('searchbox').fill('desktop')
     await expect(cards).toHaveCount(1)
     await page.getByRole('searchbox').fill('')
-    await page.getByLabel('Category').selectOption('networking')
-    await expect(cards.first()).toBeVisible()
-    expect(await cards.count()).toBeLessThan(8)
+    // Main category: its subcategories' products match (switch + access point).
+    await page.getByLabel('Category', { exact: true }).selectOption('networking')
+    await expect(cards).toHaveCount(2)
   })
+
+  for (const locale of ['en', 'ar'] as const) {
+    test(`${locale} category pages: subcategories, products, breadcrumbs, template specs`, async ({ page }) => {
+      await page.goto(`${BASE}/${locale}/products/category/networking`)
+      const subs = page.locator('main nav ul a')
+      await expect(subs).toHaveCount(2)
+      await expect(page.locator('main article')).toHaveCount(2)
+      await subs.first().click()
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/category/switches$`))
+      await expect(page.locator('main article')).toHaveCount(1)
+      await page.locator('main article a').first().click()
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/managed-switch-24$`))
+      // Breadcrumb links back to the subcategory; specs use the template's labels and names.
+      await expect(page.locator(`main nav a[href$="/${locale}/products/category/switches"]`)).toBeVisible()
+      const specs = page.locator('main dl')
+      await expect(specs).toContainText(locale === 'en' ? 'Web & cloud' : 'ويب وسحابة')
+      await expect(specs).toContainText(locale === 'en' ? 'Yes' : 'نعم')
+    })
+  }
 
   for (const locale of ['en', 'ar'] as const) {
     test(`${locale} product page has a Buy on WhatsApp link with the product`, async ({ page }) => {

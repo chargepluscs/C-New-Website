@@ -7,11 +7,12 @@ import { ProductCard } from '@/components/cards/product-card'
 import { FilterableGrid } from '@/components/filter/filterable-grid'
 import { FinalCta } from '@/components/home/final-cta'
 import { Section } from '@/components/ui/section'
+import { Link } from '@/i18n/navigation'
 import { getProductCategories, getProducts, rel } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
-import type { ProductCategory } from '@/payload-types'
+import type { Brand, ProductCategory } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -31,6 +32,7 @@ export default async function ProductsPage({ params }: Props) {
     getProducts(locale),
     getProductCategories(locale),
   ])
+  const mainCategories = categories.filter((c) => !c.parent)
   const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock') }
 
   return (
@@ -50,6 +52,20 @@ export default async function ProductsPage({ params }: Props) {
         }
       />
       <Section tone="light">
+        <nav aria-label={t('categoriesLabel')} className="mb-10">
+          <ul className="flex flex-wrap gap-2">
+            {mainCategories.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={routes.productCategory(c.slug)}
+                  className="inline-flex rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-forest-900 transition hover:border-green-500/50 hover:text-green-700"
+                >
+                  {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <h2 className="sr-only">{t('listTitle')}</h2>
         <FilterableGrid
           gridClassName="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
@@ -65,15 +81,17 @@ export default async function ProductsPage({ params }: Props) {
               name: 'category',
               label: t('filterCategory'),
               allLabel: t('allCategories'),
-              options: categories.map((c) => ({ value: c.slug, label: c.title })),
+              options: mainCategories.map((c) => ({ value: c.slug, label: c.title })),
             },
           ]}
           items={products.map((p) => {
             const category = rel<ProductCategory>(p.category)
+            const parent = categories.find((c) => c.id === category?.parent)
             return {
               key: String(p.id),
-              tags: { category: [category?.slug ?? ''] },
-              text: [p.title, p.brand, p.sku, category?.title, p.summary]
+              // A subcategory's products also match their main category.
+              tags: { category: [category?.slug ?? '', parent?.slug ?? ''].filter(Boolean) },
+              text: [p.title, rel<Brand>(p.brand)?.name, p.sku, category?.title, p.summary]
                 .filter(Boolean)
                 .join(' ')
                 .toLowerCase(),

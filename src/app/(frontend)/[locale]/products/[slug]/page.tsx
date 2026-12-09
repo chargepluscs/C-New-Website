@@ -10,13 +10,14 @@ import { RichText } from '@/components/rich-text'
 import { Container } from '@/components/ui/container'
 import { Section } from '@/components/ui/section'
 import { Link } from '@/i18n/navigation'
+import { displaySpec, effectiveTemplate } from '@/lib/catalogue/specs'
 import { getProduct, getProducts, mediaUrl, rel } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { notFoundOrRedirect } from '@/lib/not-found'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { absoluteUrl } from '@/lib/site'
-import type { Media, ProductCategory } from '@/payload-types'
+import type { Brand, Media, ProductCategory } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
 
@@ -49,6 +50,7 @@ export default async function ProductPage({ params }: Props) {
   const tc = await getTranslations({ locale, namespace: 'Common' })
   const [settings, all] = await Promise.all([getSettings(locale), getProducts(locale)])
   const category = rel<ProductCategory>(product.category)
+  const brand = rel<Brand>(product.brand)?.name
   const url = absoluteUrl(`/${locale}${routes.product(slug)}`)
   const message = tc('whatsapp.productMessage', { product: product.title, url })
   const images = (product.images ?? [])
@@ -58,6 +60,11 @@ export default async function ProductPage({ params }: Props) {
   const related = all
     .filter((p) => p.id !== product.id && rel<ProductCategory>(p.category)?.id === category?.id)
     .slice(0, 4)
+  // Template specs show the category's current label, unit and choice names.
+  const template = effectiveTemplate(category)
+  const specs = (product.specs ?? [])
+    .map((row) => displaySpec(row, template, { yes: t('yes'), no: t('no') }))
+    .filter((s): s is { label: string; value: string } => Boolean(s))
   const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock') }
 
   const jsonLd = {
@@ -65,7 +72,7 @@ export default async function ProductPage({ params }: Props) {
     '@type': 'Product',
     name: product.title,
     description: product.summary,
-    brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
+    brand: brand ? { '@type': 'Brand', name: brand } : undefined,
     sku: product.sku || undefined,
     image: images.map((i) => absoluteUrl(i.src)),
     offers: product.priceEgp
@@ -98,6 +105,16 @@ export default async function ProductPage({ params }: Props) {
                   {t('title')}
                 </Link>
               </li>
+              {category ? (
+                <>
+                  <li aria-hidden>/</li>
+                  <li>
+                    <Link href={routes.productCategory(category.slug)} className="hover:text-green-700">
+                      {category.title}
+                    </Link>
+                  </li>
+                </>
+              ) : null}
               <li aria-hidden>/</li>
               <li aria-current="page" className="text-forest-900">
                 {product.title}
@@ -115,7 +132,7 @@ export default async function ProductPage({ params }: Props) {
             <div>
               <p className="text-sm font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
                 {category?.title}
-                {product.brand ? <span className="text-slate-500"> · {product.brand}</span> : null}
+                {brand ? <span className="text-slate-500"> · {brand}</span> : null}
               </p>
               <h1 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-forest-900 sm:text-5xl rtl:font-bold rtl:tracking-normal">
                 {product.title}
@@ -153,12 +170,12 @@ export default async function ProductPage({ params }: Props) {
                 />
                 <p className="mt-3 text-center text-xs text-slate-500">{t('buyNote')}</p>
               </div>
-              {product.specs?.length ? (
+              {specs.length ? (
                 <div className="mt-10">
                   <h2 className="text-xl font-bold text-forest-900">{t('specs')}</h2>
                   <dl className="mt-4 divide-y divide-slate-100 border-y border-slate-100">
-                    {product.specs.map((s, i) => (
-                      <div key={s.id ?? i} className="grid grid-cols-5 gap-4 py-3 text-sm">
+                    {specs.map((s, i) => (
+                      <div key={i} className="grid grid-cols-5 gap-4 py-3 text-sm">
                         <dt className="col-span-2 text-slate-500">{s.label}</dt>
                         <dd className="col-span-3 font-medium text-forest-900">
                           <bdi>{s.value}</bdi>

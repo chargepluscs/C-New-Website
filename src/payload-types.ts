@@ -75,6 +75,7 @@ export interface Config {
     'plan-features': PlanFeature;
     products: Product;
     'product-categories': ProductCategory;
+    brands: Brand;
     posts: Post;
     'post-categories': PostCategory;
     guides: Guide;
@@ -100,6 +101,10 @@ export interface Config {
     services: {
       requests: 'leads';
     };
+    'product-categories': {
+      products: 'products';
+      subcategories: 'product-categories';
+    };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -110,6 +115,7 @@ export interface Config {
     'plan-features': PlanFeaturesSelect<false> | PlanFeaturesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
+    brands: BrandsSelect<false> | BrandsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'post-categories': PostCategoriesSelect<false> | PostCategoriesSelect<true>;
     guides: GuidesSelect<false> | GuidesSelect<true>;
@@ -1311,8 +1317,11 @@ export interface PlanFeature {
 export interface Product {
   id: number;
   title: string;
+  /**
+   * Its spec template is added to the specs below on save.
+   */
   category: number | ProductCategory;
-  brand?: string | null;
+  brand?: (number | null) | Brand;
   sku?: string | null;
   summary: string;
   /**
@@ -1334,10 +1343,14 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Rows from the category's template come first (their label is set by the template); add your own rows below them.
+   */
   specs?:
     | {
-        label: string;
-        value: string;
+        key?: string | null;
+        label?: string | null;
+        value?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1372,13 +1385,23 @@ export interface Product {
   createdAt: string;
 }
 /**
+ * Subcategories sit one level under a main category. A category with products or subcategories cannot be deleted.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "product-categories".
  */
 export interface ProductCategory {
   id: number;
   title: string;
+  /**
+   * Set automatically: "Main category › Subcategory".
+   */
+  fullTitle?: string | null;
   description?: string | null;
+  /**
+   * Leave empty for a main category.
+   */
+  parent?: (number | null) | ProductCategory;
   icon?:
     | (
         | 'boxes'
@@ -1403,6 +1426,72 @@ export interface ProductCategory {
         | 'target'
       )
     | null;
+  coverImage?: (number | null) | Media;
+  /**
+   * Off: the category, its subcategories and their products disappear from the site (they stay here).
+   */
+  showOnSite?: boolean | null;
+  /**
+   * The specs every product in this category has. Subcategories also get their parent category's specs.
+   */
+  specTemplate?:
+    | {
+        /**
+         * Short id, e.g. "resolution". Don't change it later.
+         */
+        key: string;
+        label: string;
+        /**
+         * e.g. GB, ports
+         */
+        unit?: string | null;
+        type: 'text' | 'number' | 'boolean' | 'choice';
+        required?: boolean | null;
+        filterable?: boolean | null;
+        options?:
+          | {
+              value: string;
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  products?: {
+    docs?: (number | Product)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  subcategories?: {
+    docs?: (number | ProductCategory)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands".
+ */
+export interface Brand {
+  id: number;
+  name: string;
+  logo?: (number | null) | Media;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -1823,6 +1912,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'product-categories';
         value: number | ProductCategory;
+      } | null)
+    | ({
+        relationTo: 'brands';
+        value: number | Brand;
       } | null)
     | ({
         relationTo: 'posts';
@@ -2440,6 +2533,7 @@ export interface ProductsSelect<T extends boolean = true> {
   specs?:
     | T
     | {
+        key?: T;
         label?: T;
         value?: T;
         id?: T;
@@ -2467,8 +2561,46 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface ProductCategoriesSelect<T extends boolean = true> {
   title?: T;
+  fullTitle?: T;
   description?: T;
+  parent?: T;
   icon?: T;
+  coverImage?: T;
+  showOnSite?: T;
+  specTemplate?:
+    | T
+    | {
+        key?: T;
+        label?: T;
+        unit?: T;
+        type?: T;
+        required?: T;
+        filterable?: T;
+        options?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  products?: T;
+  subcategories?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
   generateSlug?: T;
   slug?: T;
   order?: T;

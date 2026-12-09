@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { mediaUrl, rel } from '@/lib/cms'
 import { routes } from '@/lib/routes'
-import type { Product, ProductCategory } from '@/payload-types'
+import type { Brand, Product, ProductCategory } from '@/payload-types'
 
 export const formatEgp = (locale: string, n: number) =>
   new Intl.NumberFormat(`${locale}-u-nu-latn`).format(n)
@@ -19,6 +19,7 @@ export function ProductCard({
   labels: { askPrice: string; currency: string; outOfStock: string }
 }) {
   const category = rel<ProductCategory>(product.category)
+  const brand = rel<Brand>(product.brand)?.name
   const image = mediaUrl(product.images?.[0], 'card')
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft transition hover:-translate-y-1 hover:border-green-500/40 hover:shadow-lg">
@@ -43,7 +44,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col p-6">
         <p className="text-xs font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
           {category?.title}
-          {product.brand ? <span className="text-slate-500"> · {product.brand}</span> : null}
+          {brand ? <span className="text-slate-500"> · {brand}</span> : null}
         </p>
         <h3 className="mt-2 text-lg leading-snug font-bold text-forest-900">
           <Link

@@ -24,6 +24,7 @@ import { Plans } from './collections/Plans'
 import { PostCategories } from './collections/PostCategories'
 import { Posts } from './collections/Posts'
 import { ProductCategories } from './collections/ProductCategories'
+import { Brands } from './collections/Brands'
 import { Products } from './collections/Products'
 import { RateLimits } from './collections/RateLimits'
 import { RecipientEmails } from './collections/RecipientEmails'
@@ -73,6 +74,7 @@ export default buildConfig({
     PlanFeatures,
     Products,
     ProductCategories,
+    Brands,
     Posts,
     PostCategories,
     Guides,

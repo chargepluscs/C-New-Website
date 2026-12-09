@@ -27,6 +27,9 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
+import { SpecsFromCategory as SpecsFromCategory_2f6630c9fd3d50210b7f004766654787 } from '@/components/admin/specs-from-category'
+import { SpecRowLabel as SpecRowLabel_ec59a185b83e9a050c0e75b72ef4fcb3 } from '@/components/admin/spec-row-label'
+import { JoinCountCell as JoinCountCell_e066d3d575fd00ce450581365351cb87 } from '@/components/admin/join-count-cell'
 import { RecipientVerify as RecipientVerify_bdcf304fe8ea0364998e1c114ae1be1f } from '@/components/admin/recipient-verify'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -61,6 +64,9 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
+  "@/components/admin/specs-from-category#SpecsFromCategory": SpecsFromCategory_2f6630c9fd3d50210b7f004766654787,
+  "@/components/admin/spec-row-label#SpecRowLabel": SpecRowLabel_ec59a185b83e9a050c0e75b72ef4fcb3,
+  "@/components/admin/join-count-cell#JoinCountCell": JoinCountCell_e066d3d575fd00ce450581365351cb87,
   "@/components/admin/recipient-verify#RecipientVerify": RecipientVerify_bdcf304fe8ea0364998e1c114ae1be1f,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

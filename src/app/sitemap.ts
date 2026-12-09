@@ -21,6 +21,7 @@ const collections = {
   industries: routes.industries,
   'case-studies': routes.caseStudies,
   products: routes.products,
+  'product-categories': routes.productCategory(''),
   posts: routes.insights,
 } as const
 
@@ -73,7 +74,7 @@ async function cmsDocs(): Promise<{ path: string; updatedAt: string; collection:
             !d.isPlaceholder &&
             !(collection === 'pages' && (d.slug === 'home' || hidden.has(d.slug))),
         )
-        .map((d) => ({ path: `${prefix}/${d.slug}`, updatedAt: d.updatedAt, collection }))
+        .map((d) => ({ path: `${prefix.replace(/\/$/, '')}/${d.slug}`, updatedAt: d.updatedAt, collection }))
     }),
   )
   return results.flat()
