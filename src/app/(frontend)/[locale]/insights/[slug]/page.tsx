@@ -10,9 +10,9 @@ import { Section } from '@/components/ui/section'
 import { Link } from '@/i18n/navigation'
 import { getPost, getPosts, mediaUrl, rel, rels } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
+import { articleSchema } from '@/lib/structured-data'
 import { notFoundOrRedirect } from '@/lib/not-found'
 import { routes } from '@/lib/routes'
-import { absoluteUrl } from '@/lib/site'
 import type { PostCategory, Service, Team } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -32,10 +32,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: post.excerpt,
     meta: post.meta,
     image: post.coverImage,
+    type: 'article',
+    noindex: Boolean(post.isPlaceholder),
   })
   return {
     ...meta,
-    openGraph: { ...meta.openGraph, type: 'article', publishedTime: post.publishedAt },
+    openGraph: {
+      ...meta.openGraph,
+      type: 'article',
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
+    },
   }
 }
 
@@ -54,19 +61,16 @@ export default async function InsightPage({ params }: Props) {
   const cover = mediaUrl(post.coverImage, 'hero')
   const more = (await getPosts(locale, 4)).filter((p) => p.id !== post.id).slice(0, 3)
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
+  const jsonLd = articleSchema({
+    locale,
+    path: routes.insight(slug),
     headline: post.title,
     description: post.excerpt,
+    image: cover,
     datePublished: post.publishedAt,
     dateModified: post.updatedAt,
-    inLanguage: locale,
-    image: cover ? [absoluteUrl(cover)] : undefined,
-    author: author ? { '@type': 'Person', name: author.name } : { '@type': 'Organization', name: 'Charge+' },
-    publisher: { '@type': 'Organization', name: 'Charge+' },
-    mainEntityOfPage: absoluteUrl(`/${locale}${routes.insight(slug)}`),
-  }
+    author: author?.name,
+  })
 
   return (
     <>

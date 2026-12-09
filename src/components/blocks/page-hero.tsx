@@ -4,9 +4,11 @@ import type { ReactNode } from 'react'
 import { Container } from '@/components/ui/container'
 import { GlowBlobs, PlusGrid } from '@/components/ui/glow'
 import { Eyebrow, Heading } from '@/components/ui/heading'
+import { BreadcrumbJsonLd } from '@/components/seo/breadcrumb-json-ld'
 import { Link } from '@/i18n/navigation'
+import type { Crumb } from '@/lib/structured-data'
 
-export type Crumb = { label: string; href?: string }
+export type { Crumb }
 
 /**
  * Dark hero for inner pages: breadcrumbs, eyebrow, h1 (bold lead + editorial accent), lede,
@@ -54,6 +56,7 @@ export function PageHero({
       <Container className="relative">
         {crumbs?.length ? (
           <nav aria-label={crumbsLabel} className="mb-8">
+            <BreadcrumbJsonLd crumbs={crumbs} />
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
               {crumbs.map((c, i) => (
                 <li key={i} className="flex items-center gap-1.5">

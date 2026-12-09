@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { CheckList } from '@/components/blocks/check-list'
 import { FaqSection } from '@/components/blocks/faq'
 import { PageHero } from '@/components/blocks/page-hero'
+import { JsonLd } from '@/components/seo/json-ld'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
@@ -20,6 +21,7 @@ import { notFoundOrRedirect } from '@/lib/not-found'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { absoluteUrl } from '@/lib/site'
+import { serviceSchema } from '@/lib/structured-data'
 import type { Service } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -38,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: service.title,
     description: service.summary,
     meta: service.meta,
+    noindex: Boolean(service.isPlaceholder),
   })
 }
 
@@ -65,6 +68,14 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={serviceSchema({
+          locale,
+          path: routes.service(slug),
+          name: service.title,
+          description: service.summary,
+        })}
+      />
       <PageHero
         crumbs={[
           { label: tc('home'), href: '/' },

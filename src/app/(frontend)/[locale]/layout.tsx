@@ -9,7 +9,12 @@ import { AnnouncementBar } from '@/components/layout/announcement-bar'
 import { Footer } from '@/components/layout/footer'
 import { Navbar } from '@/components/layout/navbar'
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab'
+import { JsonLd } from '@/components/seo/json-ld'
 import { isRtl, routing } from '@/i18n/routing'
+import { isIndexable, pageMetadata } from '@/lib/metadata'
+import { getSettings } from '@/lib/settings'
+import { absoluteUrl, site } from '@/lib/site'
+import { siteGraph } from '@/lib/structured-data'
 
 import '../globals.css'
 
@@ -61,17 +66,46 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { locale } = await props.params
   const t = await getTranslations({ locale, namespace: 'Meta' })
+  // Page-level pageMetadata() adds canonical/hreflang, OG and Twitter per page; these are the
+  // defaults for anything that doesn't (e.g. the 404).
+  const defaults = pageMetadata({ locale, path: '', title: t('title'), description: t('description') })
 
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+    metadataBase: new URL(absoluteUrl('')),
     title: { default: t('title'), template: t('titleTemplate') },
     description: t('description'),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
+    applicationName: site.name,
+    authors: [{ name: site.name, url: absoluteUrl('') }],
+    creator: site.name,
+    publisher: site.name,
+    category: 'technology',
+    // Stops iOS turning numbers (prices, years) into phone links; tel: links are explicit.
+    formatDetection: { telephone: false, email: false, address: false },
+    alternates: defaults.alternates,
+    openGraph: defaults.openGraph,
+    twitter: defaults.twitter,
+    manifest: '/manifest.webmanifest',
+    // Search Console / Bing Webmaster Tools ownership (set at build time on production).
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+        ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+        : undefined,
     },
     // Staging / pre-launch: keep out of search engines until go-live.
-    robots: process.env.SITE_INDEXABLE === 'true' ? undefined : { index: false, follow: false },
+    robots: isIndexable()
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+            'max-video-preview': -1,
+          },
+        }
+      : { index: false, follow: false },
   }
 }
 
@@ -83,7 +117,11 @@ export default async function LocaleLayout(props: {
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
 
-  const t = await getTranslations({ locale, namespace: 'Common' })
+  const [t, tm, settings] = await Promise.all([
+    getTranslations({ locale, namespace: 'Common' }),
+    getTranslations({ locale, namespace: 'Meta' }),
+    getSettings(locale),
+  ])
 
   return (
     <html
@@ -116,6 +154,7 @@ export default async function LocaleLayout(props: {
         </main>
         <Footer locale={locale} />
         <WhatsAppFab locale={locale} />
+        <JsonLd data={siteGraph(locale, settings, tm('description'))} />
       </body>
     </html>
   )

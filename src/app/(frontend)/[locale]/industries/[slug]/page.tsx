@@ -38,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: industry.summary,
     meta: industry.meta,
     image: industry.image,
+    noindex: Boolean(industry.isPlaceholder),
   })
 }
 

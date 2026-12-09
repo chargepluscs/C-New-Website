@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { PageHero } from '@/components/blocks/page-hero'
+import { JsonLd } from '@/components/seo/json-ld'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
@@ -16,6 +17,7 @@ import { notFoundOrRedirect } from '@/lib/not-found'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { absoluteUrl } from '@/lib/site'
+import { articleSchema } from '@/lib/structured-data'
 import type { Industry, Service, Testimonial } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -35,6 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: study.summary || `${study.metric} ${study.metricLabel}`,
     meta: study.meta,
     image: study.coverImage,
+    type: 'article',
+    noindex: Boolean(study.isPlaceholder),
   })
 }
 
@@ -66,6 +70,17 @@ export default async function CaseStudyPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={articleSchema({
+          locale,
+          path: routes.caseStudy(slug),
+          headline: study.title,
+          description: study.summary || `${study.metric} ${study.metricLabel}`,
+          image: cover,
+          datePublished: study.createdAt,
+          dateModified: study.updatedAt,
+        })}
+      />
       <PageHero
         crumbs={[
           { label: tc('home'), href: '/' },

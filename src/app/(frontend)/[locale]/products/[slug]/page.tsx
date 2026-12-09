@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: product.summary,
     meta: product.meta,
     image: product.images?.[0],
+    noindex: Boolean(product.isPlaceholder),
   })
 }
 

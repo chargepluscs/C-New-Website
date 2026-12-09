@@ -23,7 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   const page = await pageFor(slug, locale)
   if (!page) return {}
-  return pageMetadata({ locale, path: `/${page.slug}`, title: page.title, meta: page.meta })
+  return pageMetadata({
+    locale,
+    path: `/${page.slug}`,
+    title: page.title,
+    meta: page.meta,
+    noindex: Boolean(page.isPlaceholder),
+  })
 }
 
 export default async function CmsPage({ params }: Props) {
