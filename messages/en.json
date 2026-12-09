@@ -25,7 +25,8 @@
       "clientPortal": "Client portal",
       "allServices": "All services",
       "allIndustries": "All industries",
-      "products": "Products"
+      "products": "Products",
+      "contact": "Contact us"
     },
     "cta": {
       "whatsapp": "Talk on WhatsApp",

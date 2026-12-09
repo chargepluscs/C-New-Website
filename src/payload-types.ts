@@ -1539,14 +1539,17 @@ export interface Brand {
 export interface Video {
   id: number;
   /**
-   * Any YouTube link to the video: watch, youtu.be or shorts.
+   * Paste any YouTube link (watch, youtu.be or shorts) and save: the title is filled in from YouTube.
    */
   url: string;
   videoId?: string | null;
-  title: string;
+  /**
+   * Leave empty to use the title on YouTube. Add the Arabic title in العربية.
+   */
+  title?: string | null;
   description?: string | null;
   /**
-   * Shown first on the videos page and the homepage.
+   * Pinned videos come first; the others are listed with the channel’s videos, newest first.
    */
   pinned?: boolean | null;
   /**

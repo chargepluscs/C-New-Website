@@ -90,6 +90,39 @@ test.describe('Frontend', () => {
     )
   })
 
+  test('menu panel shows headings only; a tap opens the submenu; Contact us is listed', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    for (const locale of ['en', 'ar'] as const) {
+      const L = {
+        en: { open: 'Open menu', services: 'Services', all: 'All services', contact: 'Contact us', industries: 'Industries' },
+        ar: { open: 'فتح القائمة', services: 'الخدمات', all: 'كل الخدمات', contact: 'اتصل بنا', industries: 'القطاعات' },
+      }[locale]
+      await page.goto(`${BASE}/${locale}`)
+      await page.getByRole('button', { name: L.open }).click()
+      const panel = page.locator('header nav').last()
+      await expect(panel.getByRole('link', { name: L.contact })).toHaveAttribute('href', `/${locale}/contact`)
+      const services = panel.getByRole('button', { name: L.services })
+      await expect(services).toHaveAttribute('aria-expanded', 'false')
+      await expect(panel.getByRole('link', { name: L.all })).toBeHidden()
+      await services.click()
+      await expect(services).toHaveAttribute('aria-expanded', 'true')
+      await expect(panel.getByRole('link', { name: L.all })).toBeVisible()
+      // One submenu at a time.
+      await panel.getByRole('button', { name: L.industries }).click()
+      await expect(services).toHaveAttribute('aria-expanded', 'false')
+      await panel.getByRole('link', { name: L.all }).waitFor({ state: 'hidden' })
+    }
+  })
+
+  test('menu panel opens a submenu on hover (mouse)', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 900 })
+    await page.goto(`${BASE}/en`)
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    const panel = page.locator('header nav').last()
+    await panel.getByRole('button', { name: 'Services' }).hover()
+    await expect(panel.getByRole('link', { name: 'All services' })).toBeVisible()
+  })
+
   test('page has no horizontal overflow on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     for (const locale of ['en', 'ar']) {

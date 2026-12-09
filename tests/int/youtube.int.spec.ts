@@ -82,3 +82,26 @@ describe('fetchFeed', () => {
     await expect(fetchFeed('nope', { fetchImpl: fake(sample) })).rejects.toThrow(/Invalid channel ID/)
   })
 })
+
+describe('fetchVideoInfo (oEmbed)', () => {
+  const reply = (body: unknown, status = 200) =>
+    (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch
+
+  it('returns the title and channel', async () => {
+    const { fetchVideoInfo } = await import('@/lib/youtube/oembed')
+    expect(await fetchVideoInfo('dQw4w9WgXcQ', { fetchImpl: reply({ title: ' A title ', author_name: 'Charge+' }) })).toEqual({
+      title: 'A title',
+      author: 'Charge+',
+    })
+  })
+
+  it('explains unknown, private and unreachable videos', async () => {
+    const { fetchVideoInfo } = await import('@/lib/youtube/oembed')
+    await expect(fetchVideoInfo('dQw4w9WgXcQ', { fetchImpl: reply({}, 404) })).rejects.toThrow(/no public video/)
+    await expect(fetchVideoInfo('dQw4w9WgXcQ', { fetchImpl: reply({}, 401) })).rejects.toThrow(/private/)
+    const down = (async () => {
+      throw new TypeError('fetch failed')
+    }) as unknown as typeof fetch
+    await expect(fetchVideoInfo('dQw4w9WgXcQ', { fetchImpl: down })).rejects.toThrow(/Could not reach YouTube/)
+  })
+})

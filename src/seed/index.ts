@@ -352,6 +352,7 @@ async function main() {
       { label: nav('plans'), href: '/plans', submenu: 'none' },
       { label: nav('caseStudies'), href: '/case-studies', submenu: 'none' },
       { label: nav('insights'), href: '/insights', submenu: 'none' },
+      { label: nav('contact'), href: '/contact', submenu: 'none' },
     ],
     cta: {
       label: { __bi: true, en: enMessages.Common.cta.assessment, ar: arMessages.Common.cta.assessment },

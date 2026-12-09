@@ -1,25 +1,50 @@
 import { ValidationError, type CollectionBeforeChangeHook } from 'payload'
 
+import type { FeedVideo } from '../lib/youtube/feed'
 import { videoIdFromUrl } from '../lib/youtube/ids'
+import { fetchVideoInfo } from '../lib/youtube/oembed'
 import { contentCollection } from './_shared'
 
-/** The URL's video ID is stored on save; a URL without one is refused. */
-const setVideoId: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+/**
+ * On save: the video ID from the link (a link without one is refused) and, when the link is new
+ * or the title is empty, the title from YouTube. The upload date comes from the channel feed
+ * cache when the video is one of the channel's recent uploads.
+ */
+const fromYouTube: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
   const url = data.url ?? originalDoc?.url
   const id = videoIdFromUrl(url)
-  if (!id) {
-    throw new ValidationError({
-      collection: 'videos',
-      errors: [{ path: 'url', message: 'Paste a YouTube video URL (youtube.com/watch?v=…, youtu.be/…, or /shorts/…).' }],
-    })
+  const fail = (path: string, message: string) => {
+    throw new ValidationError({ collection: 'videos', errors: [{ path, message }] })
   }
+  if (!id) return fail('url', 'Paste a YouTube video link (youtube.com/watch?v=…, youtu.be/…, or /shorts/…).')
+  const isNew = id !== originalDoc?.videoId
   data.videoId = id
+  const title = (data.title ?? originalDoc?.title ?? '').trim()
+  if (isNew || !title) {
+    try {
+      const info = await fetchVideoInfo(id)
+      // Only the default language takes YouTube's title; Arabic falls back to it until filled in.
+      if (!title || (isNew && !data.title?.trim() && req.locale !== 'ar')) data.title = info.title
+    } catch (e) {
+      if (!title) return fail('title', (e as Error).message)
+      if ((e as Error).message.includes('no public video') || (e as Error).message.includes('private')) {
+        return fail('url', (e as Error).message)
+      }
+    }
+  }
+  if (!data.publishedAt && !originalDoc?.publishedAt) {
+    const cache = await req.payload
+      .findGlobal({ slug: 'youtube-cache', depth: 0, overrideAccess: true, req })
+      .catch(() => null)
+    const hit = (Array.isArray(cache?.videos) ? (cache.videos as FeedVideo[]) : []).find((v) => v.id === id)
+    if (hit?.published) data.publishedAt = hit.published
+  }
   return data
 }
 
 /**
- * Hand-picked YouTube videos (§8.1 D): any video URL, a title in both languages, pinned first on
- * /videos and shown on the services, industries and case studies they are linked to. The
+ * Videos added by link (§8.1 D): paste a YouTube link, the title comes from YouTube. All of them
+ * show on /videos (pinned first) and on the services, industries and case studies they're linked to. The
  * channel's latest uploads come from its feed automatically; nothing needs adding here for those.
  */
 export const Videos = contentCollection({
@@ -28,17 +53,25 @@ export const Videos = contentCollection({
   plural: 'Videos',
   group: 'Content',
   columns: ['title', 'pinned', 'publishedAt', 'order', 'isPlaceholder'],
-  extra: { hooks: { beforeChange: [setVideoId] } },
+  extra: { hooks: { beforeChange: [fromYouTube] } },
   fields: [
     {
       name: 'url',
       type: 'text',
       required: true,
       label: 'YouTube URL',
-      admin: { description: 'Any YouTube link to the video: watch, youtu.be or shorts.' },
+      admin: {
+        description:
+          'Paste any YouTube link (watch, youtu.be or shorts) and save: the title is filled in from YouTube.',
+      },
     },
     { name: 'videoId', type: 'text', index: true, admin: { readOnly: true, position: 'sidebar' } },
-    { name: 'title', type: 'text', required: true, localized: true },
+    {
+      name: 'title',
+      type: 'text',
+      localized: true,
+      admin: { description: 'Leave empty to use the title on YouTube. Add the Arabic title in العربية.' },
+    },
     { name: 'description', type: 'textarea', localized: true },
     {
       type: 'row',
@@ -46,8 +79,8 @@ export const Videos = contentCollection({
         {
           name: 'pinned',
           type: 'checkbox',
-          defaultValue: true,
-          admin: { description: 'Shown first on the videos page and the homepage.' },
+          defaultValue: false,
+          admin: { description: 'Pinned videos come first; the others are listed with the channel’s videos, newest first.' },
         },
         {
           name: 'publishedAt',

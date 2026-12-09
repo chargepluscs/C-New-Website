@@ -10,14 +10,14 @@ import { getChannelVideos } from './videos'
 
 const fromDoc = (v: Video): VideoItem => ({
   id: v.videoId ?? '',
-  title: v.title,
+  title: v.title ?? '',
   description: v.description,
   published: v.publishedAt,
 })
 
 /**
- * Videos for the site, when SiteSettings → YouTube is switched on: hand-picked (pinned) videos
- * first, then the channel's latest uploads, without duplicates. Never throws: with YouTube or the
+ * Videos for the site, when SiteSettings → YouTube is switched on: pinned videos first, then
+ * videos added in the admin and the channel's latest uploads, newest first, without duplicates. Never throws: with YouTube or the
  * database down it returns what it has, possibly nothing.
  */
 export const getSiteVideos = cache(async (locale: string): Promise<VideoItem[]> => {
@@ -29,14 +29,16 @@ export const getSiteVideos = cache(async (locale: string): Promise<VideoItem[]> 
       .then((payload) => getChannelVideos(payload, settings.youtube.channelId))
       .catch(() => []),
   ])
-  const pinned = docs.filter((v) => v.pinned && v.videoId).map(fromDoc)
+  // Pinned first (in the admin's order), then added and channel videos together, newest first.
+  const added = docs.filter((v) => v.videoId && v.title)
+  const pinned = added.filter((v) => v.pinned).map(fromDoc)
   const seen = new Set(pinned.map((v) => v.id))
-  return [
-    ...pinned,
-    ...feed
-      .filter((v) => !seen.has(v.id))
-      .map((v) => ({ id: v.id, title: v.title, description: v.description, published: v.published })),
-  ]
+  const rest = [
+    ...added.filter((v) => !v.pinned).map(fromDoc),
+    ...feed.map((v) => ({ id: v.id, title: v.title, description: v.description, published: v.published })),
+  ].filter((v) => !seen.has(v.id) && (seen.add(v.id), true))
+  rest.sort((a, b) => (b.published ?? '').localeCompare(a.published ?? ''))
+  return [...pinned, ...rest]
 })
 
 /** Hand-picked videos linked to one service, industry or case study (whatever the switch). */
@@ -49,7 +51,7 @@ export async function getRelatedVideos(
   if (!settings.youtube.enabled) return []
   const docs = await getVideos(locale).catch(() => [] as Video[])
   return docs
-    .filter((v) => v.videoId && (v[field] ?? []).some((r) => (typeof r === 'object' ? r.id : r) === id))
+    .filter((v) => v.videoId && v.title && (v[field] ?? []).some((r) => (typeof r === 'object' ? r.id : r) === id))
     .map(fromDoc)
 }
 

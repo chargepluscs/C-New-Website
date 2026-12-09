@@ -41,6 +41,7 @@ export async function Navbar({ locale }: { locale: string }) {
     { label: t('nav.plans'), href: routes.plans },
     { label: t('nav.caseStudies'), href: routes.caseStudies },
     { label: t('nav.insights'), href: routes.insights },
+    { label: t('nav.contact'), href: routes.contact },
   ]
   const source = header?.navItems?.length ? header.navItems : defaults
 

@@ -259,7 +259,7 @@ export const SiteSettings: GlobalConfig = {
                       name: 'enabled',
                       type: 'checkbox',
                       label: 'Show videos on the site',
-                      defaultValue: false,
+                      defaultValue: true,
                       admin: { description: 'The videos page, the homepage section and related videos.' },
                     },
                     {

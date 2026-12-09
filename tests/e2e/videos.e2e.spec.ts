@@ -11,6 +11,7 @@ const ADMIN = 'e2e-videos@chargepluscs.test'
 test.describe.serial('Videos', () => {
   let token: string
   let videoId: number | undefined
+  let linkedId: number | undefined
 
   test.beforeAll(async ({ request }) => {
     await ensureAdmin(ADMIN)
@@ -20,8 +21,8 @@ test.describe.serial('Videos', () => {
 
   test.afterAll(async ({ request }) => {
     await updateSiteSettings(request, token, { youtube: { enabled: true } })
-    if (videoId) {
-      await request.delete(`${BASE}/api/videos/${videoId}`, { headers: { Authorization: `JWT ${token}` } })
+    for (const id of [videoId, linkedId].filter(Boolean)) {
+      await request.delete(`${BASE}/api/videos/${id}`, { headers: { Authorization: `JWT ${token}` } })
     }
   })
 
@@ -87,6 +88,20 @@ test.describe.serial('Videos', () => {
       data: { url: 'https://example.com/video', title: 'Bad', slug: `e2e-bad-${Date.now()}` },
     })
     expect(bad.status()).toBe(400)
+  })
+
+  test('a video added by its link alone gets its title from YouTube and shows on /videos', async ({ page, request }) => {
+    const created = await request.post(`${BASE}/api/videos`, {
+      headers: { Authorization: `JWT ${token}` },
+      data: { url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw', slug: `e2e-link-${Date.now()}` },
+    })
+    expect(created.ok()).toBe(true)
+    const doc = (await created.json()).doc
+    linkedId = doc.id
+    expect(doc.title).toBe('Me at the zoo')
+    expect(doc.pinned).toBe(false)
+    await page.goto(`${BASE}/en/videos`)
+    await expect(page.locator('main article', { hasText: 'Me at the zoo' })).toHaveCount(1)
   })
 
   test('switched off: no page, no links, no homepage section', async ({ page, request }) => {

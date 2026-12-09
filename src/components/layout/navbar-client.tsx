@@ -25,7 +25,8 @@ const isGroup = (i: NavLink | NavGroup): i is NavGroup => 'children' in i
 
 /**
  * Glass floating pill navigation. Shrinks once the page scrolls, collapses into a full-width
- * panel below `lg`. Dropdowns open on click or hover, close on Escape / outside click.
+ * panel below `lg` that lists the main headings only. Submenus open on hover or tap (click on
+ * desktop dropdowns too) and close on Escape / outside click.
  */
 export function NavbarClient({
   items,
@@ -40,6 +41,8 @@ export function NavbarClient({
 }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Menu panel: only the headings show; one submenu opens at a time (hover or tap).
+  const [openGroup, setOpenGroup] = useState<string | null>(null)
   const panelId = useId()
 
   useEffect(() => {
@@ -51,7 +54,11 @@ export function NavbarClient({
 
   useEffect(() => {
     if (!mobileOpen) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMobileOpen(false)
+      setOpenGroup(null)
+    }
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
@@ -61,7 +68,10 @@ export function NavbarClient({
     }
   }, [mobileOpen])
 
-  const closeMobile = useCallback(() => setMobileOpen(false), [])
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false)
+    setOpenGroup(null)
+  }, [])
 
   return (
     <header
@@ -134,7 +144,7 @@ export function NavbarClient({
             aria-expanded={mobileOpen}
             aria-controls={panelId}
             aria-label={mobileOpen ? labels.close : labels.open}
-            onClick={() => setMobileOpen((o) => !o)}
+            onClick={() => (mobileOpen ? closeMobile() : setMobileOpen(true))}
           >
             {mobileOpen ? (
               <X aria-hidden className="size-5" />
@@ -153,32 +163,27 @@ export function NavbarClient({
       >
         <nav aria-label={labels.nav}>
           <ul className="divide-y divide-white/5">
-            {items.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  onClick={closeMobile}
-                  className="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
-                >
-                  {item.label}
-                </Link>
-                {isGroup(item) ? (
-                  <ul className="mb-2 grid grid-cols-1 gap-x-2 ps-4 min-[420px]:grid-cols-2">
-                    {item.children.map((c) => (
-                      <li key={c.label}>
-                        <Link
-                          href={c.href}
-                          onClick={closeMobile}
-                          className="block rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
-                        >
-                          {c.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
-            ))}
+            {items.map((item) =>
+              isGroup(item) ? (
+                <MobileGroup
+                  key={item.label}
+                  group={item}
+                  open={openGroup === item.label}
+                  onToggle={(next) => setOpenGroup(next ? item.label : null)}
+                  onNavigate={closeMobile}
+                />
+              ) : (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    onClick={closeMobile}
+                    className="block rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ),
+            )}
             {portal ? (
               <li>
                 <a
@@ -304,5 +309,64 @@ function Dropdown({ group }: { group: NavGroup }) {
         </ul>
       </div>
     </div>
+  )
+}
+
+/** A heading in the menu panel: hover (mouse) or tap opens its submenu below it. */
+function MobileGroup({
+  group,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  group: NavGroup
+  open: boolean
+  onToggle: (open: boolean) => void
+  onNavigate: () => void
+}) {
+  const id = useId()
+  // Hover only on devices that have it, so a tap isn't read as hover-then-click.
+  const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  return (
+    <li
+      onMouseEnter={() => canHover() && onToggle(true)}
+      onMouseLeave={() => canHover() && onToggle(false)}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => onToggle(!open)}
+        className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start text-lg font-semibold hover:bg-white/5"
+      >
+        {group.label}
+        <ChevronDown
+          aria-hidden
+          className={cn('size-5 text-white/60 transition-transform', open && 'rotate-180 text-green-400')}
+        />
+      </button>
+      <ul id={id} hidden={!open} className="mb-2 grid grid-cols-1 gap-x-2 ps-4 min-[420px]:grid-cols-2">
+        {group.children.map((c) => (
+          <li key={c.label}>
+            <Link
+              href={c.href}
+              onClick={onNavigate}
+              className="block rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
+            >
+              {c.label}
+            </Link>
+          </li>
+        ))}
+        <li className="min-[420px]:col-span-2">
+          <Link
+            href={group.href}
+            onClick={onNavigate}
+            className="block rounded-lg px-3 py-2 text-sm font-semibold text-green-400 hover:bg-white/5"
+          >
+            {group.allLabel}
+          </Link>
+        </li>
+      </ul>
+    </li>
   )
 }
