@@ -1,9 +1,11 @@
 import { contactForm } from './definitions/contact'
+import { serviceRequestForm } from './definitions/service-request'
 import type { FormDefinition } from './types'
 
 /** Every public form, by id. */
 export const forms: Record<string, FormDefinition> = {
   [contactForm.id]: contactForm as FormDefinition,
+  [serviceRequestForm.id]: serviceRequestForm as FormDefinition,
 }
 
 export const getForm = (id: string): FormDefinition | null =>

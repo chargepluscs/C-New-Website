@@ -1,5 +1,6 @@
 import { iconField } from '../fields'
 import { contentCollection } from './_shared'
+import { verifiedRecipientsOnly } from './RecipientEmails'
 
 export const Services = contentCollection({
   slug: 'services',
@@ -44,6 +45,30 @@ export const Services = contentCollection({
       fields: [{ name: 'text', type: 'text', required: true, localized: true }],
     },
     { name: 'body', type: 'richText', localized: true },
+    {
+      name: 'requestRecipients',
+      type: 'relationship',
+      relationTo: 'recipient-emails',
+      hasMany: true,
+      filterOptions: verifiedRecipientsOnly,
+      label: 'Request email',
+      admin: {
+        position: 'sidebar',
+        description:
+          '"Request this service" emails for this service go here (verified addresses only). Empty: the default in Site settings → Form recipients.',
+      },
+    },
+    {
+      name: 'requests',
+      type: 'join',
+      collection: 'leads',
+      on: 'service',
+      label: 'Service requests',
+      admin: {
+        defaultColumns: ['name', 'company', 'email', 'status', 'createdAt'],
+        description: 'Leads from the "Request this service" form on this page.',
+      },
+    },
     {
       name: 'included',
       type: 'array',

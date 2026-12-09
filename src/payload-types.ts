@@ -96,7 +96,11 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    services: {
+      requests: 'leads';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -716,6 +720,18 @@ export interface Service {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * "Request this service" emails for this service go here (verified addresses only). Empty: the default in Site settings → Form recipients.
+   */
+  requestRecipients?: (number | RecipientEmail)[] | null;
+  /**
+   * Leads from the "Request this service" form on this page.
+   */
+  requests?: {
+    docs?: (number | Lead)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
   included?:
     | {
         title: string;
@@ -744,6 +760,152 @@ export interface Service {
      */
     image?: (number | null) | Media;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Addresses that receive form emails. A new address gets a 6-digit code and must be verified here before forms can use it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recipient-emails".
+ */
+export interface RecipientEmail {
+  id: number;
+  email: string;
+  /**
+   * e.g. "Sales inbox", "Surveillance engineer"
+   */
+  label?: string | null;
+  status?: ('pending' | 'verified') | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  log?:
+    | {
+        at?: string | null;
+        by?: string | null;
+        action?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads".
+ */
+export interface Lead {
+  id: number;
+  name: string;
+  company?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  companySize?: ('1-10' | '11-25' | '26-50' | '51-100' | '100+') | null;
+  country?: ('eg' | 'sa' | 'ae' | 'other') | null;
+  locale?: ('en' | 'ar') | null;
+  source: 'assessment' | 'quiz' | 'guide' | 'contact' | 'service-request' | 'careers' | 'assistant';
+  /**
+   * The visitor entered the code sent to this address.
+   */
+  emailVerified?: boolean | null;
+  /**
+   * From Cloudflare, when the site runs behind it.
+   */
+  ipCountry?: string | null;
+  /**
+   * Contact form topic
+   */
+  topic?: ('sales' | 'support' | 'partnership' | 'other') | null;
+  painPoints?: string | null;
+  message?: string | null;
+  pageUrl?: string | null;
+  quizScore?: number | null;
+  quizAnswers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  guide?: (number | null) | Guide;
+  /**
+   * The service requested ("Request this service" form).
+   */
+  service?: (number | null) | Service;
+  status?: ('new' | 'contacted' | 'qualified' | 'won' | 'lost' | 'spam') | null;
+  /**
+   * If sending failed, the lead is still here: follow it up from the admin.
+   */
+  notification?: {
+    status?: ('pending' | 'sent' | 'failed') | null;
+    sentTo?: string | null;
+    sentAt?: string | null;
+    error?: string | null;
+  };
+  /**
+   * Set when synced to Odoo
+   */
+  odooLeadId?: number | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "guides".
+ */
+export interface Guide {
+  id: number;
+  title: string;
+  summary: string;
+  icon?:
+    | (
+        | 'boxes'
+        | 'building'
+        | 'cctv'
+        | 'factory'
+        | 'hardHat'
+        | 'headset'
+        | 'lifeBuoy'
+        | 'medical'
+        | 'network'
+        | 'phone'
+        | 'server'
+        | 'shield'
+        | 'shieldCheck'
+        | 'wrench'
+        | 'laptop'
+        | 'cloud'
+        | 'users'
+        | 'award'
+        | 'clock'
+        | 'target'
+      )
+    | null;
+  /**
+   * PDF for this language
+   */
+  file?: (number | null) | Media;
+  coverImage?: (number | null) | Media;
+  /**
+   * Ask for an email before the download (Phase 3)
+   */
+  gated?: boolean | null;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1360,63 +1522,6 @@ export interface Team {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "guides".
- */
-export interface Guide {
-  id: number;
-  title: string;
-  summary: string;
-  icon?:
-    | (
-        | 'boxes'
-        | 'building'
-        | 'cctv'
-        | 'factory'
-        | 'hardHat'
-        | 'headset'
-        | 'lifeBuoy'
-        | 'medical'
-        | 'network'
-        | 'phone'
-        | 'server'
-        | 'shield'
-        | 'shieldCheck'
-        | 'wrench'
-        | 'laptop'
-        | 'cloud'
-        | 'users'
-        | 'award'
-        | 'clock'
-        | 'target'
-      )
-    | null;
-  /**
-   * PDF for this language
-   */
-  file?: (number | null) | Media;
-  coverImage?: (number | null) | Media;
-  /**
-   * Ask for an email before the download (Phase 3)
-   */
-  gated?: boolean | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * Lower numbers are listed first.
-   */
-  order?: number | null;
-  /**
-   * Ticked by the seed script. Replace the content, then untick before launch.
-   */
-  isPlaceholder?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "clients".
  */
 export interface Client {
@@ -1551,64 +1656,6 @@ export interface Job {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "leads".
- */
-export interface Lead {
-  id: number;
-  name: string;
-  company?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  companySize?: ('1-10' | '11-25' | '26-50' | '51-100' | '100+') | null;
-  country?: ('eg' | 'sa' | 'ae' | 'other') | null;
-  locale?: ('en' | 'ar') | null;
-  source: 'assessment' | 'quiz' | 'guide' | 'contact' | 'careers' | 'assistant';
-  /**
-   * The visitor entered the code sent to this address.
-   */
-  emailVerified?: boolean | null;
-  /**
-   * From Cloudflare, when the site runs behind it.
-   */
-  ipCountry?: string | null;
-  /**
-   * Contact form topic
-   */
-  topic?: ('sales' | 'support' | 'partnership' | 'other') | null;
-  painPoints?: string | null;
-  message?: string | null;
-  pageUrl?: string | null;
-  quizScore?: number | null;
-  quizAnswers?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  guide?: (number | null) | Guide;
-  status?: ('new' | 'contacted' | 'qualified' | 'won' | 'lost' | 'spam') | null;
-  /**
-   * If sending failed, the lead is still here: follow it up from the admin.
-   */
-  notification?: {
-    status?: ('pending' | 'sent' | 'failed') | null;
-    sentTo?: string | null;
-    sentAt?: string | null;
-    error?: string | null;
-  };
-  /**
-   * Set when synced to Odoo
-   */
-  odooLeadId?: number | null;
-  notes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
@@ -1634,33 +1681,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * Addresses that receive form emails. A new address gets a 6-digit code and must be verified here before forms can use it.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "recipient-emails".
- */
-export interface RecipientEmail {
-  id: number;
-  email: string;
-  /**
-   * e.g. "Sales inbox", "Surveillance engineer"
-   */
-  label?: string | null;
-  status?: ('pending' | 'verified') | null;
-  verifiedBy?: string | null;
-  verifiedAt?: string | null;
-  log?:
-    | {
-        at?: string | null;
-        by?: string | null;
-        action?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2261,6 +2281,8 @@ export interface ServicesSelect<T extends boolean = true> {
         id?: T;
       };
   body?: T;
+  requestRecipients?: T;
+  requests?: T;
   included?:
     | T
     | {
@@ -2691,6 +2713,7 @@ export interface LeadsSelect<T extends boolean = true> {
   quizScore?: T;
   quizAnswers?: T;
   guide?: T;
+  service?: T;
   status?: T;
   notification?:
     | T

@@ -44,10 +44,15 @@ export type FormDefinition<S extends z.ZodType = z.ZodType> = {
   limits?: (ip: string) => Limit[]
   /** Where the email address to verify is (forms with codes). */
   emailOf: (data: z.output<S>) => string
-  toLead: (data: z.output<S>, meta: SubmissionMeta) => LeadData | Promise<LeadData>
+  toLead: (data: z.output<S>, meta: SubmissionMeta, payload: Payload) => LeadData | Promise<LeadData>
   /** Verified recipient addresses for this submission; empty means FALLBACK_NOTIFY_EMAIL. */
   recipients: (payload: Payload, data: z.output<S>) => Promise<string[]>
-  notification: (data: z.output<S>, meta: SubmissionMeta, leadId: number) => Notification | Promise<Notification>
+  notification: (
+    data: z.output<S>,
+    meta: SubmissionMeta,
+    leadId: number,
+    payload: Payload,
+  ) => Notification | Promise<Notification>
   /** Optional "we received your message" email to the visitor, in their language. */
   autoReply?: (
     payload: Payload,

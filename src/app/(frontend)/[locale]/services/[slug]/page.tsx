@@ -6,11 +6,16 @@ import { FaqSection } from '@/components/blocks/faq'
 import { PageHero } from '@/components/blocks/page-hero'
 import { JsonLd } from '@/components/seo/json-ld'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
+import { getKitLabels } from '@/components/forms/labels'
+import {
+  ServiceRequestButton,
+  ServiceRequestDialog,
+  type ServiceRequestLabels,
+} from '@/components/forms/service-request'
 import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
 import { DynamicIcon } from '@/components/icons/dynamic-icon'
 import { RichText } from '@/components/rich-text'
-import { ButtonLink } from '@/components/ui/button'
 import { IconBadge } from '@/components/ui/card'
 import { SectionHeader } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
@@ -52,12 +57,30 @@ export default async function ServicePage({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: 'ServicesPage' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
-  const [settings, all, studies, faqs] = await Promise.all([
+  const tr = await getTranslations({ locale, namespace: 'ServiceRequest' })
+  const [settings, all, studies, faqs, { labels: kit, phone }] = await Promise.all([
     getSettings(locale),
     getServices(locale),
     getCaseStudies(locale),
     getFaqs(locale, undefined, service.id),
+    getKitLabels(locale),
   ])
+  const requestLabels: ServiceRequestLabels = {
+    button: tr('button'),
+    title: tr('title'),
+    intro: tr('intro'),
+    serviceLabel: tr('serviceLabel'),
+    close: tr('close'),
+    send: tr('send'),
+    fields: {
+      company: tr('fields.company'),
+      name: tr('fields.name'),
+      email: tr('fields.email'),
+      phone: tr('fields.phone'),
+      note: tr('fields.note'),
+    },
+    phone,
+  }
   const related = studies.filter((c) => rels<Service>(c.services).some((s) => s.id === service.id))
   const others = all.filter((s) => s.id !== service.id)
   const message = tc('whatsapp.interestMessage', {
@@ -88,10 +111,8 @@ export default async function ServicePage({ params }: Props) {
         lede={service.summary}
         actions={
           <>
+            <ServiceRequestButton label={requestLabels.button} />
             <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
-            <ButtonLink href={routes.assessment} variant="outline" size="lg">
-              {tc('cta.assessment')}
-            </ButtonLink>
           </>
         }
         aside={
@@ -147,6 +168,21 @@ export default async function ServicePage({ params }: Props) {
         />
       ) : null}
 
+      <Section tone="dark" id="request" aria-labelledby="request-heading">
+        <div className="flex flex-wrap items-center justify-between gap-8">
+          <div className="max-w-2xl">
+            <h2 id="request-heading" className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+              {tr('bandLead')} <span className="text-green-400">{service.title}</span>?
+            </h2>
+            <p className="mt-3 text-lg text-white/70">{tr('bandText')}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ServiceRequestButton label={requestLabels.button} />
+            <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
+          </div>
+        </div>
+      </Section>
+
       <FaqSection locale={locale} faqs={faqs} tone="mint" />
 
       {others.length ? (
@@ -173,6 +209,14 @@ export default async function ServicePage({ params }: Props) {
       ) : null}
 
       <FinalCta locale={locale} whatsappMessage={message} />
+
+      <ServiceRequestDialog
+        service={{ slug: service.slug, title: service.title }}
+        locale={locale}
+        kit={kit}
+        labels={requestLabels}
+        whatsappHref={settings.wa(message)}
+      />
     </>
   )
 }

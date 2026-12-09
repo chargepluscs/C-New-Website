@@ -424,5 +424,22 @@
     "send": "Send message",
     "aside": "Prefer to chat? WhatsApp is the fastest way to reach an engineer.",
     "privacy": "We use your details only to answer you."
+  },
+  "ServiceRequest": {
+    "button": "Request this service",
+    "title": "Request this service",
+    "intro": "Leave your details and the right engineer will call you back within one working day.",
+    "serviceLabel": "Service",
+    "close": "Close",
+    "send": "Send request",
+    "fields": {
+      "company": "Company name",
+      "name": "Contact name",
+      "email": "Work email",
+      "phone": "Phone",
+      "note": "Anything we should know? (short note)"
+    },
+    "bandLead": "Ready to start with",
+    "bandText": "Send a request and we'll call you back, or message us on WhatsApp for the fastest answer."
   }
 }

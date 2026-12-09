@@ -59,6 +59,8 @@ async function findAll<T>(
     limit: opts.limit ?? 200,
     depth: opts.depth ?? 1,
     pagination: false,
+    // Join fields (e.g. a service's requests) are admin-only data: never load them for pages.
+    joins: false as never, // typed per collection; false is valid for all
   })
   return res.docs as T[]
 }
@@ -77,6 +79,7 @@ async function findBySlug<T>(
     limit: 1,
     depth,
     pagination: false,
+    joins: false as never, // typed per collection; false is valid for all
   })
   return (res.docs[0] as T) ?? null
 }

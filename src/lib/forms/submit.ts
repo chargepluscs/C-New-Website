@@ -47,7 +47,7 @@ export async function completeSubmission<D>(
     collection: 'leads',
     overrideAccess: true,
     data: {
-      ...(await def.toLead(data, meta)),
+      ...(await def.toLead(data, meta, payload)),
       emailVerified: meta.emailVerified,
       ipCountry: meta.ipCountry,
       locale: meta.locale,
@@ -60,7 +60,7 @@ export async function completeSubmission<D>(
   const to = await resolveRecipients(payload, def, data)
   try {
     if (!to.length) throw new Error('No verified recipient and FALLBACK_NOTIFY_EMAIL is empty')
-    const n = await def.notification(data, meta, lead.id)
+    const n = await def.notification(data, meta, lead.id, payload)
     const { html, text } = renderEmail({
       locale: 'en',
       title: n.title,

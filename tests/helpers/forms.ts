@@ -40,19 +40,24 @@ export async function verifiedRecipient(email: string): Promise<number> {
 
 type Recipients = { contact?: number[]; serviceRequests?: number[]; contactAutoReply?: boolean }
 
-/** Sets SiteSettings → Form recipients and returns the previous value to restore. */
+/**
+ * Sets some SiteSettings → Form recipients fields and returns their previous values to restore.
+ * Only the given keys are written, so specs running in parallel don't undo each other.
+ */
 export async function setFormRecipients(value: Recipients): Promise<Recipients> {
   const payload = await getPayload({ config })
   const s = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
   const ids = (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? x.id : x)) : [])
-  const previous: Recipients = {
+  const current: Recipients = {
     contact: ids(s.formRecipients?.contact),
     serviceRequests: ids(s.formRecipients?.serviceRequests),
     contactAutoReply: s.formRecipients?.contactAutoReply ?? true,
   }
+  const keys = Object.keys(value) as (keyof Recipients)[]
+  const previous = Object.fromEntries(keys.map((k) => [k, current[k]])) as Recipients
   await payload.updateGlobal({
     slug: 'site-settings',
-    data: { formRecipients: { ...previous, ...value } },
+    data: { formRecipients: value },
     context: { disableRevalidate: true },
   })
   return previous
@@ -77,4 +82,21 @@ export async function leadsFor(email: string) {
 export async function deleteLeads(emails: string[]) {
   const payload = await getPayload({ config })
   await payload.delete({ collection: 'leads', where: { email: { in: emails } }, overrideAccess: true })
+}
+
+/** Sets a service's own request recipients and returns the previous ones to restore. */
+export async function setServiceRecipients(slug: string, ids: number[]): Promise<{ id: number; previous: number[] }> {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({ collection: 'services', where: { slug: { equals: slug } }, depth: 0, limit: 1 })
+  const service = docs[0]
+  if (!service) throw new Error(`service ${slug} not found (run npm run seed)`)
+  const previous = (service.requestRecipients ?? []).map((r) => (typeof r === 'object' ? r.id : r))
+  await payload.update({
+    collection: 'services',
+    id: service.id,
+    data: { requestRecipients: ids },
+    depth: 0,
+    context: { disableRevalidate: true },
+  })
+  return { id: service.id, previous }
 }

@@ -4,6 +4,7 @@ import * as migration_20261209_205406_careers_switch from './20261209_205406_car
 import * as migration_20261209_210637_form_foundation from './20261209_210637_form_foundation';
 import * as migration_20261209_211807_email_verification from './20261209_211807_email_verification';
 import * as migration_20261209_212859_contact_form from './20261209_212859_contact_form';
+import * as migration_20261209_214240_service_requests from './20261209_214240_service_requests';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261209_212859_contact_form.up,
     down: migration_20261209_212859_contact_form.down,
-    name: '20261209_212859_contact_form'
+    name: '20261209_212859_contact_form',
+  },
+  {
+    up: migration_20261209_214240_service_requests.up,
+    down: migration_20261209_214240_service_requests.down,
+    name: '20261209_214240_service_requests'
   },
 ];

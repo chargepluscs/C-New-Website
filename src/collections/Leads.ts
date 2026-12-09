@@ -11,7 +11,7 @@ export const Leads: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Sales',
-    defaultColumns: ['name', 'company', 'source', 'status', 'notification.status', 'createdAt'],
+    defaultColumns: ['name', 'company', 'source', 'service', 'status', 'notification.status', 'createdAt'],
   },
   access: { read: isStaff, create: isAdmin, update: isStaff, delete: isAdmin },
   defaultSort: '-createdAt',
@@ -67,6 +67,7 @@ export const Leads: CollectionConfig = {
         { label: 'IT health check', value: 'quiz' },
         { label: 'Guide download', value: 'guide' },
         { label: 'Contact', value: 'contact' },
+        { label: 'Service request', value: 'service-request' },
         { label: 'Careers', value: 'careers' },
         { label: 'AI assistant', value: 'assistant' },
       ],
@@ -112,6 +113,13 @@ export const Leads: CollectionConfig = {
       ],
     },
     { name: 'guide', type: 'relationship', relationTo: 'guides' },
+    {
+      name: 'service',
+      type: 'relationship',
+      relationTo: 'services',
+      index: true,
+      admin: { description: 'The service requested ("Request this service" form).' },
+    },
     {
       name: 'status',
       type: 'select',
