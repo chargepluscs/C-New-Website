@@ -49,6 +49,9 @@ Then, under **Environment variables**, add these. They stay in cPanel only and a
 | `MEDIA_DIR` | `/home/CPUSER/chargeplus-media/staging` (full path) |
 | `NODE_OPTIONS` | `--max-old-space-size=768` |
 | `TURNSTILE_SECRET_KEY` | Turnstile secret key from Cloudflare (see `docs/CLOUDFLARE.md`). Without it, production forms refuse every submission |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | the cPanel mailbox that sends the site's email (e.g. `mail.chargepluscs.com`, `465` with `SMTP_SECURE=true`, or `587`) |
+| `MAIL_FROM` | `Charge+ <no-reply@chargepluscs.com>` (an address of that mailbox's domain, so SPF/DKIM pass) |
+| `FALLBACK_NOTIFY_EMAIL` | where form emails go if a form has no verified recipient, e.g. `info@chargepluscs.com`. Leads are saved in the admin either way |
 | `BEHIND_CLOUDFLARE` | `true`, only after the origin lock in `docs/CLOUDFLARE.md` step 6 is in place |
 
 Click **Create** or **Save**. Don't click "Run NPM Install"; the bundle brings its own dependencies.

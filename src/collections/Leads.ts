@@ -11,7 +11,7 @@ export const Leads: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Sales',
-    defaultColumns: ['name', 'company', 'source', 'status', 'createdAt'],
+    defaultColumns: ['name', 'company', 'source', 'status', 'notification.status', 'createdAt'],
   },
   access: { read: isStaff, create: isAdmin, update: isStaff, delete: isAdmin },
   defaultSort: '-createdAt',
@@ -71,6 +71,23 @@ export const Leads: CollectionConfig = {
         { label: 'AI assistant', value: 'assistant' },
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'emailVerified',
+          type: 'checkbox',
+          label: 'Email verified',
+          admin: { readOnly: true, description: 'The visitor entered the code sent to this address.' },
+        },
+        {
+          name: 'ipCountry',
+          type: 'text',
+          label: 'Country (from IP)',
+          admin: { readOnly: true, description: 'From Cloudflare, when the site runs behind it.' },
+        },
+      ],
+    },
     { name: 'painPoints', type: 'textarea' },
     { name: 'message', type: 'textarea' },
     { name: 'pageUrl', type: 'text' },
@@ -96,6 +113,31 @@ export const Leads: CollectionConfig = {
         { label: 'Won', value: 'won' },
         { label: 'Lost', value: 'lost' },
         { label: 'Spam', value: 'spam' },
+      ],
+    },
+    {
+      name: 'notification',
+      type: 'group',
+      label: 'Email to Charge+',
+      admin: {
+        position: 'sidebar',
+        description: 'If sending failed, the lead is still here: follow it up from the admin.',
+      },
+      fields: [
+        {
+          name: 'status',
+          type: 'select',
+          defaultValue: 'pending',
+          admin: { readOnly: true },
+          options: [
+            { label: 'Pending', value: 'pending' },
+            { label: 'Sent', value: 'sent' },
+            { label: 'FAILED (not emailed)', value: 'failed' },
+          ],
+        },
+        { name: 'sentTo', type: 'text', admin: { readOnly: true } },
+        { name: 'sentAt', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'error', type: 'textarea', admin: { readOnly: true } },
       ],
     },
     {

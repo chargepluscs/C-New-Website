@@ -8,5 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // Each file starts Payload, which pushes the dev schema: one file at a time, with time to boot.
+    fileParallelism: false,
+    hookTimeout: 60_000,
   },
 })

@@ -343,5 +343,35 @@
     "accent": "not found.",
     "lede": "The page you’re looking for has moved or no longer exists.",
     "home": "Back to home"
+  },
+  "Forms": {
+    "send": "Send",
+    "sending": "Sending…",
+    "optional": "optional",
+    "honeypot": "Leave this field empty",
+    "whatsapp": "Chat on WhatsApp instead",
+    "thanksTitle": "Thank you, we've got it",
+    "thanksText": "Our team will get back to you within one working day. For anything urgent, message us on WhatsApp.",
+    "errors": {
+      "required": "Please fill this in.",
+      "email": "Please enter a valid email address.",
+      "phone": "Please enter a valid phone number.",
+      "tooShort": "This is too short.",
+      "tooLong": "This is too long.",
+      "choice": "Please choose an option."
+    },
+    "formErrors": {
+      "invalid": "Please check the highlighted fields.",
+      "too-fast": "That was quick! Please check your details and press Send again.",
+      "rate-limited": "Too many attempts. Please wait a few minutes and try again, or",
+      "turnstile": "We couldn't confirm you're not a robot. Please try again, or",
+      "server": "Something went wrong on our side. Please try again, or"
+    },
+    "phoneCountry": "Country code",
+    "countries": {
+      "EG": "Egypt",
+      "SA": "KSA",
+      "AE": "UAE"
+    }
   }
 }

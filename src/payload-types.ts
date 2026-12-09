@@ -87,6 +87,7 @@ export interface Config {
     media: Media;
     leads: Lead;
     users: User;
+    'rate-limits': RateLimit;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -115,6 +116,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1537,6 +1539,14 @@ export interface Lead {
   country?: ('eg' | 'sa' | 'ae' | 'other') | null;
   locale?: ('en' | 'ar') | null;
   source: 'assessment' | 'quiz' | 'guide' | 'contact' | 'careers' | 'assistant';
+  /**
+   * The visitor entered the code sent to this address.
+   */
+  emailVerified?: boolean | null;
+  /**
+   * From Cloudflare, when the site runs behind it.
+   */
+  ipCountry?: string | null;
   painPoints?: string | null;
   message?: string | null;
   pageUrl?: string | null;
@@ -1552,6 +1562,15 @@ export interface Lead {
     | null;
   guide?: (number | null) | Guide;
   status?: ('new' | 'contacted' | 'qualified' | 'won' | 'lost' | 'spam') | null;
+  /**
+   * If sending failed, the lead is still here: follow it up from the admin.
+   */
+  notification?: {
+    status?: ('pending' | 'sent' | 'failed') | null;
+    sentTo?: string | null;
+    sentAt?: string | null;
+    error?: string | null;
+  };
   /**
    * Set when synced to Odoo
    */
@@ -1587,6 +1606,18 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rate-limits".
+ */
+export interface RateLimit {
+  id: number;
+  key: string;
+  count: number;
+  windowStart: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1733,6 +1764,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'rate-limits';
+        value: number | RateLimit;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -2539,6 +2574,8 @@ export interface LeadsSelect<T extends boolean = true> {
   country?: T;
   locale?: T;
   source?: T;
+  emailVerified?: T;
+  ipCountry?: T;
   painPoints?: T;
   message?: T;
   pageUrl?: T;
@@ -2546,6 +2583,14 @@ export interface LeadsSelect<T extends boolean = true> {
   quizAnswers?: T;
   guide?: T;
   status?: T;
+  notification?:
+    | T
+    | {
+        status?: T;
+        sentTo?: T;
+        sentAt?: T;
+        error?: T;
+      };
   odooLeadId?: T;
   notes?: T;
   updatedAt?: T;
@@ -2575,6 +2620,17 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rate-limits_select".
+ */
+export interface RateLimitsSelect<T extends boolean = true> {
+  key?: T;
+  count?: T;
+  windowStart?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

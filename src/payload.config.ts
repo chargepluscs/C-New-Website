@@ -24,6 +24,7 @@ import { PostCategories } from './collections/PostCategories'
 import { Posts } from './collections/Posts'
 import { ProductCategories } from './collections/ProductCategories'
 import { Products } from './collections/Products'
+import { RateLimits } from './collections/RateLimits'
 import { Services } from './collections/Services'
 import { Team } from './collections/Team'
 import { Testimonials } from './collections/Testimonials'
@@ -82,6 +83,7 @@ export default buildConfig({
     Media,
     Leads,
     Users,
+    RateLimits,
   ],
   globals: [Header, Footer, SiteSettings, QuizConfig],
   editor: lexicalEditor(),
