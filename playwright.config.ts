@@ -30,7 +30,9 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+      // PLAYWRIGHT_CHANNEL=chrome runs on the system Google Chrome when Playwright's own
+      // Chromium isn't installed (`npx playwright install chromium`).
+      use: { ...devices['Desktop Chrome'], channel: process.env.PLAYWRIGHT_CHANNEL || 'chromium' },
     },
   ],
   webServer: {

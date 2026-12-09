@@ -2732,6 +2732,10 @@ export interface SiteSetting {
   email?: string | null;
   careersEmail?: string | null;
   /**
+   * Off: no Careers link in the menu or footer, /careers returns "not found" and is left out of the sitemap. Jobs stay editable here.
+   */
+  showCareers?: boolean | null;
+  /**
    * Odoo help desk
    */
   clientPortalUrl?: string | null;
@@ -2908,6 +2912,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   email?: T;
   careersEmail?: T;
+  showCareers?: T;
   clientPortalUrl?: T;
   offices?:
     | T

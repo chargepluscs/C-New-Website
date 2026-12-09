@@ -54,6 +54,16 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
+              name: 'showCareers',
+              type: 'checkbox',
+              label: 'Show careers page',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Off: no Careers link in the menu or footer, /careers returns "not found" and is left out of the sitemap. Jobs stay editable here.',
+              },
+            },
+            {
               name: 'clientPortalUrl',
               type: 'text',
               admin: { description: 'Odoo help desk' },

@@ -23,6 +23,8 @@ export type Settings = {
   phones: string[]
   email: string
   careersEmail: string
+  /** "Show careers page" switch (off by default): hides links, the page and its sitemap entry. */
+  showCareers: boolean
   clientPortalUrl: string
   offices: Office[]
   socials: Record<SocialNetwork, string>
@@ -68,6 +70,7 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
     phones: phones.length ? phones : [...site.phones],
     email: pick(doc.email, site.email),
     careersEmail: pick(doc.careersEmail, doc.email, site.email),
+    showCareers: doc.showCareers === true,
     clientPortalUrl: pick(doc.clientPortalUrl, site.clientPortalUrl),
     offices: (doc.offices ?? []).map((o) => ({
       city: o.city,

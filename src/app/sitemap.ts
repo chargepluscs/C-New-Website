@@ -52,6 +52,9 @@ const entry = (
 
 async function cmsDocs(): Promise<{ path: string; updatedAt: string; collection: string }[]> {
   const payload = await getPayloadClient()
+  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+  // Careers is hidden (404) unless switched on in SiteSettings.
+  const hidden = new Set(settings.showCareers ? [] : ['careers'])
   const results = await Promise.all(
     Object.entries(collections).map(async ([collection, prefix]) => {
       const res = await payload.find({
@@ -64,7 +67,12 @@ async function cmsDocs(): Promise<{ path: string; updatedAt: string; collection:
         select: { slug: true, updatedAt: true, isPlaceholder: true },
       })
       return (res.docs as unknown as Doc[])
-        .filter((d) => d.slug && !d.isPlaceholder && !(collection === 'pages' && d.slug === 'home'))
+        .filter(
+          (d) =>
+            d.slug &&
+            !d.isPlaceholder &&
+            !(collection === 'pages' && (d.slug === 'home' || hidden.has(d.slug))),
+        )
         .map((d) => ({ path: `${prefix}/${d.slug}`, updatedAt: d.updatedAt, collection }))
     }),
   )

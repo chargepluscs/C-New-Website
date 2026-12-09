@@ -16,6 +16,8 @@ import { WhatsAppButton } from './whatsapp-button'
 export async function JobsSection({ locale, block }: { locale: string; block?: Partial<JobsBlock> }) {
   const t = await getTranslations({ locale, namespace: 'Careers' })
   const [jobs, settings] = await Promise.all([getJobs(locale), getSettings(locale)])
+  // Careers switched off in SiteSettings: no open roles anywhere on the site.
+  if (!settings.showCareers) return null
   const h = headerCopy(block, t)
   return (
     <Section id="open-roles" tone="light">

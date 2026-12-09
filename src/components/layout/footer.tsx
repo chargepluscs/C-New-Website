@@ -8,7 +8,7 @@ import { Container } from '@/components/ui/container'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Link } from '@/i18n/navigation'
 import { getFooter, getServices } from '@/lib/cms'
-import { routes } from '@/lib/routes'
+import { isCareersHref, routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { type SocialNetwork, telHref } from '@/lib/site'
 
@@ -45,11 +45,14 @@ export async function Footer({ locale }: { locale: string }) {
       ],
     },
   ]
-  const columns = footer?.columns?.length
-    ? footer.columns.map((c) => ({ title: c.title, links: c.links ?? [] }))
-    : defaultColumns
+  const visible = (l: LinkItem) => settings.showCareers || !isCareersHref(l.href)
+  const columns = (
+    footer?.columns?.length
+      ? footer.columns.map((c) => ({ title: c.title, links: c.links ?? [] }))
+      : defaultColumns
+  ).map((c) => ({ ...c, links: c.links.filter(visible) }))
   const legal: LinkItem[] = footer?.legalLinks?.length
-    ? footer.legalLinks
+    ? footer.legalLinks.filter(visible)
     : [
         { label: t('privacy'), href: routes.privacy },
         { label: t('terms'), href: routes.terms },

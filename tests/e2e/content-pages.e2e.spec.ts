@@ -21,7 +21,6 @@ const routes = [
   '/insights/managed-vs-in-house',
   '/about',
   '/contact',
-  '/careers',
   '/privacy',
   '/terms',
 ]

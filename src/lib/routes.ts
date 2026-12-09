@@ -33,3 +33,7 @@ export const isLive = (href: string) => !href.startsWith('/#')
 
 /** External (absolute) URL? */
 export const isExternal = (href: string) => /^https?:\/\//.test(href)
+
+/** Link to the careers page (any locale prefix, anchor or query), hidden while careers is off. */
+export const isCareersHref = (href: string) =>
+  /^(?:\/(?:en|ar))?\/careers(?:[/?#]|$)/.test(href.replace(/^https?:\/\/[^/]+/, ''))
