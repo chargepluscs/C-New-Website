@@ -330,7 +330,21 @@
     "categoriesLabel": "Browse by category",
     "subcategories": "In this category",
     "categoryCount": "{count, plural, =0 {No products yet} one {# product} other {# products}}",
-    "categoryEmpty": "No products in this category yet. Ask us on WhatsApp: we can source it."
+    "categoryEmpty": "No products in this category yet. Ask us on WhatsApp: we can source it.",
+    "filterSubcategory": "Subcategory",
+    "allSubcategories": "All subcategories",
+    "filterBrand": "Brand",
+    "allBrands": "All brands",
+    "filterStock": "Availability",
+    "anyStock": "Any availability",
+    "inStockOnly": "Available now",
+    "anyValue": "Any",
+    "sortLabel": "Sort by",
+    "sortFeatured": "Featured",
+    "sortNewest": "Newest",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortName": "Name (A–Z)"
   },
   "InsightsPage": {
     "title": "Insights",

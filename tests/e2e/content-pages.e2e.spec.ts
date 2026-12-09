@@ -90,6 +90,63 @@ test.describe('Content pages', () => {
   })
 
   for (const locale of ['en', 'ar'] as const) {
+    const L = {
+      en: { category: 'Category', sub: 'Subcategory', ports: 'Ports', brand: 'Brand', stock: 'Availability', sort: 'Sort by' },
+      ar: { category: 'الفئة', sub: 'الفئة الفرعية', ports: 'المنافذ', brand: 'العلامة التجارية', stock: 'التوفر', sort: 'ترتيب حسب' },
+    }[locale]
+    test(`${locale} products: subcategory, spec, brand, stock filters and sorting`, async ({ page }) => {
+      await page.goto(`${BASE}/${locale}/products`)
+      const cards = page.locator('main article:visible')
+      const pick = (label: string) => page.getByLabel(label, { exact: true })
+      await expect(cards).toHaveCount(8)
+      // Spec and subcategory filters only appear once a category is chosen.
+      await expect(pick(L.ports)).toHaveCount(0)
+      await pick(L.category).selectOption('networking')
+      await expect(cards).toHaveCount(2)
+      await pick(L.sub).selectOption('switches')
+      await expect(cards).toHaveCount(1)
+      await pick(L.sub).selectOption('')
+      await pick(L.ports).selectOption('24')
+      await expect(cards).toHaveCount(1)
+      await expect(page).toHaveURL(/category=networking&spec-ports=24/)
+      // Changing the category clears filters that no longer apply.
+      await pick(L.category).selectOption('surveillance')
+      await expect(pick(L.ports)).toHaveCount(0)
+      await expect(cards).toHaveCount(2)
+      await pick(L.category).selectOption('')
+      await pick(L.brand).selectOption('uniview')
+      await expect(cards).toHaveCount(2)
+      await pick(L.brand).selectOption('')
+      await pick(L.stock).selectOption('in-stock')
+      await expect(cards).toHaveCount(8)
+      // Sorting by name (numbers in natural order).
+      await pick(L.sort).selectOption('name')
+      await expect(page).toHaveURL(/sort=name/)
+      await expect(cards.first()).toContainText(locale === 'en' ? '4 MP IP dome camera' : 'Microsoft 365')
+      // A shared link restores the filters.
+      await page.goto(`${BASE}/${locale}/products?category=networking&sub=wireless`)
+      await expect(cards).toHaveCount(1)
+      await expect(pick(L.sub)).toHaveValue('wireless')
+    })
+  }
+
+  test('ar products search is Arabic-aware', async ({ page }) => {
+    await page.goto(`${BASE}/ar/products`)
+    const cards = page.locator('main article:visible')
+    const box = page.getByRole('searchbox')
+    await expect(cards).toHaveCount(8)
+    // "شبكه" (ه, not ة) finds "محوّل شبكة"; Arabic-Indic digits find "24".
+    await box.fill('شبكه مدار')
+    await expect(cards).toHaveCount(1)
+    await box.fill('٢٤')
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText('24')
+    // Alef with hamza typed without it: "اعمال" finds "لابتوب أعمال".
+    await box.fill('لابتوب اعمال')
+    await expect(cards).toHaveCount(1)
+  })
+
+  for (const locale of ['en', 'ar'] as const) {
     test(`${locale} category pages: subcategories, products, breadcrumbs, template specs`, async ({ page }) => {
       await page.goto(`${BASE}/${locale}/products/category/networking`)
       const subs = page.locator('main nav ul a')

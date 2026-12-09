@@ -8,11 +8,11 @@ import { FilterableGrid } from '@/components/filter/filterable-grid'
 import { FinalCta } from '@/components/home/final-cta'
 import { Section } from '@/components/ui/section'
 import { Link } from '@/i18n/navigation'
-import { getProductCategories, getProducts, rel } from '@/lib/cms'
+import { buildCatalogue } from '@/lib/catalogue/filters'
+import { getProductCategories, getProducts } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
-import type { Brand, ProductCategory } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -33,6 +33,31 @@ export default async function ProductsPage({ params }: Props) {
     getProductCategories(locale),
   ])
   const mainCategories = categories.filter((c) => !c.parent)
+  const catalogue = buildCatalogue(
+    products,
+    categories,
+    {
+      yes: t('yes'),
+      no: t('no'),
+      category: t('filterCategory'),
+      allCategories: t('allCategories'),
+      subcategory: t('filterSubcategory'),
+      allSubcategories: t('allSubcategories'),
+      brand: t('filterBrand'),
+      allBrands: t('allBrands'),
+      stock: t('filterStock'),
+      anyStock: t('anyStock'),
+      inStock: t('inStockOnly'),
+      anyValue: t('anyValue'),
+      sort: t('sortLabel'),
+      sortFeatured: t('sortFeatured'),
+      sortNewest: t('sortNewest'),
+      sortPriceAsc: t('sortPriceAsc'),
+      sortPriceDesc: t('sortPriceDesc'),
+      sortName: t('sortName'),
+    },
+    locale,
+  )
   const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock') }
 
   return (
@@ -76,29 +101,11 @@ export default async function ProductsPage({ params }: Props) {
             reset: tc('filters.reset'),
             filtersLabel: tc('filters.label'),
           }}
-          filters={[
-            {
-              name: 'category',
-              label: t('filterCategory'),
-              allLabel: t('allCategories'),
-              options: mainCategories.map((c) => ({ value: c.slug, label: c.title })),
-            },
-          ]}
-          items={products.map((p) => {
-            const category = rel<ProductCategory>(p.category)
-            const parent = categories.find((c) => c.id === category?.parent)
-            return {
-              key: String(p.id),
-              // A subcategory's products also match their main category.
-              tags: { category: [category?.slug ?? '', parent?.slug ?? ''].filter(Boolean) },
-              text: [p.title, rel<Brand>(p.brand)?.name, p.sku, category?.title, p.summary]
-                .filter(Boolean)
-                .join(' ')
-                .toLowerCase(),
-            }
-          })}
+          filters={catalogue.filters}
+          sort={catalogue.sort}
+          items={catalogue.items}
         >
-          {products.map((p) => (
+          {catalogue.products.map((p) => (
             <ProductCard key={p.id} product={p} locale={locale} labels={labels} />
           ))}
         </FilterableGrid>

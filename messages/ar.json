@@ -330,7 +330,21 @@
     "categoriesLabel": "تصفّح حسب الفئة",
     "subcategories": "في هذه الفئة",
     "categoryCount": "{count, plural, =0 {لا توجد منتجات بعد} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
-    "categoryEmpty": "لا توجد منتجات في هذه الفئة بعد. اسألنا على واتساب، يمكننا توفيرها."
+    "categoryEmpty": "لا توجد منتجات في هذه الفئة بعد. اسألنا على واتساب، يمكننا توفيرها.",
+    "filterSubcategory": "الفئة الفرعية",
+    "allSubcategories": "كل الفئات الفرعية",
+    "filterBrand": "العلامة التجارية",
+    "allBrands": "كل العلامات التجارية",
+    "filterStock": "التوفر",
+    "anyStock": "أي حالة توفر",
+    "inStockOnly": "متوفر الآن",
+    "anyValue": "الكل",
+    "sortLabel": "ترتيب حسب",
+    "sortFeatured": "المميزة",
+    "sortNewest": "الأحدث",
+    "sortPriceAsc": "السعر: من الأقل للأعلى",
+    "sortPriceDesc": "السعر: من الأعلى للأقل",
+    "sortName": "الاسم (أ–ي)"
   },
   "InsightsPage": {
     "title": "مقالات",

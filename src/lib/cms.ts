@@ -126,7 +126,11 @@ export const getProductCategories = cache((locale: L) =>
 export const getProductCategory = cache((slug: string, locale: L) =>
   findBySlug<ProductCategory>('product-categories', slug, locale, 1),
 )
-export const getProducts = cache((locale: L) => findAll<Product>('products', locale))
+/**
+ * Every product (no cap): the list page filters in the browser. Past ~300 products, move search
+ * and filters to Payload queries with pagination (§8.1 F).
+ */
+export const getProducts = cache((locale: L) => findAll<Product>('products', locale, { limit: 0 }))
 export const getProduct = cache((slug: string, locale: L) =>
   findBySlug<Product>('products', slug, locale),
 )
