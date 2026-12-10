@@ -465,19 +465,21 @@ export const caseStudies = (Object.keys(caseExtra) as CaseId[]).map((id, i) => {
 
 const PL = both('Plans')
 type PlanId = keyof typeof PL.en.items
-export const plans = (['essential', 'core', 'premium'] as PlanId[]).map((id, i) => {
+export const plans = (['core', 'advance', 'prime'] as PlanId[]).map((id, i) => {
   const e = PL.en.items[id]
   const a = PL.ar.items[id]
   return {
     slug: id,
     order: (i + 1) * 10,
-    popular: id === 'core',
+    popular: id === 'advance',
     name: b(e.name, a.name),
     audience: b(e.for, a.for),
+    priceFromEgp: e.price,
     highlights: e.features.map((f, j) => ({ text: b(f, a.features[j]!) })),
   }
 })
 
+// Source: Core+ / Advance+ / Prime+ plan sheets (Drive › Charge+ › Support Plans, July 2026).
 type Avail = 'included' | 'excluded' | [string, string]
 const feature = (
   group: [string, string],
@@ -485,66 +487,63 @@ const feature = (
   values: [Avail, Avail, Avail],
 ) => ({ group, label, values })
 
+const all: [Avail, Avail, Avail] = ['included', 'included', 'included']
+const SUP: [string, string] = ['Support', 'الدعم']
+const MGT: [string, string] = ['Management & security', 'الإدارة والأمن']
+const REP: [string, string] = ['Reporting & benefits', 'التقارير والمزايا']
+const TRM: [string, string] = ['Plan terms', 'شروط الباقة']
+
 export const planFeatures = [
-  feature(['Support', 'الدعم'], ['Remote help desk', 'مكتب الدعم عن بُعد'], [
-    ['Business hours', 'ساعات العمل'],
-    ['Business hours', 'ساعات العمل'],
-    ['Extended hours', 'ساعات ممتدة'],
+  feature(SUP, ['Remote support', 'الدعم عن بُعد'], [
+    ['Work days', 'أيام العمل'],
+    ['Work days', 'أيام العمل'],
+    ['All day', 'طوال اليوم'],
   ]),
-  feature(['Support', 'الدعم'], ['On-site engineer visits', 'زيارات المهندس في الموقع'], [
-    'excluded',
-    ['Scheduled', 'مجدولة'],
-    ['Scheduled + priority', 'مجدولة + أولوية'],
+  feature(SUP, ['Service level', 'مستوى الخدمة'], [
+    ['24-hour SLA', 'خلال 24 ساعة'],
+    ['24-hour SLA', 'خلال 24 ساعة'],
+    ['Priority on-call', 'أولوية في الزيارات الطارئة'],
   ]),
-  feature(['Support', 'الدعم'], ['First response target', 'هدف أول استجابة'], [
-    ['4 hours', '4 ساعات'],
-    ['2 hours', 'ساعتان'],
-    ['1 hour', 'ساعة واحدة'],
+  feature(SUP, ['On-site and on-call visits', 'الزيارات الدورية وعند الطلب'], [
+    'included',
+    'included',
+    ['4 periodic + 4 on-call / month', '4 دورية + 4 عند الطلب شهريًا'],
   ]),
-  feature(['Support', 'الدعم'], ['Client portal & named account manager', 'بوابة العملاء ومدير حساب مخصص'], [
+  feature(SUP, ['Help-desk ticketing system', 'نظام تذاكر الدعم الفني'], all),
+  feature(SUP, ['Employee VIP support', 'دعم VIP للموظفين'], all),
+  feature(MGT, ['Security management', 'إدارة الأمن'], all),
+  feature(MGT, ['Server support', 'دعم الخوادم'], all),
+  feature(MGT, ['Data backup', 'النسخ الاحتياطي'], [
     'included',
     'included',
-    'included',
+    ['Backup + cloud services', 'نسخ احتياطي + خدمات سحابية'],
   ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['24/7 monitoring and patching', 'مراقبة وتحديثات على مدار الساعة'], [
-    'included',
-    'included',
-    'included',
-  ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['Endpoint protection', 'حماية الأجهزة'], [
-    ['Antivirus', 'مضاد فيروسات'],
-    ['EDR', 'EDR'],
-    ['EDR', 'EDR'],
-  ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['Network and firewall management', 'إدارة الشبكة والجدار الناري'], [
-    'excluded',
-    'included',
-    'included',
-  ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['Email security & phishing training', 'أمن البريد والتدريب على التصيّد'], [
+  feature(MGT, ['Devices and printers', 'الأجهزة والطابعات'], all),
+  feature(MGT, ['Users and surveillance', 'المستخدمون وكاميرات المراقبة'], all),
+  feature(MGT, ['Pro firewall and network management', 'إدارة احترافية لجدار الحماية والشبكة'], [
     'excluded',
     'excluded',
     'included',
   ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['Backup checks', 'فحص النسخ الاحتياطي'], [
-    'included',
-    'included',
-    'included',
-  ]),
-  feature(['Monitoring & security', 'المراقبة والأمن'], ['Disaster-recovery testing', 'اختبار التعافي من الكوارث'], [
+  feature(MGT, ['Pro and extra management support', 'دعم إداري احترافي وإضافي'], [
     'excluded',
     'excluded',
     'included',
   ]),
-  feature(['Reporting & planning', 'التقارير والتخطيط'], ['Health report', 'تقرير الحالة'], [
-    ['Quarterly', 'ربع سنوي'],
-    ['Monthly', 'شهري'],
-    ['Monthly', 'شهري'],
+  feature(REP, ['Live reporting dashboard', 'لوحة تقارير مباشرة'], all),
+  feature(REP, ['Network mapping and profiling', 'خريطة الشبكة وتوصيف الأصول'], all),
+  feature(REP, ['DPRS monitoring', 'مراقبة DPRS'], all),
+  feature(REP, ['Technology consultations', 'استشارات تقنية'], all),
+  feature(REP, ['Discounted procurement', 'خصم على المشتريات'], all),
+  feature(TRM, ['Users', 'عدد المستخدمين'], [
+    ['Up to 25', 'حتى 25'],
+    ['Up to 50', 'حتى 50'],
+    ['Up to 100', 'حتى 100'],
   ]),
-  feature(['Reporting & planning', 'التقارير والتخطيط'], ['IT roadmap and budget review', 'خطة تقنية ومراجعة الميزانية'], [
-    'excluded',
-    'included',
-    ['Dedicated IT lead', 'مسؤول تقنية مخصص'],
+  feature(TRM, ['Contract', 'التعاقد'], [
+    ['Monthly or annual', 'شهري أو سنوي'],
+    ['Annual', 'سنوي'],
+    ['Annual', 'سنوي'],
   ]),
 ].map((f, i) => ({
   slug: `feature-${i + 1}`,
@@ -564,13 +563,13 @@ const faq = (topic: string, q: [string, string], a: [string, string], services: 
 })
 
 export const faqs = [
-  faq('plans', ['Why don’t you show prices?', 'لماذا لا تعرضون الأسعار؟'], [
-    'Every company has a different number of users, sites and devices. After a free assessment we send a fixed monthly price, usually within two working days.',
-    'لكل شركة عدد مختلف من المستخدمين والمواقع والأجهزة. بعد تقييم مجاني نرسل سعرًا شهريًا ثابتًا، عادةً خلال يومَي عمل.',
+  faq('plans', ['What do the prices include?', 'ماذا تشمل الأسعار؟'], [
+    'Each plan is a fixed monthly fee for a set number of users and covers every service listed. Prices exclude VAT, hardware and licences. More users or several sites? We size a custom plan after a free assessment.',
+    'كل باقة برسوم شهرية ثابتة لعدد محدد من المستخدمين وتشمل كل الخدمات المذكورة. الأسعار لا تشمل ضريبة القيمة المضافة والأجهزة والتراخيص. لديك مستخدمون أكثر أو عدة فروع؟ نحدد لك باقة مخصصة بعد تقييم مجاني.',
   ]),
   faq('plans', ['Is there a minimum contract?', 'هل يوجد حد أدنى لمدة التعاقد؟'], [
-    'Plans run for 12 months with a 3-month onboarding period. We’ll confirm the exact terms in your proposal.',
-    'مدة الباقات 12 شهرًا مع فترة تجهيز مدتها 3 أشهر. نؤكد الشروط بدقة في العرض المقدَّم لك.',
+    'Core+ can be billed monthly or annually. Advance+ and Prime+ are annual contracts.',
+    'يمكن التعاقد على باقة Core+\u200e شهريًا أو سنويًا، أما باقتا Advance+\u200e وPrime+\u200e فبتعاقد سنوي.',
   ]),
   faq('plans', ['Can we change plans later?', 'هل يمكننا تغيير الباقة لاحقًا؟'], [
     'Yes. You can move up a plan at any time and adjust the number of users every month.',

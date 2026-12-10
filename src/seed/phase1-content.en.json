@@ -161,36 +161,41 @@
   },
   "Plans": {
     "items": {
-      "essential": {
-        "name": "Essential",
-        "for": "Small offices, up to 15 users",
-        "features": [
-          "Remote help desk, business hours",
-          "Monitoring and patching",
-          "Antivirus and backup checks",
-          "Quarterly health report"
-        ]
-      },
       "core": {
-        "name": "CORE+",
-        "for": "Growing teams, 15 to 75 users",
+        "name": "Core+",
+        "for": "Up to 25 users · monthly or annual contract",
+        "price": 8000,
         "features": [
-          "Everything in Essential",
-          "Scheduled on-site engineer visits",
-          "Endpoint protection (EDR)",
-          "Network and firewall management",
-          "Monthly report and IT roadmap"
+          "Remote support on work days, 24-hour SLA",
+          "On-site and on-call visits",
+          "Security management, server support and data backup",
+          "Devices, printers, users and surveillance",
+          "Help-desk ticketing system"
         ]
       },
-      "premium": {
-        "name": "Premium",
-        "for": "Multi-site and regulated businesses",
+      "advance": {
+        "name": "Advance+",
+        "for": "Up to 50 users · annual contract",
+        "price": 15000,
         "features": [
-          "Everything in CORE+",
-          "Extended hours and priority SLA",
-          "Email security and phishing training",
-          "Disaster-recovery testing",
-          "Dedicated IT lead"
+          "Everything in Core+",
+          "Room for up to 50 users",
+          "Live reporting dashboard",
+          "Network mapping, profiling and DPRS monitoring",
+          "Employee VIP support and technology consultations"
+        ]
+      },
+      "prime": {
+        "name": "Prime+",
+        "for": "Up to 100 users · annual contract",
+        "price": 25000,
+        "features": [
+          "Everything in Advance+",
+          "All-day remote support and priority on-call",
+          "4 periodic + 4 on-call visits a month",
+          "Pro firewall and network management",
+          "Pro and extra management support",
+          "Backup and cloud services"
         ]
       }
     }
