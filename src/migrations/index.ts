@@ -13,6 +13,7 @@ import * as migration_20261210_154546_nav_product_categories from './20261210_15
 import * as migration_20261211_161637_spec_option_groups from './20261211_161637_spec_option_groups';
 import * as migration_20261211_164520_egypt_only from './20261211_164520_egypt_only';
 import * as migration_20261211_171854_free_it_assessment from './20261211_171854_free_it_assessment';
+import * as migration_20261211_172756_health_check_quiz from './20261211_172756_health_check_quiz';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261211_171854_free_it_assessment.up,
     down: migration_20261211_171854_free_it_assessment.down,
-    name: '20261211_171854_free_it_assessment'
+    name: '20261211_171854_free_it_assessment',
+  },
+  {
+    up: migration_20261211_172756_health_check_quiz.up,
+    down: migration_20261211_172756_health_check_quiz.down,
+    name: '20261211_172756_health_check_quiz'
   },
 ];

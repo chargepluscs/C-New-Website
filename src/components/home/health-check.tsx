@@ -1,12 +1,12 @@
 import { ArrowRight, CircleAlert, CircleCheck } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
-import { ButtonAnchor } from '@/components/ui/button'
+import { ButtonLink } from '@/components/ui/button'
 import { GlowBlobs } from '@/components/ui/glow'
 import { Eyebrow, Heading, Lede } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
 import { headerCopy } from '@/components/blocks/header-copy'
-import { getSettings } from '@/lib/settings'
+import { routes } from '@/lib/routes'
 import type { HealthCheckBlock } from '@/payload-types'
 
 const checks = [
@@ -26,8 +26,6 @@ export async function HealthCheck({
   block?: Partial<HealthCheckBlock>
 }) {
   const t = await getTranslations({ locale, namespace: 'HealthCheck' })
-  const tw = await getTranslations({ locale, namespace: 'Common.whatsapp' })
-  const settings = await getSettings(locale)
   const h = headerCopy(block, t)
   const circumference = 2 * Math.PI * 52
 
@@ -53,17 +51,16 @@ export async function HealthCheck({
           <Eyebrow tone="dark">{h.eyebrow}</Eyebrow>
           <Heading tone="dark" size="lg" lead={h.lead} accent={h.accent} accentBreak />
           <Lede tone="dark">{block?.lede || t('body')}</Lede>
-          {/* Phase 3: link to /it-health-check (the interactive quiz). Until then it opens WhatsApp. */}
-          <ButtonAnchor href={settings.wa(tw('healthCheckMessage'))} size="lg" className="mt-9">
+          <ButtonLink href={routes.healthCheck} size="lg" className="mt-9">
             {t('cta')}
             <ArrowRight
               aria-hidden
               className="transition-transform group-hover/btn:translate-x-1 rtl:-scale-x-100 rtl:group-hover/btn:-translate-x-1"
             />
-          </ButtonAnchor>
+          </ButtonLink>
         </div>
 
-        {/* Illustrative result card (decorative). */}
+        {/* Illustrative result card (decorative): a preview of the quiz result. */}
         <div aria-hidden className="relative mx-auto w-full max-w-md">
           <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 shadow-2xl backdrop-blur-md sm:p-9">
             <div className="flex items-center gap-6">

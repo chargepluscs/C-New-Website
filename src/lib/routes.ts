@@ -19,7 +19,7 @@ export const routes = {
   videos: '/videos',
   insight: (slug: string) => `/insights/${slug}`,
   resources: '/#insights', // /resources (Phase 3: gated guides)
-  healthCheck: '/#health-check', // /it-health-check (Phase 3)
+  healthCheck: '/it-health-check',
   assessment: '/free-it-assessment',
   about: '/about',
   careers: '/careers',

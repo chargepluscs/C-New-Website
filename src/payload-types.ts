@@ -861,6 +861,11 @@ export interface Lead {
   message?: string | null;
   pageUrl?: string | null;
   quizScore?: number | null;
+  quizBand?: ('strong' | 'steady' | 'at-risk' | 'attention') | null;
+  quizVersion?: string | null;
+  /**
+   * Answers (0–3 per question), area scores and top priorities, as scored on the server.
+   */
   quizAnswers?:
     | {
         [k: string]: unknown;
@@ -3009,6 +3014,8 @@ export interface LeadsSelect<T extends boolean = true> {
   message?: T;
   pageUrl?: T;
   quizScore?: T;
+  quizBand?: T;
+  quizVersion?: T;
   quizAnswers?: T;
   guide?: T;
   service?: T;

@@ -35,7 +35,6 @@
       "fabLabel": "Chat with Charge+ on WhatsApp",
       "defaultMessage": "Hi Charge+, I'd like to talk about our company's IT.",
       "assessmentMessage": "Hi Charge+, I'd like to book a free IT assessment.",
-      "healthCheckMessage": "Hi Charge+, I'd like to do the IT health check.",
       "planMessage": "Hi Charge+, I'd like a quote for the {plan} plan.",
       "guideMessage": "Hi Charge+, please send me the guide: {guide}",
       "interestMessage": "Hi Charge+, I'm interested in {item} — {url}",
@@ -612,5 +611,51 @@
     "thanksText": "An engineer will contact you within one working day. Your request number is {lead}.",
     "thanksWhatsapp": "Message us on WhatsApp now",
     "whatsappMessage": "Hi Charge+, I've just booked a free IT assessment for {company} (request {lead})."
+  },
+  "HealthCheckQuiz": {
+    "metaTitle": "IT health check",
+    "metaDescription": "12 quick questions about backups, security, devices, network, support and email. Get your IT score at once, and a free report with your top 3 priorities.",
+    "eyebrow": "IT health check",
+    "lead": "How healthy",
+    "accent": "is your IT?",
+    "lede": "12 quick questions in 6 areas. You'll see your score straight away, no signup needed to start.",
+    "start": "Start the check",
+    "facts": [
+      "12 questions",
+      "About 3 minutes",
+      "Free, no signup to start"
+    ],
+    "progress": "Question {n} of {total} · about {minutes} min left",
+    "why": "Why it matters",
+    "back": "Back",
+    "next": "Next",
+    "seeScore": "See my score",
+    "scoreTitle": "Your IT health score",
+    "outOf": "out of 100",
+    "unlockTitle": "Get your full report, free",
+    "unlockText": "See each area's score, your top 3 priorities and the Charge+ service that fixes each one. We'll email you a code to confirm your address, then send you the report.",
+    "fields": {
+      "name": "Your name",
+      "email": "Work email",
+      "company": "Company",
+      "companySize": "Number of employees"
+    },
+    "choose": "Choose…",
+    "send": "Show my full report",
+    "areasTitle": "Your score by area",
+    "tones": {
+      "green": "Good",
+      "amber": "Needs work",
+      "red": "At risk"
+    },
+    "prioritiesTitle": "Your top priorities",
+    "noPriorities": "Nothing urgent: every area scored full marks. Keep it that way with regular checks.",
+    "fixedBy": "How we help:",
+    "book": "Book a free assessment",
+    "whatsapp": "Talk to us on WhatsApp",
+    "whatsappMessage": "Hi Charge+, I scored {score}/100 ({band}) on the IT health check. Can we talk about it?",
+    "emailed": "We've emailed this report to you as well.",
+    "retake": "Take the check again",
+    "answersLabel": "Answers"
   }
 }

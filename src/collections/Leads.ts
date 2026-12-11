@@ -179,8 +179,33 @@ export const Leads: CollectionConfig = {
       label: 'Health check result',
       admin: { initCollapsed: true },
       fields: [
-        { name: 'quizScore', type: 'number' },
-        { name: 'quizAnswers', type: 'json' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'quizScore', type: 'number', label: 'Score (0–100)', admin: { readOnly: true } },
+            {
+              name: 'quizBand',
+              type: 'select',
+              label: 'Band',
+              admin: { readOnly: true },
+              options: [
+                { label: 'Strong (80–100)', value: 'strong' },
+                { label: 'Steady, with gaps (60–79)', value: 'steady' },
+                { label: 'At risk (40–59)', value: 'at-risk' },
+                { label: 'Needs attention now (0–39)', value: 'attention' },
+              ],
+            },
+            { name: 'quizVersion', type: 'text', label: 'Quiz version', admin: { readOnly: true } },
+          ],
+        },
+        {
+          name: 'quizAnswers',
+          type: 'json',
+          admin: {
+            readOnly: true,
+            description: 'Answers (0–3 per question), area scores and top priorities, as scored on the server.',
+          },
+        },
       ],
     },
     { name: 'guide', type: 'relationship', relationTo: 'guides' },

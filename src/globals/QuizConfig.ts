@@ -2,11 +2,15 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isStaff } from '../access'
 
-/** IT health-check quiz (schema only — the quiz UI and scoring are Phase 3). */
+/**
+ * IT health-check quiz settings: NOT USED yet. The draft quiz (questions, weights, bands) is typed
+ * in src/lib/health-check/ so Charge+ can review it; it moves here only if they want to edit it.
+ */
 export const QuizConfig: GlobalConfig = {
   slug: 'quiz-config',
   label: 'IT health check (quiz)',
-  admin: { group: 'Settings' },
+  // Hidden: the draft quiz lives in code (src/lib/health-check/) until Charge+ wants to edit it here.
+  admin: { group: 'Settings', hidden: true },
   access: { read: anyone, update: isStaff },
   fields: [
     { name: 'intro', type: 'textarea', localized: true },
