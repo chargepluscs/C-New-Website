@@ -5,6 +5,9 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig, type Field } from 'payload'
 import sharp from 'sharp'
+
+import { crmEnabled } from './lib/crm/cp-manager'
+import { crmSyncTask } from './lib/crm/task'
 import { fileURLToPath } from 'url'
 
 import { anyone, isStaff } from './access'
@@ -95,6 +98,14 @@ export default buildConfig({
     EmailVerifications,
   ],
   globals: [Header, Footer, SiteSettings, QuizConfig, YouTubeCache],
+  jobs: {
+    tasks: [crmSyncTask],
+    // Retries leads CP Manager missed (§12.2 Stage 12). Runs inside the long-lived Node server
+    // (cPanel/Passenger); off when CP Manager isn't connected.
+    autoRun: [{ cron: '*/10 * * * *', queue: 'crm', limit: 1 }],
+    shouldAutoRun: () => crmEnabled() && process.env.NODE_ENV !== 'test',
+    deleteJobOnComplete: true,
+  },
   editor: lexicalEditor(),
   localization: {
     locales: [

@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { cpmConfig } from '@/lib/crm/cp-manager'
+import { initialCrmStatus, syncLead } from '@/lib/crm/sync'
 import { renderEmail } from '@/lib/mail/layout'
 import { sendMail } from '@/lib/mail/transport'
 
@@ -8,7 +10,8 @@ import type { FieldErrors, FormDefinition, SubmissionMeta } from './types'
 /**
  * The shared submission path: validate, save the lead, then email Charge+ (Reply-To: the
  * visitor), then the optional auto-reply. The lead is saved first and flagged if the email
- * fails, so a mail outage never loses a lead. Odoo sync joins here in Phase 3.
+ * fails, so a mail outage never loses a lead. Then the lead goes to CP Manager (src/lib/crm),
+ * in the background: a CRM outage never fails or slows the form.
  */
 
 export function fieldErrors(error: { issues: { path: PropertyKey[]; message: string }[] }): FieldErrors {
@@ -43,6 +46,7 @@ export async function completeSubmission<D>(
   data: D,
   meta: SubmissionMeta,
 ): Promise<{ leadId: number; notified: boolean; result?: Record<string, unknown> }> {
+  const crmConfig = cpmConfig()
   const lead = await payload.create({
     collection: 'leads',
     overrideAccess: true,
@@ -53,6 +57,7 @@ export async function completeSubmission<D>(
       locale: meta.locale,
       pageUrl: meta.pageUrl,
       notification: { status: 'pending' },
+      crm: initialCrmStatus(crmConfig),
     },
   })
 
@@ -105,6 +110,9 @@ export async function completeSubmission<D>(
       payload.logger.warn({ err }, `auto-reply for lead ${lead.id} failed`)
     }
   }
+
+  // Not awaited: syncLead never throws, and the crmSync job retries whatever this misses.
+  if (crmConfig) void syncLead(payload, lead.id, { config: crmConfig })
 
   return { leadId: lead.id, notified, result: def.result?.(data, lead.id) }
 }

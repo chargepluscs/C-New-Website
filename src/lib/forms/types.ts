@@ -21,7 +21,7 @@ export type SubmissionMeta = {
 
 export type LeadData = Omit<
   Lead,
-  'id' | 'createdAt' | 'updatedAt' | 'status' | 'notification' | 'odooLeadId' | 'notes'
+  'id' | 'createdAt' | 'updatedAt' | 'status' | 'notification' | 'crm' | 'notes'
 >
 
 export type Notification = {

@@ -14,6 +14,7 @@ import * as migration_20261211_161637_spec_option_groups from './20261211_161637
 import * as migration_20261211_164520_egypt_only from './20261211_164520_egypt_only';
 import * as migration_20261211_171854_free_it_assessment from './20261211_171854_free_it_assessment';
 import * as migration_20261211_172756_health_check_quiz from './20261211_172756_health_check_quiz';
+import * as migration_20261211_173411_crm_sync from './20261211_173411_crm_sync';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261211_172756_health_check_quiz.up,
     down: migration_20261211_172756_health_check_quiz.down,
-    name: '20261211_172756_health_check_quiz'
+    name: '20261211_172756_health_check_quiz',
+  },
+  {
+    up: migration_20261211_173411_crm_sync.up,
+    down: migration_20261211_173411_crm_sync.down,
+    name: '20261211_173411_crm_sync'
   },
 ];

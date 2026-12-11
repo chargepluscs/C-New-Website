@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Endpoint } from 'payload'
 
 import { isAdmin, isStaff } from '../access'
 import { GOVERNORATES, governorateLabel } from '../lib/forms/egypt'
@@ -14,9 +14,25 @@ import {
   VISIT_TYPES,
 } from '../lib/forms/schemas/assessment'
 import { assessmentLabels as L } from '../lib/forms/staff-labels'
+import { syncLead } from '../lib/crm/sync'
 
 const opts = (values: readonly string[], labels: Record<string, string>) =>
   values.map((value) => ({ label: labels[value] ?? value, value }))
+
+/** "Retry sync" in the admin: pushes the lead to CP Manager now, even after it gave up. */
+const crmRetryEndpoint: Endpoint = {
+  path: '/:id/crm-retry',
+  method: 'post',
+  handler: async (req) => {
+    if (!(await isStaff({ req } as Parameters<typeof isStaff>[0]))) {
+      return Response.json({ error: 'Staff only' }, { status: 403 })
+    }
+    const id = Number(req.routeParams?.id)
+    if (!Number.isInteger(id)) return Response.json({ error: 'Bad lead ID' }, { status: 400 })
+    const outcome = await syncLead(req.payload, id, { manual: true })
+    return Response.json({ ok: outcome.status === 'synced', ...outcome })
+  },
+}
 
 /**
  * Leads from every form (Phase 3 creates them from server actions with overrideAccess).
@@ -31,6 +47,7 @@ export const Leads: CollectionConfig = {
   },
   access: { read: isStaff, create: isAdmin, update: isStaff, delete: isAdmin },
   defaultSort: '-createdAt',
+  endpoints: [crmRetryEndpoint],
   fields: [
     {
       type: 'row',
@@ -256,9 +273,37 @@ export const Leads: CollectionConfig = {
       ],
     },
     {
-      name: 'odooLeadId',
-      type: 'number',
-      admin: { position: 'sidebar', readOnly: true, description: 'Set when synced to Odoo' },
+      name: 'crm',
+      type: 'group',
+      label: 'CP Manager sync',
+      admin: {
+        position: 'sidebar',
+        description: 'Sent to CP Manager after the form; retried every 10 minutes if it fails.',
+      },
+      fields: [
+        {
+          name: 'status',
+          type: 'select',
+          defaultValue: 'off',
+          admin: { readOnly: true },
+          options: [
+            { label: 'Off (CP Manager not connected)', value: 'off' },
+            { label: 'Waiting / retrying', value: 'pending' },
+            { label: 'Synced', value: 'synced' },
+            { label: 'FAILED (gave up)', value: 'failed' },
+          ],
+        },
+        { name: 'cpmId', type: 'text', label: 'CP Manager ID', admin: { readOnly: true } },
+        { name: 'attempts', type: 'number', defaultValue: 0, admin: { readOnly: true } },
+        { name: 'lastError', type: 'textarea', admin: { readOnly: true } },
+        { name: 'syncedAt', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        { name: 'nextAttemptAt', type: 'date', index: true, admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+        {
+          name: 'retry',
+          type: 'ui',
+          admin: { components: { Field: '@/components/admin/crm-retry#CrmRetry' } },
+        },
+      ],
     },
     { name: 'notes', type: 'textarea', admin: { position: 'sidebar' } },
   ],

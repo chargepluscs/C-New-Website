@@ -30,6 +30,7 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { SpecsFromCategory as SpecsFromCategory_2f6630c9fd3d50210b7f004766654787 } from '@/components/admin/specs-from-category'
 import { SpecRowLabel as SpecRowLabel_ec59a185b83e9a050c0e75b72ef4fcb3 } from '@/components/admin/spec-row-label'
 import { JoinCountCell as JoinCountCell_e066d3d575fd00ce450581365351cb87 } from '@/components/admin/join-count-cell'
+import { CrmRetry as CrmRetry_fc40a25618aeb6bb7e4c958ea553689f } from '@/components/admin/crm-retry'
 import { RecipientVerify as RecipientVerify_bdcf304fe8ea0364998e1c114ae1be1f } from '@/components/admin/recipient-verify'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -67,6 +68,7 @@ export const importMap = {
   "@/components/admin/specs-from-category#SpecsFromCategory": SpecsFromCategory_2f6630c9fd3d50210b7f004766654787,
   "@/components/admin/spec-row-label#SpecRowLabel": SpecRowLabel_ec59a185b83e9a050c0e75b72ef4fcb3,
   "@/components/admin/join-count-cell#JoinCountCell": JoinCountCell_e066d3d575fd00ce450581365351cb87,
+  "@/components/admin/crm-retry#CrmRetry": CrmRetry_fc40a25618aeb6bb7e4c958ea553689f,
   "@/components/admin/recipient-verify#RecipientVerify": RecipientVerify_bdcf304fe8ea0364998e1c114ae1be1f,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
