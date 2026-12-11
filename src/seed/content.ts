@@ -363,12 +363,12 @@ const caseExtra: Record<
     logo: 'euronox',
     testimonial: 1,
     summary: [
-      'Euronox opened offices in Cairo and Dubai with complete IT ready in ten days.',
-      'افتتحت Euronox مكتبين في القاهرة ودبي بتقنية متكاملة جاهزة خلال عشرة أيام.',
+      'Euronox opened offices in Cairo and Alexandria with complete IT ready in ten days.',
+      'افتتحت Euronox مكتبين في القاهرة والإسكندرية بتقنية متكاملة جاهزة خلال عشرة أيام.',
     ],
     challenge: [
-      'Two new offices in two countries, one opening date, and no IT team in either location.',
-      'مكتبان جديدان في دولتين، وموعد افتتاح واحد، ولا يوجد فريق تقنية في أي من الموقعين.',
+      'Two new offices in two cities, one opening date, and no IT team in either location.',
+      'مكتبان جديدان في مدينتين، وموعد افتتاح واحد، ولا يوجد فريق تقنية في أي من الموقعين.',
     ],
     solution: [
       'One design for both sites: network, Wi-Fi, laptops, email and security, installed in parallel and linked securely.',
@@ -413,8 +413,8 @@ const caseExtra: Record<
     services: ['call-center', 'network'],
     testimonial: 2,
     summary: [
-      'Holoul Al Bayan went from an empty floor to 25 live call-center seats in Cairo and Riyadh in ten days.',
-      'انتقلت حلول البيان من طابق فارغ إلى 25 مقعدًا تعمل في مركز اتصال بالقاهرة والرياض خلال عشرة أيام.',
+      'Holoul Al Bayan went from an empty floor to 25 live call-center seats in Cairo and 6th of October in ten days.',
+      'انتقلت حلول البيان من طابق فارغ إلى 25 مقعدًا تعمل في مركز اتصال بالقاهرة والسادس من أكتوبر خلال عشرة أيام.',
     ],
     challenge: [
       'A new contract with a fixed start date and no telephony, network or workstations in place.',
@@ -580,8 +580,8 @@ export const faqs = [
     'تغطي الباقات الدعم والإدارة. نورّد الأجهزة والتراخيص بشكل منفصل وبأسعار واضحة.',
   ]),
   faq('general', ['Which areas do you cover?', 'ما المناطق التي تغطونها؟'], [
-    'Our engineers work on site across Greater Cairo and travel with projects to Saudi Arabia and the UAE. Remote support covers every office.',
-    'يعمل مهندسونا في المواقع داخل القاهرة الكبرى ويرافقون المشروعات إلى السعودية والإمارات، ويغطي الدعم عن بُعد كل المكاتب.',
+    'Our engineers work on site across Greater Cairo, Alexandria and the industrial cities (6th of October, 10th of Ramadan, Sokhna). Remote support covers every branch.',
+    'يعمل مهندسونا في المواقع داخل القاهرة الكبرى والإسكندرية والمدن الصناعية (السادس من أكتوبر والعاشر من رمضان والسخنة)، ويغطي الدعم عن بُعد كل الفروع.',
   ]),
   faq('general', ['How fast do you respond?', 'ما سرعة استجابتكم؟'], [
     'During working hours a real engineer usually replies within minutes on WhatsApp. Plan clients get response targets in writing.',
@@ -1140,7 +1140,7 @@ export const jobs = [
 /* ------------------------------------------------------------------ Globals */
 
 const CV = both('Coverage')
-export const offices = (['cairo', 'riyadh', 'dubai'] as const).map((id) => ({
+export const offices = (['cairo'] as const).map((id) => ({
   city: b(CV.en.cities[id].name, CV.ar.cities[id].name),
   role: b(CV.en.cities[id].role, CV.ar.cities[id].role),
   hq: id === 'cairo',
@@ -1150,8 +1150,8 @@ export const offices = (['cairo', 'riyadh', 'dubai'] as const).map((id) => ({
       : b('', ''),
   phone: id === 'cairo' ? '+20 108 085 5155' : '',
   mapUrl: id === 'cairo' ? 'https://maps.google.com/?q=Nasr+City+Cairo' : '',
-  lon: { cairo: 31.24, riyadh: 46.72, dubai: 55.27 }[id],
-  lat: { cairo: 30.04, riyadh: 24.71, dubai: 25.2 }[id],
+  lon: { cairo: 31.24 }[id],
+  lat: { cairo: 30.04 }[id],
 }))
 
 /* ------------------------------------------------------------------ Pages */
@@ -1263,8 +1263,8 @@ export const pages = [
         lead: b('One accountable partner', 'شريك واحد مسؤول'),
         accent: b('for all your IT.', 'عن كل تقنيتك.'),
         lede: b(
-          'Charge+ designs, runs and secures the IT of growing businesses in Egypt and the Gulf, from the network cable to the help desk ticket.',
-          `تصمم ${CP} تقنية المعلومات للشركات النامية في مصر والخليج وتديرها وتؤمّنها، من كابل الشبكة إلى تذكرة الدعم الفني.`,
+          'Charge+ designs, runs and secures the IT of growing businesses across Egypt, from the network cable to the help desk ticket.',
+          `تصمم ${CP} تقنية المعلومات للشركات النامية في أنحاء مصر وتديرها وتؤمّنها، من كابل الشبكة إلى تذكرة الدعم الفني.`,
         ),
         showWhatsApp: true,
         secondary: { label: b('See our work', 'شاهد أعمالنا'), href: '/case-studies' },
@@ -1278,13 +1278,13 @@ export const pages = [
         body: brt(
           [
             'PLACEHOLDER story. Charge+ started with a simple idea: small and mid-sized companies deserve the same reliable IT as large enterprises, without hiring a whole department.',
-            'Today our engineers support offices, factories, clinics and call centers across Egypt, and travel with our clients’ projects to Saudi Arabia and the UAE.',
+            'Today our engineers support offices, factories, clinics and call centers across Egypt, from Greater Cairo and Alexandria to the industrial cities.',
             { h2: 'How we work' },
             { ul: ['One team for network, security, devices, cameras and software', 'Clear response times and monthly reporting', 'Documentation you own, so you are never locked in'] },
           ],
           [
             `قصة مؤقتة. بدأت ${CP} بفكرة بسيطة: تستحق الشركات الصغيرة والمتوسطة تقنية موثوقة مثل الشركات الكبرى، دون الحاجة إلى توظيف قسم كامل.`,
-            'اليوم يدعم مهندسونا المكاتب والمصانع والعيادات ومراكز الاتصال في أنحاء مصر، ويرافقون مشروعات عملائنا إلى السعودية والإمارات.',
+            'اليوم يدعم مهندسونا المكاتب والمصانع والعيادات ومراكز الاتصال في أنحاء مصر، من القاهرة الكبرى والإسكندرية إلى المدن الصناعية.',
             { h2: 'كيف نعمل' },
             { ul: ['فريق واحد للشبكات والأمن والأجهزة والكاميرات والبرمجيات', 'أوقات استجابة واضحة وتقارير شهرية', 'توثيق تملكه أنت، فلا تكون مقيّدًا بنا أبدًا'] },
           ],
@@ -1342,11 +1342,11 @@ export const pages = [
         body: brt(
           [
             'PLACEHOLDER. You will work on networks, security, cameras and software for many kinds of businesses, with engineers who explain what they do and why.',
-            { ul: ['Paid certifications and training', 'Clear career steps from support to engineering', 'Projects in Egypt and the Gulf'] },
+            { ul: ['Paid certifications and training', 'Clear career steps from support to engineering', 'Projects across Egypt'] },
           ],
           [
             'نص مؤقت. ستعمل على الشبكات والأمن والكاميرات والبرمجيات لأنواع مختلفة من الشركات، مع مهندسين يشرحون ما يفعلونه ولماذا.',
-            { ul: ['شهادات وتدريب مدفوع', 'مسار مهني واضح من الدعم إلى الهندسة', 'مشروعات في مصر والخليج'] },
+            { ul: ['شهادات وتدريب مدفوع', 'مسار مهني واضح من الدعم إلى الهندسة', 'مشروعات في أنحاء مصر'] },
           ],
         ),
       },

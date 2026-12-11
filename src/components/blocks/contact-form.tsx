@@ -1,10 +1,10 @@
 import { getTranslations } from 'next-intl/server'
 
 import { ContactForm, type ContactFormLabels } from '@/components/forms/contact-form'
-import { getKitLabels } from '@/components/forms/labels'
+import { getKitLabels, governorateLabels } from '@/components/forms/labels'
 import { SectionHeader } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
-import { CONTACT_COUNTRIES, CONTACT_TOPICS } from '@/lib/forms/schemas/contact'
+import { CONTACT_TOPICS } from '@/lib/forms/schemas/contact'
 import { getSettings } from '@/lib/settings'
 import type { ContactFormBlock } from '@/payload-types'
 
@@ -31,14 +31,12 @@ export async function ContactFormSection({
       email: t('fields.email'),
       phone: t('fields.phone'),
       company: t('fields.company'),
-      country: t('fields.country'),
+      governorate: t('fields.governorate'),
       topic: t('fields.topic'),
       message: t('fields.message'),
     },
     topics: Object.fromEntries(CONTACT_TOPICS.map((k) => [k, t(`topics.${k}`)])) as ContactFormLabels['topics'],
-    countries: Object.fromEntries(
-      CONTACT_COUNTRIES.map((k) => [k, t(`countries.${k}`)]),
-    ) as ContactFormLabels['countries'],
+    governorates: await governorateLabels(locale),
     send: t('send'),
     phone,
   }

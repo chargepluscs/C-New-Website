@@ -41,7 +41,7 @@ const youtubeChannel: GlobalBeforeChangeHook = async ({ data, originalDoc }) => 
 /**
  * Contact details, offices, socials, analytics IDs, announcement bar and assistant switch.
  * Read by src/lib/settings.ts, which falls back to src/lib/site.ts for anything empty.
- * NEXT_PUBLIC_WHATSAPP_NUMBER (if set at build time) overrides the WhatsApp numbers here.
+ * NEXT_PUBLIC_WHATSAPP_NUMBER (if set at build time) overrides the WhatsApp number here.
  */
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -60,18 +60,16 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'whatsapp',
               type: 'group',
-              label: 'WhatsApp numbers',
-              admin: {
-                description: 'International format, digits only (e.g. 201080855155).',
-              },
+              label: 'WhatsApp',
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    { name: 'egypt', type: 'text', label: 'Egypt (default)' },
-                    { name: 'ksa', type: 'text', label: 'Saudi Arabia' },
-                    { name: 'uae', type: 'text', label: 'UAE' },
-                  ],
+                  name: 'egypt',
+                  type: 'text',
+                  label: 'WhatsApp number',
+                  admin: {
+                    description:
+                      'The one number every WhatsApp button uses. International format, digits only (e.g. 201080855155).',
+                  },
                 },
               ],
             },

@@ -811,8 +811,13 @@ export interface Lead {
   email?: string | null;
   phone?: string | null;
   companySize?: ('1-10' | '11-25' | '26-50' | '51-100' | '100+') | null;
-  country?: ('eg' | 'sa' | 'ae' | 'other') | null;
+  governorate?:
+    ('cairo' | 'giza' | 'alexandria' | '10th-of-ramadan' | '6th-of-october' | 'sokhna-suez' | 'other') | null;
   locale?: ('en' | 'ar') | null;
+  /**
+   * From the old country field (eg/sa/ae/other), before the site became Egypt only.
+   */
+  countryLegacy?: string | null;
   source: 'assessment' | 'quiz' | 'guide' | 'contact' | 'service-request' | 'careers' | 'assistant';
   /**
    * The visitor entered the code sent to this address.
@@ -2957,8 +2962,9 @@ export interface LeadsSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   companySize?: T;
-  country?: T;
+  governorate?: T;
   locale?: T;
+  countryLegacy?: T;
   source?: T;
   emailVerified?: T;
   ipCountry?: T;
@@ -3200,13 +3206,11 @@ export interface Footer {
  */
 export interface SiteSetting {
   id: number;
-  /**
-   * International format, digits only (e.g. 201080855155).
-   */
   whatsapp?: {
+    /**
+     * The one number every WhatsApp button uses. International format, digits only (e.g. 201080855155).
+     */
     egypt?: string | null;
-    ksa?: string | null;
-    uae?: string | null;
   };
   phones?:
     | {
@@ -3436,8 +3440,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         egypt?: T;
-        ksa?: T;
-        uae?: T;
       };
   phones?:
     | T

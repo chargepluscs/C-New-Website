@@ -8,8 +8,8 @@ import { absoluteUrl, site } from './site'
 export const orgId = () => absoluteUrl('/#organization')
 export const websiteId = () => absoluteUrl('/#website')
 
-/** Areas served: Egypt, Saudi Arabia, UAE. */
-const areaServed = ['EG', 'SA', 'AE'].map((c) => ({ '@type': 'Country', name: c }))
+/** Area served: Egypt (§12.2 Stage 9). */
+const areaServed = { '@type': 'Country', name: 'Egypt' }
 
 /** Real profile URLs only (the LinkedIn fallback is a bare linkedin.com placeholder). */
 const sameAs = (settings: Settings) =>
@@ -62,7 +62,7 @@ export function siteGraph(locale: string, settings: Settings, description: strin
             contactType: 'customer service',
             telephone: settings.phones[0],
             email: settings.email,
-            areaServed: ['EG', 'SA', 'AE'],
+            areaServed: 'EG',
             availableLanguage: ['English', 'Arabic'],
           },
         ],

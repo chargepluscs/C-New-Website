@@ -5,7 +5,7 @@ import { useId } from 'react'
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form'
 
 import type { ErrorKey } from '@/lib/forms/fields'
-import { PHONE_COUNTRIES } from '@/lib/forms/phone'
+import { DEFAULT_DIAL } from '@/lib/forms/phone'
 import { cn } from '@/lib/utils'
 
 /**
@@ -174,49 +174,38 @@ export function SelectField<T extends FieldValues>({
 }
 
 /**
- * Phone number with a country picker (Egypt default, KSA, UAE). The server stores it in
- * international format; a number typed with its own +code works whatever the picker says.
+ * Phone number, Egyptian by default (+20 shown in front). The server stores it in international
+ * format; a number typed with its own +code (a client abroad) is accepted as is.
  */
 export function PhoneField<T extends FieldValues>({
   form,
   name,
-  countryName,
   label,
-  countryLabel,
-  countries,
   labels,
   required,
+  hint,
   className,
-}: Base<T> & {
-  countryName: Path<T>
-  countryLabel: string
-  countries: Record<(typeof PHONE_COUNTRIES)[number]['code'], string>
-}) {
+}: Base<T>) {
   const id = useId()
   const error = errorText(form, name, labels)
   return (
-    <Wrapper {...{ id, label, required, error, className }} optional={labels.optional}>
-      <div dir="ltr" className="flex gap-2">
-        <select
-          aria-label={countryLabel}
-          className={cn(inputClass, 'w-auto shrink-0 appearance-auto px-3')}
-          {...form.register(countryName)}
+    <Wrapper {...{ id, label, required, error, hint, className }} optional={labels.optional}>
+      <div dir="ltr" className="relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-4 text-base text-slate-500"
         >
-          {PHONE_COUNTRIES.map((c) => (
-            <option key={c.code} value={c.code}>
-              {countries[c.code]} {c.dial}
-            </option>
-          ))}
-        </select>
+          {DEFAULT_DIAL}
+        </span>
         <input
           id={id}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          className={inputClass}
+          className={cn(inputClass, 'ps-14')}
           aria-invalid={error ? true : undefined}
           aria-required={required || undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
           {...form.register(name)}
         />
       </div>

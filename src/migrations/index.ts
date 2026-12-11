@@ -11,6 +11,7 @@ import * as migration_20261209_233252_video_links from './20261209_233252_video_
 import * as migration_20261210_153021_product_condition from './20261210_153021_product_condition';
 import * as migration_20261210_154546_nav_product_categories from './20261210_154546_nav_product_categories';
 import * as migration_20261211_161637_spec_option_groups from './20261211_161637_spec_option_groups';
+import * as migration_20261211_164520_egypt_only from './20261211_164520_egypt_only';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261211_161637_spec_option_groups.up,
     down: migration_20261211_161637_spec_option_groups.down,
-    name: '20261211_161637_spec_option_groups'
+    name: '20261211_161637_spec_option_groups',
+  },
+  {
+    up: migration_20261211_164520_egypt_only.up,
+    down: migration_20261211_164520_egypt_only.down,
+    name: '20261211_164520_egypt_only'
   },
 ];

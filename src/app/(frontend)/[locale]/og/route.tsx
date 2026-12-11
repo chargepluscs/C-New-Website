@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ locale: str
   const { locale } = await ctx.params
   const raw = locale === 'ar' ? '' : (req.nextUrl.searchParams.get('title') ?? '')
   const title = raw.replace(/\s+/g, ' ').trim().slice(0, 120)
-  const tagline = 'Full stack IT for SMEs in Egypt & the Gulf'
+  const tagline = 'Full stack IT for SMEs in Egypt'
 
   return new ImageResponse(
     (

@@ -117,7 +117,7 @@
         "client": "Euronox",
         "industry": "Trading",
         "metric": "10 days",
-        "metricLabel": "to full IT for offices in Cairo and Dubai",
+        "metricLabel": "to full IT for offices in Cairo and Alexandria",
         "title": "Two offices, two countries, one IT rollout",
         "detail": "Network · devices · email · security"
       },
@@ -133,7 +133,7 @@
         "client": "Holoul Al Bayan",
         "industry": "Call center",
         "metric": "25 seats",
-        "metricLabel": "live in Cairo and Riyadh in 10 days",
+        "metricLabel": "live in Cairo and 6th of October in 10 days",
         "title": "A complete call center, from zero, in 10 days",
         "detail": "IP telephony · network · workstations"
       }
@@ -210,10 +210,10 @@
       "t2": {
         "quote": "They took our new office from bare walls to a working network, cameras and phones in a week. Every cable is labelled.",
         "name": "Managing Director",
-        "company": "Trading company, Cairo & Dubai"
+        "company": "Trading company, Cairo & Alexandria"
       },
       "t3": {
-        "quote": "Our agents were taking calls in Cairo and Riyadh on day ten, exactly as promised.",
+        "quote": "Our agents were taking calls in Cairo and 6th of October on day ten, exactly as promised.",
         "name": "Call Center Director",
         "company": "Customer service provider"
       }
@@ -224,14 +224,6 @@
       "cairo": {
         "name": "Cairo",
         "role": "Headquarters · on-site team"
-      },
-      "riyadh": {
-        "name": "Riyadh",
-        "role": "Projects & remote support"
-      },
-      "dubai": {
-        "name": "Dubai",
-        "role": "Projects & remote support"
       }
     }
   },

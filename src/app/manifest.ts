@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${site.name} | Full Stack IT for SMEs`,
     short_name: site.name,
-    description: 'Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses in Egypt, Saudi Arabia and the UAE.',
+    description: 'Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses across Egypt.',
     start_url: '/en',
     display: 'standalone',
     background_color: '#07140b',

@@ -26,7 +26,7 @@ export type ServiceRequestLabels = {
   close: string
   send: string
   fields: Record<'company' | 'name' | 'email' | 'phone' | 'note', string>
-  phone: { countryLabel: string; countries: Record<'EG' | 'SA' | 'AE', string> }
+  phone: { hint: string }
 }
 
 export function ServiceRequestButton({
@@ -91,7 +91,6 @@ export function ServiceRequestDialog({
     company: '',
     name: '',
     email: '',
-    phoneCountry: 'EG',
     phone: '',
     note: '',
   }
@@ -172,7 +171,6 @@ export function ServiceRequestDialog({
                 <PhoneField
                   form={form}
                   name="phone"
-                  countryName="phoneCountry"
                   label={labels.fields.phone}
                   labels={kit}
                   required

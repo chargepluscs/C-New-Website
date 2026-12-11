@@ -17,7 +17,6 @@ export const serviceRequestSchema = withPhone(
     company: f.company(),
     name: f.optionalText(100),
     email: f.email(),
-    phoneCountry: f.phoneCountry(),
     phone: f.phone(),
     note: f.optionalMessage(1000),
   }),

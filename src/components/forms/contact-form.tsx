@@ -1,25 +1,25 @@
 'use client'
 
-import { CONTACT_COUNTRIES, CONTACT_TOPICS, type ContactInput, contactSchema } from '@/lib/forms/schemas/contact'
+import { GOVERNORATES } from '@/lib/forms/egypt'
+import { CONTACT_TOPICS, type ContactInput, contactSchema } from '@/lib/forms/schemas/contact'
 
 import { PhoneField, SelectField, TextareaField, TextField } from './fields'
 import { FormKit, type KitLabels } from './form-kit'
 
 export type ContactFormLabels = {
-  fields: Record<'name' | 'email' | 'phone' | 'company' | 'country' | 'topic' | 'message', string>
+  fields: Record<'name' | 'email' | 'phone' | 'company' | 'governorate' | 'topic' | 'message', string>
   topics: Record<(typeof CONTACT_TOPICS)[number], string>
-  countries: Record<(typeof CONTACT_COUNTRIES)[number], string>
+  governorates: Record<(typeof GOVERNORATES)[number], string> & { choose: string }
   send: string
-  phone: { countryLabel: string; countries: Record<'EG' | 'SA' | 'AE', string> }
+  phone: { hint: string }
 }
 
 const defaults: ContactInput = {
   name: '',
   email: '',
-  phoneCountry: 'EG',
   phone: '',
   company: '',
-  country: 'eg',
+  governorate: '',
   topic: 'sales',
   message: '',
 }
@@ -70,7 +70,6 @@ export function ContactForm({
           <PhoneField
             form={form}
             name="phone"
-            countryName="phoneCountry"
             label={labels.fields.phone}
             labels={kit}
             required
@@ -78,10 +77,13 @@ export function ContactForm({
           />
           <SelectField
             form={form}
-            name="country"
-            label={labels.fields.country}
+            name="governorate"
+            label={labels.fields.governorate}
             labels={kit}
-            options={CONTACT_COUNTRIES.map((c) => ({ value: c, label: labels.countries[c] }))}
+            options={[
+              { value: '', label: labels.governorates.choose },
+              ...GOVERNORATES.map((g) => ({ value: g, label: labels.governorates[g] })),
+            ]}
           />
           <SelectField
             form={form}

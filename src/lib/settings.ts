@@ -18,8 +18,8 @@ export type Office = {
 }
 
 export type Settings = {
+  /** The one WhatsApp number (Egypt), digits only. */
   whatsappNumber: string
-  whatsapp: { egypt: string; ksa: string; uae: string }
   phones: string[]
   email: string
   careersEmail: string
@@ -40,7 +40,7 @@ const pick = (...values: (string | null | undefined)[]) => values.find((v) => v 
 /**
  * Site settings for one locale: the Payload global, with src/lib/site.ts (and the announcement
  * copy in messages/*.json) filling anything left empty. NEXT_PUBLIC_WHATSAPP_NUMBER, when set,
- * overrides every WhatsApp number.
+ * overrides the WhatsApp number.
  */
 export const getSettings = cache(async (locale: string): Promise<Settings> => {
   let doc: Partial<SiteSetting> = {}
@@ -52,11 +52,6 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
   const t = await getTranslations({ locale, namespace: 'Announcement' })
 
   const egypt = pick(whatsappOverride, doc.whatsapp?.egypt, site.whatsappNumber)
-  const whatsapp = {
-    egypt,
-    ksa: pick(whatsappOverride, doc.whatsapp?.ksa, egypt),
-    uae: pick(whatsappOverride, doc.whatsapp?.uae, egypt),
-  }
   const phones = doc.phones?.map((p) => p.number).filter(Boolean) ?? []
   const socials = Object.fromEntries(
     (Object.keys(site.socials) as SocialNetwork[]).map((n) => [
@@ -68,7 +63,6 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
 
   return {
     whatsappNumber: egypt,
-    whatsapp,
     phones: phones.length ? phones : [...site.phones],
     email: pick(doc.email, site.email),
     careersEmail: pick(doc.careersEmail, doc.email, site.email),

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { normalizePhone, PHONE_COUNTRIES, toAsciiDigits } from './phone'
+import { GOVERNORATES } from './egypt'
+import { normalizePhone, toAsciiDigits } from './phone'
 
 /**
  * Field rules shared by every form schema, used in the browser (react-hook-form) and again on
@@ -28,9 +29,7 @@ export const f = {
       .max(254, { error: 'tooLong' })
       .transform((v) => toAsciiDigits(v).toLowerCase())
       .pipe(z.email({ error: 'email' })),
-  phoneCountry: () =>
-    z.enum(PHONE_COUNTRIES.map((c) => c.code) as ['EG', 'SA', 'AE'], { error: 'choice' }).default('EG'),
-  /** Raw phone text; checked together with phoneCountry by withPhone(). */
+  /** Raw phone text; checked and put in international format by withPhone(). */
   phone: () => required(32),
   message: (min = 1, max = 3000) =>
     z
@@ -38,19 +37,23 @@ export const f = {
       .trim()
       .min(min, { error: min > 1 ? 'tooShort' : 'required' })
       .max(max, { error: 'tooLong' }),
+  /** Governorate/city (Egypt), optional: '' when not chosen. */
+  governorate: () => z.union([z.enum(GOVERNORATES), z.literal('')], { error: 'choice' }).default(''),
+  /** One of a fixed list; '' (not chosen) only when optional. */
+  choice: <const V extends readonly [string, ...string[]]>(values: V) =>
+    z.enum(values, { error: 'choice' }),
+  optionalChoice: <const V extends readonly [string, ...string[]]>(values: V) =>
+    z.union([z.enum(values), z.literal('')], { error: 'choice' }).default(''),
   optionalMessage: (max = 1000) => z.string().trim().max(max, { error: 'tooLong' }).optional().default(''),
 }
 
 /**
- * Checks `phone` against `phoneCountry` and replaces it with the international format. Add it
- * last on an object schema that has both fields.
+ * Checks `phone` (Egyptian by default, or any number typed with its +code) and replaces it with
+ * the international format. Add it last on an object schema that has a `phone` field.
  */
-export function withPhone<T extends z.ZodObject<{ phone: z.ZodType<string>; phoneCountry: z.ZodType<'EG' | 'SA' | 'AE'> }>>(
-  schema: T,
-) {
+export function withPhone<T extends z.ZodObject<{ phone: z.ZodType<string> }>>(schema: T) {
   return schema.transform((data, ctx) => {
-    const d = data as { phone: string; phoneCountry: 'EG' | 'SA' | 'AE' }
-    const phone = normalizePhone(d.phone, d.phoneCountry)
+    const phone = normalizePhone((data as { phone: string }).phone)
     if (!phone) {
       ctx.addIssue({ code: 'custom', path: ['phone'], message: 'phone' })
       return z.NEVER

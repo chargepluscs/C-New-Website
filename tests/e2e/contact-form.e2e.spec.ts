@@ -19,8 +19,8 @@ const visitors: string[] = []
 let restore: Awaited<ReturnType<typeof setFormRecipients>>
 
 const copy = {
-  en: { email: 'Email', phone: 'Phone', message: 'Message', send: 'Send message', code: 'Verification code', confirm: 'Confirm and send', thanks: "Thank you, we've got it" },
-  ar: { email: 'البريد الإلكتروني', phone: 'رقم الهاتف', message: 'الرسالة', send: 'إرسال الرسالة', code: 'رمز التحقق', confirm: 'تأكيد وإرسال', thanks: 'شكرًا لك، وصلتنا رسالتك' },
+  en: { email: 'Email', phone: 'Phone', governorate: 'Governorate / city', message: 'Message', send: 'Send message', code: 'Verification code', confirm: 'Confirm and send', thanks: "Thank you, we've got it" },
+  ar: { email: 'البريد الإلكتروني', phone: 'رقم الهاتف', governorate: 'المحافظة / المدينة', message: 'الرسالة', send: 'إرسال الرسالة', code: 'رمز التحقق', confirm: 'تأكيد وإرسال', thanks: 'شكرًا لك، وصلتنا رسالتك' },
 }
 
 async function fillAndSend(page: Page, locale: 'en' | 'ar', email: string) {
@@ -30,6 +30,7 @@ async function fillAndSend(page: Page, locale: 'en' | 'ar', email: string) {
   await expect(form).toBeVisible()
   await form.getByRole('textbox', { name: t.email, exact: true }).fill(email)
   await form.getByRole('textbox', { name: t.phone, exact: true }).fill('0100 123 4567')
+  await form.getByLabel(t.governorate, { exact: true }).selectOption('giza')
   await form.getByRole('textbox', { name: t.message, exact: true }).fill(`e2e ${locale} message ${stamp}`)
   await waitFillTime(page)
   await form.getByRole('button', { name: t.send }).click()
@@ -84,6 +85,7 @@ test.describe.serial('Contact form', () => {
       expect(staff.ReplyTo[0]?.Address).toBe(email)
       expect(staff.Text).toContain(`e2e ${locale} message ${stamp}`)
       expect(staff.Text).toContain('+201001234567')
+      expect(staff.Text).toContain('Giza')
 
       const [lead] = await leadsFor(email)
       expect(lead).toMatchObject({
@@ -91,6 +93,7 @@ test.describe.serial('Contact form', () => {
         emailVerified: true,
         locale,
         topic: 'sales',
+        governorate: 'giza',
         notification: { status: 'sent', sentTo: RECIPIENT },
       })
 
@@ -119,6 +122,15 @@ test.describe.serial('Contact form', () => {
     await waitFillTime(page)
     await form.getByRole('button', { name: 'Send message' }).click()
     await expect(page.locator('[data-form-state="done"]')).toBeVisible()
+  })
+
+  test('the contact page is Egypt only: one WhatsApp number, Egyptian phone hint', async ({ page }) => {
+    for (const locale of ['en', 'ar'] as const) {
+      await page.goto(`${BASE}/${locale}/contact`)
+      await expect(page.locator('#contact-channels a[href*="wa.me"]')).toHaveCount(1)
+      await expect(page.locator('main')).not.toContainText(/Riyadh|Dubai|Saudi|UAE|Gulf|الرياض|دبي|السعودية|الإمارات|الخليج/)
+      await expect(page.locator('form[data-form="contact"]')).toContainText('+20')
+    }
   })
 
   test('5 wrong codes cancel the submission', async ({ page }) => {

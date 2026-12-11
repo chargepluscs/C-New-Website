@@ -24,7 +24,6 @@ const schema = withPhone(
   z.object({
     name: f.name(),
     email: f.email(),
-    phoneCountry: f.phoneCountry(),
     phone: f.phone(),
     message: f.message(),
   }),
@@ -55,17 +54,22 @@ const meta = {
   ipCountry: 'EG',
   emailVerified: false,
 }
-const valid = { name: 'Mona Adel', email: ' Visitor-Int@Example.com ', phoneCountry: 'EG', phone: '٠١٠٠ ١٢٣ ٤٥٦٧', message: 'Hello' }
+const valid = { name: 'Mona Adel', email: ' Visitor-Int@Example.com ', phone: '٠١٠٠ ١٢٣ ٤٥٦٧', message: 'Hello' }
 
 describe('phone numbers', () => {
-  it('normalizes Egyptian, Saudi and Emirati numbers to international format', () => {
-    expect(normalizePhone('0100 123 4567', 'EG')).toBe('+201001234567')
-    expect(normalizePhone('٠١٠٠١٢٣٤٥٦٧', 'EG')).toBe('+201001234567')
-    expect(normalizePhone('050 123 4567', 'SA')).toBe('+966501234567')
-    expect(normalizePhone('050 123 4567', 'AE')).toBe('+971501234567')
-    // An explicit +code wins over the picker.
-    expect(normalizePhone('00971 50 123 4567', 'EG')).toBe('+971501234567')
-    expect(normalizePhone('12345', 'EG')).toBeNull()
+  it('reads numbers as Egyptian; a +code number from abroad is still accepted', () => {
+    expect(normalizePhone('0100 123 4567')).toBe('+201001234567')
+    expect(normalizePhone('٠١٠٠١٢٣٤٥٦٧')).toBe('+201001234567')
+    expect(normalizePhone('+20 100 123 4567')).toBe('+201001234567')
+    // Landlines: Cairo (02) and Alexandria (03).
+    expect(normalizePhone('02 2345 6789')).toBe('+20223456789')
+    expect(normalizePhone('03 456 7890')).toBe('+2034567890')
+    // Abroad, typed with the country code.
+    expect(normalizePhone('00971 50 123 4567')).toBe('+971501234567')
+    expect(normalizePhone('+966 50 123 4567')).toBe('+966501234567')
+    // Too short for an Egyptian mobile.
+    expect(normalizePhone('0100 123')).toBeNull()
+    expect(normalizePhone('12345')).toBeNull()
   })
 
   it('schema checks the phone and lower-cases the email', () => {

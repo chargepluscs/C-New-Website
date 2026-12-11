@@ -11,7 +11,7 @@ import type { ContactBlock } from '@/payload-types'
 
 import { headerCopy } from './header-copy'
 
-/** Contact channels (WhatsApp per country, phones, email) + office cards + coverage map. */
+/** Contact channels (WhatsApp, phones, email) + office cards + coverage map. */
 export async function ContactSection({
   locale,
   block,
@@ -24,11 +24,6 @@ export async function ContactSection({
   const s = await getSettings(locale)
   const h = headerCopy(block, t)
   const msg = tc('whatsapp.defaultMessage')
-  const channels = [
-    { key: 'egypt', number: s.whatsapp.egypt },
-    { key: 'ksa', number: s.whatsapp.ksa },
-    { key: 'uae', number: s.whatsapp.uae },
-  ].filter((c, i, all) => all.findIndex((x) => x.number === c.number) === i)
 
   const card =
     'flex items-start gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-green-500/40 hover:shadow-lg'
@@ -38,10 +33,10 @@ export async function ContactSection({
       <Section id="contact-channels" tone="light">
         <SectionHeader eyebrow={h.eyebrow} lead={h.lead} accent={h.accent} lede={h.lede} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {channels.map((c) => (
-            <li key={c.key}>
+          {[s.whatsappNumber].map((number) => (
+            <li key="whatsapp">
               <a
-                href={whatsappHref(msg, c.number)}
+                href={whatsappHref(msg, number)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={card}
@@ -51,10 +46,10 @@ export async function ContactSection({
                 </span>
                 <span>
                   <span className="block font-semibold text-forest-900">
-                    {channels.length > 1 ? t(`whatsapp.${c.key}`) : t('whatsapp.default')}
+                    {t('whatsapp')}
                   </span>
                   <span dir="ltr" className="mt-1 block text-slate-600">
-                    +{c.number}
+                    +{number}
                   </span>
                   <span className="sr-only">({tc('externalLink')})</span>
                 </span>

@@ -1,13 +1,12 @@
-import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
+import { parsePhoneNumberFromString } from 'libphonenumber-js'
 
-/** Countries offered in the phone field; Egypt is the default. */
-export const PHONE_COUNTRIES = [
-  { code: 'EG', dial: '+20' },
-  { code: 'SA', dial: '+966' },
-  { code: 'AE', dial: '+971' },
-] as const satisfies readonly { code: CountryCode; dial: string }[]
-
-export type PhoneCountry = (typeof PHONE_COUNTRIES)[number]['code']
+/**
+ * Phone numbers (§12.2 Stage 9: Egypt only). Numbers are read as Egyptian (+20) mobiles or
+ * landlines; a number typed with its own "+country" code (or 00) is accepted as that country's,
+ * so clients abroad can still reach us.
+ */
+export const DEFAULT_COUNTRY = 'EG' as const
+export const DEFAULT_DIAL = '+20'
 
 /** Arabic-Indic (٠-٩) and Persian (۰-۹) digits to ASCII. */
 export function toAsciiDigits(s: string): string {
@@ -16,13 +15,10 @@ export function toAsciiDigits(s: string): string {
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
 }
 
-/**
- * A valid phone number in international (E.164) format, or null. A number typed with its own
- * "+country" prefix (or 00) wins over the selected country.
- */
-export function normalizePhone(raw: string, country: PhoneCountry = 'EG'): string | null {
+/** A valid phone number in international (E.164) format, or null. */
+export function normalizePhone(raw: string): string | null {
   const cleaned = toAsciiDigits(raw).trim().replace(/^00/, '+')
   if (!cleaned || cleaned.length > 32) return null
-  const parsed = parsePhoneNumberFromString(cleaned, country)
+  const parsed = parsePhoneNumberFromString(cleaned, DEFAULT_COUNTRY)
   return parsed?.isValid() ? parsed.number : null
 }

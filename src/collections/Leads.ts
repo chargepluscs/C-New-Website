@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin, isStaff } from '../access'
+import { GOVERNORATES, governorateLabel } from '../lib/forms/egypt'
 
 /**
  * Leads from every form (Phase 3 creates them from server actions with overrideAccess).
@@ -39,14 +40,10 @@ export const Leads: CollectionConfig = {
           options: ['1-10', '11-25', '26-50', '51-100', '100+'].map((v) => ({ label: v, value: v })),
         },
         {
-          name: 'country',
+          name: 'governorate',
           type: 'select',
-          options: [
-            { label: 'Egypt', value: 'eg' },
-            { label: 'Saudi Arabia', value: 'sa' },
-            { label: 'UAE', value: 'ae' },
-            { label: 'Other', value: 'other' },
-          ],
+          label: 'Governorate / city',
+          options: GOVERNORATES.map((value) => ({ label: governorateLabel[value], value })),
         },
         {
           name: 'locale',
@@ -57,6 +54,16 @@ export const Leads: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'countryLegacy',
+      type: 'text',
+      label: 'Country (old form)',
+      admin: {
+        readOnly: true,
+        description: 'From the old country field (eg/sa/ae/other), before the site became Egypt only.',
+        condition: (data) => Boolean(data?.countryLegacy),
+      },
     },
     {
       name: 'source',

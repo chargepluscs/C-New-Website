@@ -1,5 +1,6 @@
 import { absoluteUrl } from '@/lib/site'
 
+import { governorateLabel } from '../egypt'
 import { settingsRecipients } from '../recipients'
 import { type ContactData, contactSchema } from '../schemas/contact'
 import type { FormDefinition } from '../types'
@@ -8,12 +9,6 @@ const topicLabel: Record<ContactData['topic'], string> = {
   sales: 'Sales',
   support: 'Support',
   partnership: 'Partnership',
-  other: 'Other',
-}
-const countryLabel: Record<ContactData['country'], string> = {
-  eg: 'Egypt',
-  sa: 'Saudi Arabia',
-  ae: 'UAE',
   other: 'Other',
 }
 
@@ -45,7 +40,7 @@ export const contactForm: FormDefinition<typeof contactSchema> = {
     company: d.company || null,
     email: d.email,
     phone: d.phone,
-    country: d.country,
+    governorate: d.governorate || null,
     topic: d.topic,
     message: d.message,
   }),
@@ -59,7 +54,7 @@ export const contactForm: FormDefinition<typeof contactSchema> = {
       ['Company', d.company],
       ['Email', `${d.email}${meta.emailVerified ? ' (verified)' : ''}`],
       ['Phone', d.phone],
-      ['Country', countryLabel[d.country]],
+      ['Governorate / city', d.governorate ? governorateLabel[d.governorate] : null],
       ['Country (from IP)', meta.ipCountry],
       ['Language', meta.locale === 'ar' ? 'Arabic' : 'English'],
       ['Page', meta.pageUrl],

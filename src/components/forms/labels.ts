@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import { GOVERNORATES, type Governorate } from '@/lib/forms/egypt'
 import type { ErrorKey } from '@/lib/forms/fields'
 import type { FormError } from '@/lib/forms/types'
 
@@ -52,9 +53,16 @@ export async function getKitLabels(locale: string) {
     // Raw strings: {email}, {seconds} and {tries} are filled in by the browser.
     code: Object.fromEntries(codeKeys.map((k) => [k, t.raw(`code.${k}`) as string])) as CodeLabels,
   }
-  const phone = {
-    countryLabel: t('phoneCountry'),
-    countries: { EG: t('countries.EG'), SA: t('countries.SA'), AE: t('countries.AE') },
-  }
+  /** Phone field hint: Egyptian numbers by default, +code for abroad. */
+  const phone = { hint: t('phoneHint') }
   return { labels, phone }
+}
+
+/** Governorate/city names for selects, plus the "choose" placeholder. */
+export async function governorateLabels(locale: string) {
+  const t = await getTranslations({ locale, namespace: 'Forms.governorates' })
+  return {
+    ...(Object.fromEntries(GOVERNORATES.map((g) => [g, t(g)])) as Record<Governorate, string>),
+    choose: t('choose'),
+  }
 }

@@ -142,7 +142,7 @@ describe('verification codes', () => {
 describe('visitor form flow', () => {
   const RECIPIENT = `flow-recipient-${stamp}@chargeplus.test`
   const schema = withPhone(
-    z.object({ name: f.name(), email: f.email(), phoneCountry: f.phoneCountry(), phone: f.phone(), message: f.message() }),
+    z.object({ name: f.name(), email: f.email(), phone: f.phone(), message: f.message() }),
   )
   const def: FormDefinition<typeof schema> = {
     id: 'int-flow',
@@ -158,7 +158,7 @@ describe('visitor form flow', () => {
     const values: Record<string, string> = {}
     return { values, get: (n) => values[n], set: (n, v) => void (values[n] = v) }
   }
-  const values = (email: string) => ({ name: 'Omar Said', email, phoneCountry: 'EG', phone: '01001234567', message: 'Hi' })
+  const values = (email: string) => ({ name: 'Omar Said', email, phone: '01001234567', message: 'Hi' })
 
   beforeAll(async () => {
     payload ??= await getPayload({ config: await config })

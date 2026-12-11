@@ -38,8 +38,8 @@ async function requestService(page: Page, locale: 'en' | 'ar', slug: string, com
 
   await dialog.getByRole('textbox', { name: t.company, exact: true }).fill(company)
   await dialog.getByRole('textbox', { name: t.email, exact: true }).fill(email)
-  await dialog.getByRole('textbox', { name: t.phone, exact: true }).fill('050 123 4567')
-  await dialog.getByRole('combobox').first().selectOption('SA')
+  // A client abroad: any number typed with its +code is accepted.
+  await dialog.getByRole('textbox', { name: t.phone, exact: true }).fill('+966 50 123 4567')
   await waitFillTime(page)
   const after = new Date()
   await dialog.getByRole('button', { name: t.send }).click()

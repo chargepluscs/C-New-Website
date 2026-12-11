@@ -327,7 +327,7 @@ async function main() {
   /* ---- Globals */
   const g = (locale: Locale, data: unknown) => resolve(data, locale) as Record<string, unknown>
   const settings = {
-    whatsapp: { egypt: '201080855155', ksa: '', uae: '' },
+    whatsapp: { egypt: '201080855155' },
     phones: [{ number: '+20 108 085 5155' }, { number: '+20 103 322 5375' }],
     email: 'info@chargepluscs.com',
     careersEmail: 'info@chargepluscs.com', // PLACEHOLDER: a dedicated careers address?

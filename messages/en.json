@@ -1,7 +1,7 @@
 {
   "Meta": {
-    "title": "Charge+ | Full Stack IT for SMEs in Egypt & the Gulf",
-    "description": "Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses in Egypt, Saudi Arabia and the UAE. One accountable partner for all your IT.",
+    "title": "Charge+ | Full Stack IT for SMEs in Egypt",
+    "description": "Managed IT, networks, cybersecurity, surveillance, help desk and ERP for growing businesses across Egypt. One accountable partner for all your IT.",
     "titleTemplate": "%s | Charge+"
   },
   "Common": {
@@ -57,7 +57,7 @@
     "cta": "See plans"
   },
   "Hero": {
-    "eyebrow": "Managed IT · Egypt & the Gulf",
+    "eyebrow": "Managed IT · Egypt",
     "headline": "Full stack IT",
     "typedPrefix": "for your",
     "words": [
@@ -69,8 +69,8 @@
     ],
     "srWords": "for your network, security, cameras, help desk and ERP",
     "accent": "one accountable partner for all your IT.",
-    "body": "From the network cable to the help desk ticket, we design, run and secure the IT of growing businesses in Egypt, Saudi Arabia and the UAE, so your team can get on with the work.",
-    "trust": "Trusted by {count}+ companies in Egypt & the Gulf",
+    "body": "From the network cable to the help desk ticket, we design, run and secure the IT of growing businesses across Egypt, so your team can get on with the work.",
+    "trust": "Trusted by {count}+ companies across Egypt",
     "scroll": "Scroll to explore",
     "followUs": "Follow us"
   },
@@ -149,9 +149,15 @@
   "Coverage": {
     "eyebrow": "Coverage",
     "lead": "On the ground in",
-    "accent": "Cairo, Riyadh & Dubai.",
-    "lede": "Our engineers work on site across Greater Cairo and travel with your projects to Saudi Arabia and the UAE. Remote support covers every office you open.",
-    "mapLabel": "Map of Egypt and the Gulf showing Charge+ locations: {cities}"
+    "accent": "across Egypt.",
+    "lede": "Our engineers work on site across Greater Cairo, Alexandria and the industrial cities, from 6th of October to 10th of Ramadan and Sokhna. Remote support covers every branch you open.",
+    "mapLabel": "Map of Egypt showing where Charge+ works: {cities}",
+    "areas": {
+      "alexandria": "Alexandria",
+      "6th-of-october": "6th of October",
+      "10th-of-ramadan": "10th of Ramadan",
+      "sokhna-suez": "Sokhna & Suez"
+    }
   },
   "Insights": {
     "eyebrow": "Insights",
@@ -170,7 +176,7 @@
     "or": "Or call"
   },
   "Footer": {
-    "tagline": "Full stack IT for growing businesses in Egypt and the Gulf. One accountable partner for your network, security, devices and people.",
+    "tagline": "Full stack IT for growing businesses across Egypt. One accountable partner for your network, security, devices and people.",
     "services": "Services",
     "company": "Company",
     "resources": "Resources",
@@ -182,7 +188,6 @@
     "videos": "Videos",
     "healthCheck": "IT health check",
     "address": "34 Dr. Naguib Mahfouz St., Nasr City, Cairo, Egypt",
-    "gulf": "Riyadh · Dubai: projects and remote support",
     "rights": "© {year} Charge+. All rights reserved.",
     "privacy": "Privacy",
     "terms": "Terms",
@@ -222,12 +227,7 @@
     "lead": "Talk to a",
     "accent": "real engineer.",
     "lede": "WhatsApp is the fastest way to reach us. Calls and email work too.",
-    "whatsapp": {
-      "default": "WhatsApp",
-      "egypt": "WhatsApp · Egypt",
-      "ksa": "WhatsApp · Saudi Arabia",
-      "uae": "WhatsApp · UAE"
-    },
+    "whatsapp": "WhatsApp",
     "call": "Call us",
     "email": "Email",
     "offices": "Offices",
@@ -270,7 +270,7 @@
     "eyebrow": "Case studies",
     "lead": "Real projects.",
     "accent": "Measurable results.",
-    "lede": "How companies in Egypt and the Gulf use Charge+ to run, secure and grow their IT.",
+    "lede": "How companies across Egypt use Charge+ to run, secure and grow their IT.",
     "listTitle": "All case studies",
     "filterService": "Service",
     "allServices": "All services",
@@ -423,12 +423,6 @@
       "code-cancelled": "Too many wrong codes, so we cancelled that one. Please press Send again for a new code, or",
       "too-soon": "Please wait a moment before asking for a new code."
     },
-    "phoneCountry": "Country code",
-    "countries": {
-      "EG": "Egypt",
-      "SA": "KSA",
-      "AE": "UAE"
-    },
     "code": {
       "title": "Check your email",
       "text": "Enter the 6-digit code we sent to {email}.",
@@ -445,6 +439,17 @@
       "tooSoon": "Please wait {seconds} seconds before asking for a new code.",
       "rateLimited": "Too many codes for now. Please try again later, or message us on WhatsApp.",
       "server": "Something went wrong on our side. Please try again."
+    },
+    "phoneHint": "Egyptian mobile or landline. Calling from abroad? Start with + and your country code.",
+    "governorates": {
+      "choose": "Choose…",
+      "cairo": "Cairo",
+      "giza": "Giza",
+      "alexandria": "Alexandria",
+      "10th-of-ramadan": "10th of Ramadan",
+      "6th-of-october": "6th of October",
+      "sokhna-suez": "Sokhna / Suez",
+      "other": "Elsewhere in Egypt"
     }
   },
   "ContactForm": {
@@ -457,21 +462,15 @@
       "email": "Email",
       "phone": "Phone",
       "company": "Company",
-      "country": "Country",
       "topic": "What is it about?",
-      "message": "Message"
+      "message": "Message",
+      "governorate": "Governorate / city"
     },
     "topics": {
       "sales": "Sales: a new service or quote",
       "support": "Support for an existing client",
       "partnership": "Partnership",
       "other": "Something else"
-    },
-    "countries": {
-      "eg": "Egypt",
-      "sa": "Saudi Arabia",
-      "ae": "UAE",
-      "other": "Other"
     },
     "send": "Send message",
     "aside": "Prefer to chat? WhatsApp is the fastest way to reach an engineer.",

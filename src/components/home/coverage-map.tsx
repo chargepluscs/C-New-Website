@@ -8,14 +8,17 @@ import { getSettings, type Office } from '@/lib/settings'
 import type { CoverageBlock } from '@/payload-types'
 
 /*
- * Dotted map of Egypt + the Arabian Peninsula. Land is a set of hand-simplified outlines
- * (lon/lat → equirectangular), filled with a dot pattern. Accurate enough for a stylised map.
+ * Dotted map of northern Egypt (the Delta, Greater Cairo, Suez and the industrial cities): the
+ * area Charge+ covers on site (§12.2 Stage 9, Egypt only). A hand-simplified outline
+ * (lon/lat → equirectangular) filled with a dot pattern. Accurate enough for a stylised map.
  */
-const LON0 = 24
-const LAT0 = 33.5
-const K = 20 // px per degree
-const W = (60 - LON0) * K
-const H = (LAT0 - 12) * K
+const LON0 = 28.5
+const LON1 = 34.5
+const LAT0 = 31.8
+const LAT1 = 28.5
+const K = 90 // px per degree
+const W = (LON1 - LON0) * K
+const H = (LAT0 - LAT1) * K
 const xy = (lon: number, lat: number) => [(lon - LON0) * K, (LAT0 - lat) * K] as const
 const poly = (pts: number[][]) =>
   pts
@@ -26,78 +29,33 @@ const poly = (pts: number[][]) =>
     )
     .join(' ')
 
-const AFRICA = poly([
-  [24, 32],
-  [25.2, 31.6],
+const EGYPT = poly([
+  [28.5, 30.85],
   [29, 30.9],
+  [29.9, 31.25],
   [30.4, 31.5],
+  [31, 31.6],
+  [31.9, 31.5],
   [32.3, 31.3],
+  [33, 31.1],
   [34.2, 31.3],
-  [34.9, 29.5],
-  [34.25, 27.75],
-  [33.6, 28.6],
-  [32.55, 29.95],
-  [32.7, 29.0],
-  [33.8, 27.2],
-  [35.6, 23.9],
-  [37.3, 21],
-  [37.4, 18.7],
-  [38.6, 18],
-  [39.7, 15.5],
-  [41.7, 13.5],
-  [43.2, 12.4],
-  [43.2, 11.5],
-  [24, 11.5],
+  [34.5, 30.4],
+  [34.5, 28.5],
+  [33.3, 28.5],
+  [32.6, 29.95],
+  [32.5, 29.9],
+  [32.65, 29.1],
+  [33, 28.5],
+  [28.5, 28.5],
 ])
-const ARABIA = poly([
-  [34.2, 31.3],
-  [35.1, 33.6],
-  [47.5, 33.6],
-  [48.5, 30],
-  [48, 29.4],
-  [48.4, 28.4],
-  [49.6, 27],
-  [50.2, 26.2],
-  [50.8, 25.6],
-  [51.2, 26.1],
-  [51.6, 25.3],
-  [51.4, 24.4],
-  [52.5, 24.2],
-  [54.5, 24.3],
-  [55.5, 25.4],
-  [56.1, 26.2],
-  [56.4, 24.9],
-  [57.3, 23.9],
-  [58.6, 23.6],
-  [59.8, 22.4],
-  [58.5, 20.4],
-  [57.7, 19],
-  [56, 17.9],
-  [55, 17],
-  [52.2, 15.6],
-  [49, 14.5],
-  [45, 12.8],
-  [43.4, 12.7],
-  [42.8, 15],
-  [42.6, 16.8],
-  [41.2, 19],
-  [39.2, 21.5],
-  [38.1, 24.1],
-  [36.6, 26],
-  [35.2, 28],
-  [34.9, 29.5],
-])
-const IRAN = poly([
-  [47.5, 33.6],
-  [48.5, 30],
-  [50.2, 29.2],
-  [51, 27.9],
-  [54, 26.6],
-  [56.3, 27.2],
-  [57.3, 25.8],
-  [60.2, 25.3],
-  [60.2, 33.6],
-])
+
+/** Cities served on site besides the offices (names in messages → Coverage.areas). */
+const AREAS = [
+  { id: 'alexandria', lon: 29.92, lat: 31.2 },
+  { id: '6th-of-october', lon: 30.93, lat: 29.97 },
+  { id: '10th-of-ramadan', lon: 31.74, lat: 30.3 },
+  { id: 'sokhna-suez', lon: 32.4, lat: 29.65 },
+] as const
 
 export async function CoverageMap({
   locale,
@@ -121,7 +79,7 @@ export async function CoverageMap({
   )
   const route = (a: readonly [number, number], b: readonly [number, number]) => {
     const mx = (a[0] + b[0]) / 2
-    const my = Math.min(a[1], b[1]) - 60
+    const my = Math.min(a[1], b[1]) - 40
     return `M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}`
   }
   // Arcs from the headquarters to every office, plus a faint arc between neighbours.
@@ -131,7 +89,10 @@ export async function CoverageMap({
     if (i > 0 && i - 1 !== hqIndex && i !== hqIndex) out.push({ d: route(pts[i - 1]!, p), faint: true })
     return out
   })
-  const mapLabel = t('mapLabel', { cities: offices.map((o) => o.city).join(', ') })
+  const areas = AREAS.map((a) => ({ ...a, name: t(`areas.${a.id}`), at: xy(a.lon, a.lat) }))
+  const mapLabel = t('mapLabel', {
+    cities: [...offices.map((o) => o.city), ...areas.map((a) => a.name)].join(', '),
+  })
 
   return (
     <Section id="coverage" tone="dark" className="overflow-hidden">
@@ -161,6 +122,16 @@ export async function CoverageMap({
                   </span>
                 </li>
               ))}
+              <li className="flex flex-wrap gap-2 pt-2">
+                {areas.map((a) => (
+                  <span
+                    key={a.id}
+                    className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-sm text-white/80"
+                  >
+                    {a.name}
+                  </span>
+                ))}
+              </li>
             </ul>
           ) : null}
         </div>
@@ -178,9 +149,7 @@ export async function CoverageMap({
               </radialGradient>
             </defs>
             <g fill="url(#map-dots)">
-              <polygon points={AFRICA} />
-              <polygon points={ARABIA} />
-              <polygon points={IRAN} />
+              <polygon points={EGYPT} />
             </g>
             <g
               fill="none"
@@ -192,7 +161,17 @@ export async function CoverageMap({
               {arcs.map((a, i) => (
                 <path key={i} d={a.d} strokeOpacity={a.faint ? 0.35 : undefined} />
               ))}
+              {/* From the headquarters out to each city we cover. */}
+              {pts[hqIndex]
+                ? areas.map((a) => <path key={a.id} d={route(pts[hqIndex]!, a.at)} strokeOpacity={0.4} />)
+                : null}
             </g>
+            {areas.map((a) => (
+              <g key={a.id}>
+                <circle cx={a.at[0]} cy={a.at[1]} r={12} fill="url(#pin-glow)" />
+                <circle cx={a.at[0]} cy={a.at[1]} r={4.5} fill="var(--color-green-400)" fillOpacity="0.85" />
+              </g>
+            ))}
             {offices.map((o, i) => {
               const [x, y] = pts[i]!
               return (
