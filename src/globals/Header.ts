@@ -16,7 +16,7 @@ export const Header: GlobalConfig = {
       type: 'array',
       labels: { singular: 'Menu item', plural: 'Menu items' },
       admin: {
-        description: 'Empty = default menu. "Services" and "Industries" menus list their pages.',
+        description: 'Empty = default menu. "Services list" lists the service pages; "Product categories" lists the main product categories shown on the site.',
       },
       fields: [
         {
@@ -31,7 +31,10 @@ export const Header: GlobalConfig = {
               options: [
                 { label: 'None', value: 'none' },
                 { label: 'Services list', value: 'services' },
-                { label: 'Industries list', value: 'industries' },
+                { label: 'Product categories', value: 'products' },
+                // Retired: industry pages were removed. Kept only because it is a DB enum value
+                // (removing it needs a migration); the menu shows it as a plain link.
+                { label: 'Industries list (retired, shows as a plain link)', value: 'industries' },
               ],
             },
           ],

@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils'
 const collectionPath: Record<string, string> = {
   pages: '',
   services: '/services',
-  industries: '/industries',
   'case-studies': '/case-studies',
   products: '/products',
   posts: '/insights',
@@ -26,6 +25,7 @@ const converters =
         const doc = linkNode.fields.doc
         const value = doc?.value
         const slug = value && typeof value === 'object' ? (value as { slug?: string }).slug : ''
+        if (doc?.relationTo === 'industries') return `/${locale}/case-studies?industry=${slug ?? ''}`
         const prefix = collectionPath[doc?.relationTo ?? ''] ?? ''
         return slug === 'home' ? `/${locale}` : `/${locale}${prefix}/${slug ?? ''}`
       },

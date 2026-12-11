@@ -116,8 +116,17 @@ export const ProductCategories = contentCollection({
               ],
               admin: { width: '40%' },
             },
-            { name: 'required', type: 'checkbox', admin: { width: '30%' } },
-            { name: 'filterable', type: 'checkbox', label: 'Use as a filter', admin: { width: '30%' } },
+            { name: 'required', type: 'checkbox', admin: { width: '20%' } },
+            { name: 'filterable', type: 'checkbox', label: 'Use as a filter', admin: { width: '20%' } },
+            {
+              name: 'onCard',
+              type: 'checkbox',
+              label: 'Show on card',
+              admin: {
+                width: '20%',
+                description: 'Listed on the product card; the rest go under "Full specs". A spec keyed "<key>-detail" shows as a second line under "<key>".',
+              },
+            },
           ],
         },
         {
@@ -129,8 +138,16 @@ export const ProductCategories = contentCollection({
             {
               type: 'row',
               fields: [
-                { name: 'value', type: 'text', required: true },
-                { name: 'label', type: 'text', required: true, localized: true },
+                { name: 'value', type: 'text', required: true, admin: { width: '30%' } },
+                { name: 'label', type: 'text', required: true, localized: true, admin: { width: '40%' } },
+                {
+                  name: 'group',
+                  type: 'text',
+                  admin: {
+                    width: '30%',
+                    description: 'Optional. Choices with the same group sit under it in the filter, e.g. "Intel" › Core i5, Core i7.',
+                  },
+                },
               ],
             },
           ],

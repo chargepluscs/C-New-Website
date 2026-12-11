@@ -189,7 +189,6 @@ export const getSiteSettingsDoc = cache((locale: L) =>
 const collectionPath: Record<string, string> = {
   pages: '',
   services: '/services',
-  industries: '/industries',
   'case-studies': '/case-studies',
   products: '/products',
   posts: '/insights',
@@ -212,6 +211,8 @@ export const findRedirect = cache(async (path: string): Promise<string | null> =
   if (!ref || typeof ref.value !== 'object' || !ref.value) return null
   const locale = path.split('/')[1] || 'en'
   const slug = (ref.value as { slug?: string }).slug
+  // Industries have no pages: send to the case studies filtered by that industry.
+  if (ref.relationTo === 'industries') return `/${locale}/case-studies?industry=${slug}`
   const prefix = collectionPath[ref.relationTo] ?? ''
   return slug === 'home' && ref.relationTo === 'pages'
     ? `/${locale}`

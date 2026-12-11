@@ -172,7 +172,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   </h2>
                   <Link
                     href={routes.industry(industry.slug)}
-                    className="mt-1 inline-block font-semibold text-green-700 hover:underline"
+                    className="mt-2 inline-flex rounded-full border border-green-600/30 bg-mint-50 px-3 py-1 text-sm font-semibold text-green-700 transition hover:border-green-600/60"
                   >
                     {industry.title}
                   </Link>

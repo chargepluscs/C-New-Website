@@ -1,10 +1,13 @@
 import { Package } from 'lucide-react'
 import Image from 'next/image'
 
+import { ConditionBadge, type Condition } from '@/components/catalogue/condition-badge'
 import { Link } from '@/i18n/navigation'
 import { mediaUrl, rel } from '@/lib/cms'
 import { routes } from '@/lib/routes'
 import type { Brand, Product, ProductCategory } from '@/payload-types'
+
+export { ConditionBadge }
 
 export const formatEgp = (locale: string, n: number) =>
   new Intl.NumberFormat(`${locale}-u-nu-latn`).format(n)
@@ -16,7 +19,7 @@ export function ProductCard({
 }: {
   product: Product
   locale: string
-  labels: { askPrice: string; currency: string; outOfStock: string }
+  labels: { askPrice: string; currency: string; outOfStock: string; conditions?: Record<Condition, string> }
 }) {
   const category = rel<ProductCategory>(product.category)
   const brand = rel<Brand>(product.brand)?.name
@@ -42,9 +45,14 @@ export function ProductCard({
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-xs font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
-          {category?.title}
-          {brand ? <span className="text-slate-500"> · {brand}</span> : null}
+        <p className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
+          <span>
+            {category?.title}
+            {brand && !product.title.startsWith(brand) ? <span className="text-slate-500"> · {brand}</span> : null}
+          </span>
+          {labels.conditions && product.condition && product.condition !== 'new' ? (
+            <ConditionBadge condition={product.condition} label={labels.conditions[product.condition]} />
+          ) : null}
         </p>
         <h3 className="mt-2 text-lg leading-snug font-bold text-forest-900">
           <Link

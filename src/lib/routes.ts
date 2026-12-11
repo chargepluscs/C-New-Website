@@ -6,8 +6,9 @@ export const routes = {
   home: '/',
   services: '/services',
   service: (slug: string) => `/services/${slug}`,
-  industries: '/industries',
-  industry: (slug: string) => `/industries/${slug}`,
+  /** No industry pages any more: an industry is a filter on the case studies list. */
+  industries: '/case-studies',
+  industry: (slug: string) => `/case-studies?industry=${encodeURIComponent(slug)}`,
   caseStudies: '/case-studies',
   caseStudy: (slug: string) => `/case-studies/${slug}`,
   plans: '/plans',

@@ -7,7 +7,6 @@ import { CoverageMap } from '@/components/home/coverage-map'
 import { FinalCta } from '@/components/home/final-cta'
 import { HealthCheck } from '@/components/home/health-check'
 import { Hero } from '@/components/home/hero'
-import { Industries } from '@/components/home/industries'
 import { Insights } from '@/components/home/insights'
 import { LatestVideos } from '@/components/home/latest-videos'
 import { Intents } from '@/components/home/intents'
@@ -82,7 +81,7 @@ export async function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[]; 
           case 'caseStudies':
             return <CaseStudies key={key} locale={locale} block={block} />
           case 'industries':
-            return <Industries key={key} locale={locale} block={block} />
+            return null // retired: industries are case-study badges now (block kept for old data)
           case 'plans':
             return <PlansTeaser key={key} locale={locale} block={block} />
           case 'healthCheck':
@@ -136,7 +135,6 @@ export const defaultHomeLayout = [
   'clientLogos',
   'services',
   'caseStudies',
-  'industries',
   'plans',
   'healthCheck',
   'testimonials',

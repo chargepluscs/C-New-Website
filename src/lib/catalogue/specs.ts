@@ -16,7 +16,8 @@ export type SpecDef = {
   type: SpecType
   required?: boolean | null
   filterable?: boolean | null
-  options?: { value: string; label: string }[] | null
+  onCard?: boolean | null
+  options?: { value: string; label: string; group?: string | null }[] | null
 }
 
 type CategoryLike = Pick<ProductCategory, 'specTemplate'> & {
@@ -31,7 +32,8 @@ const defsOf = (c: Pick<ProductCategory, 'specTemplate'> | null | undefined): Sp
     type: (s.type ?? 'text') as SpecType,
     required: s.required,
     filterable: s.filterable,
-    options: s.options?.map((o) => ({ value: o.value, label: o.label })) ?? null,
+    onCard: s.onCard,
+    options: s.options?.map((o) => ({ value: o.value, label: o.label, group: o.group ?? null })) ?? null,
   }))
 
 /** Parent's specs, then the category's own (same key: the category's own definition). */
@@ -115,4 +117,39 @@ export function displaySpec(
   if (def.type === 'choice') shown = def.options?.find((o) => o.value === value)?.label ?? value
   if (def.unit && def.type === 'number') shown = `${value} ${def.unit}`
   return { label: def.label, value: shown }
+}
+
+export type SpecLine = { key: string | null; label: string; value: string; detail?: string }
+
+/**
+ * A product's specs split for the catalogue card: the template specs marked "show on card" (or,
+ * if none are, the first four) and the rest for "Full specs". A row keyed "<key>-detail" is shown
+ * as a second line under "<key>" instead of on its own.
+ */
+export function splitSpecs(
+  rows: SpecRow[] | null | undefined,
+  template: SpecDef[],
+  labels: SpecLabels,
+): { card: SpecLine[]; more: SpecLine[]; all: SpecLine[] } {
+  const keys = new Set(template.map((d) => d.key))
+  const details = new Map<string, string>()
+  const lines: SpecLine[] = []
+  for (const row of rows ?? []) {
+    const shown = displaySpec(row, template, labels)
+    if (!shown) continue
+    const base = row.key?.endsWith('-detail') ? row.key.slice(0, -'-detail'.length) : null
+    if (base && keys.has(base)) details.set(base, shown.value)
+    else lines.push({ key: row.key ?? null, ...shown })
+  }
+  for (const l of lines) if (l.key && details.has(l.key)) l.detail = details.get(l.key)
+  const marked = template.some((d) => d.onCard)
+  const onCard = (l: SpecLine, i: number) =>
+    marked ? Boolean(l.key && template.find((d) => d.key === l.key)?.onCard) : i < 4
+  // Once card specs are marked, a filter-only spec that is not on the card (CPU family next to the
+  // processor model, screen size next to the screen) is left out of Full specs: it only repeats.
+  const filterOnly = (l: SpecLine) =>
+    marked && Boolean(l.key && template.find((d) => d.key === l.key && d.filterable && !d.onCard))
+  const card = lines.filter(onCard)
+  const more = lines.filter((l, i) => !onCard(l, i) && !filterOnly(l))
+  return { card, more, all: lines }
 }

@@ -3,10 +3,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { PageHero } from '@/components/blocks/page-hero'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
-import { ProductCard } from '@/components/cards/product-card'
+import { ProductCatalogue } from '@/components/catalogue/product-catalogue'
 import { FinalCta } from '@/components/home/final-cta'
 import { Section } from '@/components/ui/section'
 import { Link } from '@/i18n/navigation'
+import { catalogueProps } from '@/lib/catalogue/catalogue-props'
 import { getProductCategories, getProductCategory, getProducts, rel } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { notFoundOrRedirect } from '@/lib/not-found'
@@ -57,7 +58,6 @@ export default async function ProductCategoryPage({ params }: Props) {
     const id = rel<ProductCategory>(p.category)?.id ?? p.category
     return typeof id === 'number' && ids.has(id)
   })
-  const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock') }
 
   return (
     <>
@@ -98,11 +98,7 @@ export default async function ProductCategoryPage({ params }: Props) {
         ) : null}
         <h2 className="sr-only">{t('listTitle')}</h2>
         {list.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {list.map((p) => (
-              <ProductCard key={p.id} product={p} locale={locale} labels={labels} />
-            ))}
-          </div>
+          <ProductCatalogue {...(await catalogueProps({ locale, products: list, categories, wa: settings.wa }))} />
         ) : (
           <p className="text-slate-600">{t('categoryEmpty')}</p>
         )}

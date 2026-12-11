@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     { source: '/youtube-videos/:id*', destination: '/en/videos', permanent: true },
     { source: '/:locale(en|ar)/youtube-videos/:id*', destination: '/:locale/videos', permanent: true },
+    // Industry pages were removed: an industry is now a badge and filter on the case studies.
+    { source: '/industries', destination: '/en/case-studies', permanent: true },
+    { source: '/industries/:slug', destination: '/en/case-studies?industry=:slug', permanent: true },
+    { source: '/:locale(en|ar)/industries', destination: '/:locale/case-studies', permanent: true },
+    {
+      source: '/:locale(en|ar)/industries/:slug',
+      destination: '/:locale/case-studies?industry=:slug',
+      permanent: true,
+    },
   ],
   images: {
     localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/brand/**' }],

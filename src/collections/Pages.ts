@@ -21,6 +21,8 @@ export const Pages = contentCollection({
       name: 'layout',
       type: 'blocks',
       blocks: pageBlocks,
+      // "Industries" is retired (industry pages were removed); kept registered so old data reads.
+      filterOptions: () => pageBlocks.map((b) => b.slug).filter((s) => s !== 'industries'),
       required: true,
       admin: { initCollapsed: true },
     },

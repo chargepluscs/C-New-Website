@@ -20,7 +20,7 @@ import arMessages from '../../messages/ar.json'
 import enMessages from '../../messages/en.json'
 import config from '../payload.config'
 import * as content from './content'
-import { type Locale, placeholderImage, resolve, withIds } from './helpers'
+import { type Locale, resolve, withIds } from './helpers'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const ctx = { disableRevalidate: true }
@@ -55,12 +55,12 @@ async function ensureLocalAdmin(payload: Payload): Promise<boolean> {
 type Doc = { id: number } & Record<string, unknown>
 
 /** Create in English, then fill the Arabic locale of the same document. */
-async function createBi(payload: Payload, collection: CollectionSlug, data: unknown): Promise<Doc> {
+async function createBi(payload: Payload, collection: CollectionSlug, data: unknown, placeholder = true): Promise<Doc> {
   const en = resolve(data, 'en') as Record<string, unknown>
   const created = (await payload.create({
     collection,
     locale: 'en',
-    data: { ...en, isPlaceholder: true, generateSlug: false },
+    data: { ...en, isPlaceholder: placeholder, generateSlug: false },
     context: ctx,
     depth: 0,
   } as never)) as unknown as Doc
@@ -76,6 +76,27 @@ async function createBi(payload: Payload, collection: CollectionSlug, data: unkn
   return created
 }
 
+/** Update both languages of an existing document (the Arabic pass reuses the saved row ids). */
+async function updateBi(payload: Payload, collection: CollectionSlug, id: number, data: unknown): Promise<Doc> {
+  const saved = (await payload.update({
+    collection,
+    id,
+    locale: 'en',
+    data: resolve(data, 'en') as never,
+    context: ctx,
+    depth: 0,
+  } as never)) as unknown as Doc
+  await payload.update({
+    collection,
+    id,
+    locale: 'ar',
+    data: withIds(resolve(data, 'ar'), saved) as never,
+    context: ctx,
+    depth: 0,
+  } as never)
+  return saved
+}
+
 async function wipe(payload: Payload, collection: CollectionSlug) {
   const { docs } = await payload.find({
     collection,
@@ -86,8 +107,17 @@ async function wipe(payload: Payload, collection: CollectionSlug) {
   } as never)
   // Subcategories before their parents (a category with subcategories can't be deleted).
   const sorted = [...(docs as { id: number; parent?: unknown }[])].sort((a, b) => Number(Boolean(b.parent)) - Number(Boolean(a.parent)))
-  for (const d of sorted) await payload.delete({ collection, id: d.id, context: ctx } as never)
-  return docs.length
+  let removed = 0
+  for (const d of sorted) {
+    try {
+      await payload.delete({ collection, id: d.id, context: ctx } as never)
+      removed++
+    } catch (e) {
+      // A placeholder category that real products (or kept subcategories) still use stays; it is updated below.
+      if (collection !== 'product-categories') throw e
+    }
+  }
+  return removed
 }
 
 async function upload(
@@ -213,33 +243,29 @@ async function main() {
     await createBi(payload, 'faqs', { ...f, services: _services.map((s) => serviceIds[s]) })
   }
 
-  /* ---- Products */
+  /* ---- Products: real stock is created once and then left alone (prices edited in the admin stick) */
   const brandIds: Record<string, number> = {}
-  for (const br of content.brands) {
+  for (const { real, ...br } of content.brands) {
     const existing = await payload.find({ collection: 'brands', where: { name: { equals: br.name } }, limit: 1, depth: 0 })
-    brandIds[br.name] = existing.docs[0]?.id ?? (await createBi(payload, 'brands', br)).id
+    brandIds[br.name] = existing.docs[0]?.id ?? (await createBi(payload, 'brands', br, !real)).id
   }
   const categoryIds: Record<string, number> = {}
   for (const { _parent, ...c } of content.productCategories as ((typeof content.productCategories)[number] & {
     _parent?: string
   })[]) {
-    categoryIds[c.slug] = (await createBi(payload, 'product-categories', { ...c, parent: _parent ? categoryIds[_parent] : undefined })).id
+    const data = { ...c, parent: _parent ? categoryIds[_parent] : undefined }
+    const existing = await payload.find({ collection: 'product-categories', where: { slug: { equals: c.slug } }, limit: 1, depth: 0 })
+    const id = existing.docs[0]?.id
+    categoryIds[c.slug] = id ? (await updateBi(payload, 'product-categories', id, data)).id : (await createBi(payload, 'product-categories', data)).id
   }
-  for (const [i, { _category, brand, ...p }] of content.products.entries()) {
-    const title = (p.title as { en: string }).en
-    const images: number[] = []
-    for (const v of [0, 1]) {
-      images.push(
-        await upload(
-          payload,
-          { data: await placeholderImage(title, i + v), name: `${p.slug}-${v + 1}.webp`, mimetype: 'image/webp' },
-          { en: `${title} (placeholder image)`, ar: `${(p.title as { ar: string }).ar} (صورة مؤقتة)` },
-        ),
-      )
-    }
-    await createBi(payload, 'products', { ...p, category: categoryIds[_category], brand: brandIds[brand], images })
+  let added = 0
+  for (const { _category, brand, ...p } of content.products) {
+    const { totalDocs } = await payload.count({ collection: 'products', where: { slug: { equals: p.slug } } })
+    if (totalDocs) continue
+    await createBi(payload, 'products', { ...p, category: categoryIds[_category], brand: brandIds[brand] }, false)
+    added++
   }
-  log(`products: ${content.products.length}`)
+  log(`products: ${added} added, ${content.products.length - added} already there`)
 
   /* ---- Insights, guides */
   const postCategoryIds: Record<string, number> = {}
@@ -348,7 +374,7 @@ async function main() {
   const header = {
     navItems: [
       { label: nav('services'), href: '/services', submenu: 'services', allLabel: nav('allServices') },
-      { label: nav('industries'), href: '/industries', submenu: 'industries', allLabel: nav('allIndustries') },
+      { label: nav('products'), href: '/products', submenu: 'products', allLabel: nav('allProducts') },
       { label: nav('plans'), href: '/plans', submenu: 'none' },
       { label: nav('caseStudies'), href: '/case-studies', submenu: 'none' },
       { label: nav('insights'), href: '/insights', submenu: 'none' },

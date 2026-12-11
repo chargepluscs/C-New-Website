@@ -18,7 +18,6 @@ type Doc = { slug: string; updatedAt: string; isPlaceholder?: boolean | null }
 const collections = {
   pages: '',
   services: routes.services,
-  industries: routes.industries,
   'case-studies': routes.caseStudies,
   products: routes.products,
   'product-categories': routes.productCategory(''),
@@ -30,7 +29,6 @@ const staticPaths: { path: string; priority: number; changeFrequency: 'daily' | 
   { path: '', priority: 1, changeFrequency: 'weekly' },
   { path: routes.services, priority: 0.9, changeFrequency: 'monthly' },
   { path: routes.plans, priority: 0.9, changeFrequency: 'monthly' },
-  { path: routes.industries, priority: 0.8, changeFrequency: 'monthly' },
   { path: routes.caseStudies, priority: 0.8, changeFrequency: 'weekly' },
   { path: routes.products, priority: 0.7, changeFrequency: 'weekly' },
   { path: routes.insights, priority: 0.7, changeFrequency: 'daily' },

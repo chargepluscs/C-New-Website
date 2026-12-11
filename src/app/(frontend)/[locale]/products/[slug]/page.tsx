@@ -4,13 +4,13 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { Gallery } from '@/components/blocks/gallery'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
-import { formatEgp, ProductCard } from '@/components/cards/product-card'
+import { ConditionBadge, formatEgp, ProductCard } from '@/components/cards/product-card'
 import { FinalCta } from '@/components/home/final-cta'
 import { RichText } from '@/components/rich-text'
 import { Container } from '@/components/ui/container'
 import { Section } from '@/components/ui/section'
 import { Link } from '@/i18n/navigation'
-import { displaySpec, effectiveTemplate } from '@/lib/catalogue/specs'
+import { effectiveTemplate, splitSpecs } from '@/lib/catalogue/specs'
 import { getProduct, getProducts, mediaUrl, rel } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { notFoundOrRedirect } from '@/lib/not-found'
@@ -62,10 +62,10 @@ export default async function ProductPage({ params }: Props) {
     .slice(0, 4)
   // Template specs show the category's current label, unit and choice names.
   const template = effectiveTemplate(category)
-  const specs = (product.specs ?? [])
-    .map((row) => displaySpec(row, template, { yes: t('yes'), no: t('no') }))
-    .filter((s): s is { label: string; value: string } => Boolean(s))
-  const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock') }
+  const specs = splitSpecs(product.specs, template, { yes: t('yes'), no: t('no') }).all
+  const conditions = { new: t('conditionNew'), used: t('conditionUsed'), refurbished: t('conditionRefurbished') }
+  const condition = product.condition ?? 'new'
+  const labels = { askPrice: t('askPrice'), currency: t('currency'), outOfStock: t('outOfStock'), conditions }
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -130,9 +130,12 @@ export default async function ProductPage({ params }: Props) {
               </div>
             )}
             <div>
-              <p className="text-sm font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
-                {category?.title}
-                {brand ? <span className="text-slate-500"> · {brand}</span> : null}
+              <p className="flex flex-wrap items-center gap-2 text-sm font-semibold tracking-wide text-green-700 uppercase rtl:tracking-normal">
+                <span>
+                  {category?.title}
+                  {brand && !product.title.startsWith(brand) ? <span className="text-slate-500"> · {brand}</span> : null}
+                </span>
+                <ConditionBadge condition={condition} label={conditions[condition]} />
               </p>
               <h1 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight text-forest-900 sm:text-5xl rtl:font-bold rtl:tracking-normal">
                 {product.title}
@@ -143,6 +146,11 @@ export default async function ProductPage({ params }: Props) {
                 </p>
               ) : null}
               <p className="mt-6 text-lg text-slate-700">{product.summary}</p>
+              {product.bestFor ? (
+                <p className="mt-4 text-slate-700">
+                  <span className="font-semibold text-forest-900">{t('bestFor')}:</span> {product.bestFor}
+                </p>
+              ) : null}
               <div className="mt-8 rounded-3xl border border-slate-200 bg-mint-50 p-6 sm:p-7">
                 <p className="text-2xl font-bold text-forest-900">
                   {product.priceEgp ? (
@@ -179,6 +187,11 @@ export default async function ProductPage({ params }: Props) {
                         <dt className="col-span-2 text-slate-500">{s.label}</dt>
                         <dd className="col-span-3 font-medium text-forest-900">
                           <bdi>{s.value}</bdi>
+                          {s.detail ? (
+                            <span className="mt-0.5 block font-normal text-slate-500">
+                              <bdi>{s.detail}</bdi>
+                            </span>
+                          ) : null}
                         </dd>
                       </div>
                     ))}

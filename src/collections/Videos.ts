@@ -44,7 +44,7 @@ const fromYouTube: CollectionBeforeChangeHook = async ({ data, originalDoc, req 
 
 /**
  * Videos added by link (§8.1 D): paste a YouTube link, the title comes from YouTube. All of them
- * show on /videos (pinned first) and on the services, industries and case studies they're linked to. The
+ * show on /videos (pinned first) and on the services and case studies they're linked to. The
  * channel's latest uploads come from its feed automatically; nothing needs adding here for those.
  */
 export const Videos = contentCollection({
@@ -94,7 +94,8 @@ export const Videos = contentCollection({
       label: 'Show on these pages',
       fields: [
         { name: 'services', type: 'relationship', relationTo: 'services', hasMany: true },
-        { name: 'industries', type: 'relationship', relationTo: 'industries', hasMany: true },
+        // Industries have no pages any more; kept (hidden) so the database column stays.
+        { name: 'industries', type: 'relationship', relationTo: 'industries', hasMany: true, admin: { hidden: true } },
         { name: 'caseStudies', type: 'relationship', relationTo: 'case-studies', hasMany: true },
       ],
     },

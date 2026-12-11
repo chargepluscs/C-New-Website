@@ -10,15 +10,13 @@ const WHATSAPP = /^https:\/\/wa\.me\/201080855155/
 const routes = [
   '/services',
   '/services/managed-it',
-  '/industries',
-  '/industries/medical',
   '/case-studies',
   '/case-studies/euronox',
   '/plans',
   '/products',
-  '/products/compact-desktop',
-  '/products/category/networking',
-  '/products/category/switches',
+  '/products/dell-latitude-5530',
+  '/products/category/laptops-pcs',
+  '/products/category/laptops',
   '/insights',
   '/insights/managed-vs-in-house',
   '/about',
@@ -77,56 +75,50 @@ test.describe('Content pages', () => {
     await expect(cards).toHaveCount(1)
   })
 
-  test('products search and category filter', async ({ page }) => {
-    await page.goto(`${BASE}/en/products`)
-    const cards = page.locator('main article:visible')
-    await expect(cards).toHaveCount(8)
-    await page.getByRole('searchbox').fill('desktop')
-    await expect(cards).toHaveCount(1)
-    await page.getByRole('searchbox').fill('')
-    // Main category: its subcategories' products match (switch + access point).
-    await page.getByLabel('Category', { exact: true }).selectOption('networking')
-    await expect(cards).toHaveCount(2)
+  test('removed industry pages redirect to the case studies', async ({ page }) => {
+    await page.goto(`${BASE}/en/industries/medical`)
+    await expect(page).toHaveURL(/\/en\/case-studies\?industry=medical$/)
+    await page.goto(`${BASE}/ar/industries`)
+    await expect(page).toHaveURL(/\/ar\/case-studies$/)
   })
 
   for (const locale of ['en', 'ar'] as const) {
     const L = {
-      en: { category: 'Category', sub: 'Subcategory', ports: 'Ports', brand: 'Brand', stock: 'Availability', sort: 'Sort by' },
-      ar: { category: 'الفئة', sub: 'الفئة الفرعية', ports: 'المنافذ', brand: 'العلامة التجارية', stock: 'التوفر', sort: 'ترتيب حسب' },
+      en: { cpu: 'CPU', brand: 'Brand', sort: 'Sort by', search: 'Search' },
+      ar: { cpu: 'المعالج', brand: 'العلامة التجارية', sort: 'ترتيب حسب', search: 'بحث' },
     }[locale]
-    test(`${locale} products: subcategory, spec, brand, stock filters and sorting`, async ({ page }) => {
+    test(`${locale} products: search, tick-box filters, sorting and shared links`, async ({ page }) => {
       await page.goto(`${BASE}/${locale}/products`)
       const cards = page.locator('main article:visible')
-      const pick = (label: string) => page.getByLabel(label, { exact: true })
-      await expect(cards).toHaveCount(8)
-      // Spec and subcategory filters only appear once a category is chosen.
-      await expect(pick(L.ports)).toHaveCount(0)
-      await pick(L.category).selectOption('networking')
-      await expect(cards).toHaveCount(2)
-      await pick(L.sub).selectOption('switches')
+      const group = (label: string) => page.getByRole('group', { name: label, exact: true })
+      const tick = (label: string, option: RegExp) => group(label).getByRole('checkbox', { name: option })
+      await expect(cards).toHaveCount(9)
+      // Search: name, brand or model; Arabic-Indic digits work too.
+      const box = page.getByRole('searchbox', { name: L.search })
+      await box.fill('elitebook')
       await expect(cards).toHaveCount(1)
-      await pick(L.sub).selectOption('')
-      await pick(L.ports).selectOption('24')
-      await expect(cards).toHaveCount(1)
-      await expect(page).toHaveURL(/category=networking&spec-ports=24/)
-      // Changing the category clears filters that no longer apply.
-      await pick(L.category).selectOption('surveillance')
-      await expect(pick(L.ports)).toHaveCount(0)
+      await box.fill('')
+      // Ticks in one filter widen the list; filters together narrow it.
+      await tick(L.cpu, /^Core i7\b/).check()
+      await expect(cards).toHaveCount(4)
+      await expect(page).toHaveURL(/spec-cpu-family=core-i7/)
+      await tick(L.cpu, /^Core i5\b/).check()
+      await expect(cards).toHaveCount(9)
+      await tick(L.cpu, /^Core i5\b/).uncheck()
+      await tick(L.brand, /^HP\b/).check()
       await expect(cards).toHaveCount(2)
-      await pick(L.category).selectOption('')
-      await pick(L.brand).selectOption('uniview')
-      await expect(cards).toHaveCount(2)
-      await pick(L.brand).selectOption('')
-      await pick(L.stock).selectOption('in-stock')
-      await expect(cards).toHaveCount(8)
-      // Sorting by name (numbers in natural order).
-      await pick(L.sort).selectOption('name')
-      await expect(page).toHaveURL(/sort=name/)
-      await expect(cards.first()).toContainText(locale === 'en' ? '4 MP IP dome camera' : 'Microsoft 365')
+      await tick(L.brand, /^HP\b/).uncheck()
+      await tick(L.cpu, /^Core i7\b/).uncheck()
+      await expect(cards).toHaveCount(9)
+      // Cheapest first by default (the entry-level Latitude 3500); dearest first on request.
+      await expect(cards.first()).toContainText('Latitude 3500')
+      await page.getByLabel(L.sort, { exact: true }).selectOption('price-desc')
+      await expect(page).toHaveURL(/sort=price-desc/)
+      await expect(cards.first()).toContainText('EliteBook 850 G8')
       // A shared link restores the filters.
-      await page.goto(`${BASE}/${locale}/products?category=networking&sub=wireless`)
-      await expect(cards).toHaveCount(1)
-      await expect(pick(L.sub)).toHaveValue('wireless')
+      await page.goto(`${BASE}/${locale}/products?spec-cpu-family=core-i7`)
+      await expect(cards).toHaveCount(4)
+      await expect(tick(L.cpu, /^Core i7\b/)).toBeChecked()
     })
   }
 
@@ -134,45 +126,43 @@ test.describe('Content pages', () => {
     await page.goto(`${BASE}/ar/products`)
     const cards = page.locator('main article:visible')
     const box = page.getByRole('searchbox')
-    await expect(cards).toHaveCount(8)
-    // "شبكه" (ه, not ة) finds "محوّل شبكة"; Arabic-Indic digits find "24".
-    await box.fill('شبكه مدار')
+    await expect(cards).toHaveCount(9)
+    // Arabic-Indic digits find "3500"; alef with hamza typed without it: "اعمال" finds "أعمال".
+    await box.fill('٣٥٠٠')
     await expect(cards).toHaveCount(1)
-    await box.fill('٢٤')
-    await expect(cards).toHaveCount(1)
-    await expect(cards.first()).toContainText('24')
-    // Alef with hamza typed without it: "اعمال" finds "لابتوب أعمال".
-    await box.fill('لابتوب اعمال')
+    await expect(cards.first()).toContainText('3500')
+    await box.fill('لابتوب اعمال اقتصادي')
     await expect(cards).toHaveCount(1)
   })
 
   for (const locale of ['en', 'ar'] as const) {
     test(`${locale} category pages: subcategories, products, breadcrumbs, template specs`, async ({ page }) => {
-      await page.goto(`${BASE}/${locale}/products/category/networking`)
+      await page.goto(`${BASE}/${locale}/products/category/laptops-pcs`)
       const subs = page.locator('main nav ul a')
       await expect(subs).toHaveCount(2)
-      await expect(page.locator('main article')).toHaveCount(2)
-      await subs.first().click()
-      await expect(page).toHaveURL(new RegExp(`/${locale}/products/category/switches$`))
-      await expect(page.locator('main article')).toHaveCount(1)
-      await page.locator('main article a').first().click()
-      await expect(page).toHaveURL(new RegExp(`/${locale}/products/managed-switch-24$`))
-      // Breadcrumb links back to the subcategory; specs use the template's labels and names.
-      await expect(page.locator(`main nav a[href$="/${locale}/products/category/switches"]`)).toBeVisible()
+      // A main category lists its subcategories' products.
+      await expect(page.locator('main article')).toHaveCount(9)
+      await page.locator(`main nav ul a[href$="/${locale}/products/category/laptops"]`).click()
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/category/laptops$`))
+      await expect(page.locator('main article')).toHaveCount(9)
+      await page.locator(`main article a[href$="/${locale}/products/dell-latitude-5530"]`).first().click()
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/dell-latitude-5530$`))
+      // Breadcrumb links back to the subcategory; specs use the template's labels and choices.
+      await expect(page.locator(`main nav a[href$="/${locale}/products/category/laptops"]`)).toBeVisible()
       const specs = page.locator('main dl')
-      await expect(specs).toContainText(locale === 'en' ? 'Web & cloud' : 'ويب وسحابة')
-      await expect(specs).toContainText(locale === 'en' ? 'Yes' : 'نعم')
+      await expect(specs).toContainText('Core i5')
+      await expect(specs).toContainText(locale === 'en' ? 'Screen size' : 'حجم الشاشة')
     })
   }
 
   for (const locale of ['en', 'ar'] as const) {
     test(`${locale} product page has a Buy on WhatsApp link with the product`, async ({ page }) => {
-      await page.goto(`${BASE}/${locale}/products/compact-desktop`)
+      await page.goto(`${BASE}/${locale}/products/dell-latitude-5530`)
       const buy = page.locator('main a[href*="wa.me"]').first()
       await expect(buy).toBeVisible()
       const href = (await buy.getAttribute('href')) ?? ''
       expect(href).toMatch(WHATSAPP)
-      expect(decodeURIComponent(href)).toContain(`/${locale}/products/compact-desktop`)
+      expect(decodeURIComponent(href)).toContain(`/${locale}/products/dell-latitude-5530`)
       // Product JSON-LD is present.
       const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
       expect(ld.some((s) => s.includes('"@type":"Product"'))).toBe(true)

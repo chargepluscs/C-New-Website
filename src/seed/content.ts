@@ -615,7 +615,8 @@ type SpecSeed = {
   type: 'text' | 'number' | 'boolean' | 'choice'
   required?: boolean
   filterable?: boolean
-  options?: { value: string; label: ReturnType<typeof b> }[]
+  onCard?: boolean
+  options?: { value: string; label: ReturnType<typeof b>; group?: string }[]
 }
 const def = (
   key: string,
@@ -623,7 +624,7 @@ const def = (
   type: SpecSeed['type'],
   extra: Partial<Omit<SpecSeed, 'label' | 'unit'>> & { unit?: [string, string] } = {},
 ): SpecSeed => ({ key, label: b(...label), type, ...extra, unit: extra.unit ? b(...extra.unit) : undefined })
-const opt = (value: string, label: [string, string]) => ({ value, label: b(...label) })
+const opt = (value: string, label: [string, string], group?: string) => ({ value, label: b(...label), group })
 
 export const productCategories = [
   {
@@ -631,13 +632,49 @@ export const productCategories = [
     icon: 'laptop',
     title: b('Laptops & PCs', 'أجهزة اللابتوب والكمبيوتر'),
     specTemplate: [
-      def('processor', ['Processor', 'المعالج'], 'text', { required: true }),
-      def('memory', ['Memory', 'الذاكرة'], 'number', { unit: ['GB', 'جيجابايت'], required: true, filterable: true }),
-      def('storage', ['Storage', 'التخزين'], 'text'),
+      def('cpu-family', ['CPU', 'المعالج'], 'choice', {
+        required: true,
+        filterable: true,
+        options: [
+          opt('core-i3', ['Core i3', 'Core i3'], 'Intel'),
+          opt('core-i5', ['Core i5', 'Core i5'], 'Intel'),
+          opt('core-i7', ['Core i7', 'Core i7'], 'Intel'),
+          opt('core-i9', ['Core i9', 'Core i9'], 'Intel'),
+          opt('core-ultra-5', ['Core Ultra 5', 'Core Ultra 5'], 'Intel'),
+          opt('core-ultra-7', ['Core Ultra 7', 'Core Ultra 7'], 'Intel'),
+          opt('core-ultra-9', ['Core Ultra 9', 'Core Ultra 9'], 'Intel'),
+          opt('ryzen-3', ['Ryzen 3', 'Ryzen 3'], 'AMD'),
+          opt('ryzen-5', ['Ryzen 5', 'Ryzen 5'], 'AMD'),
+          opt('ryzen-7', ['Ryzen 7', 'Ryzen 7'], 'AMD'),
+          opt('ryzen-9', ['Ryzen 9', 'Ryzen 9'], 'AMD'),
+          opt('apple-m', ['Apple M series', 'Apple M series'], 'Apple'),
+          opt('other', ['Other', 'أخرى']),
+        ],
+      }),
+      def('processor', ['Processor', 'المعالج'], 'text', { required: true, onCard: true }),
+      def('processor-detail', ['Processor details', 'تفاصيل المعالج'], 'text'),
+      def('graphics', ['Graphics', 'كارت الشاشة'], 'text', { onCard: true }),
+      def('graphics-detail', ['Graphics details', 'تفاصيل كارت الشاشة'], 'text'),
+      def('memory', ['Memory', 'الذاكرة'], 'number', { unit: ['GB', 'جيجابايت'], required: true, filterable: true, onCard: true }),
+      def('memory-detail', ['Memory details', 'تفاصيل الذاكرة'], 'text'),
+      def('storage', ['Storage', 'التخزين'], 'text', { onCard: true }),
+      def('year', ['Model year', 'سنة الطراز'], 'number'),
       def('warranty', ['Warranty', 'الضمان'], 'number', { unit: ['years', 'سنوات'] }),
     ],
   },
-  { slug: 'laptops', _parent: 'laptops-pcs', icon: 'laptop', title: b('Laptops', 'أجهزة اللابتوب'), specTemplate: [def('screen', ['Screen', 'الشاشة'], 'number', { unit: ['inch', 'بوصة'], filterable: true })] },
+  {
+    slug: 'laptops',
+    _parent: 'laptops-pcs',
+    icon: 'laptop',
+    title: b('Laptops', 'أجهزة اللابتوب'),
+    specTemplate: [
+      def('screen', ['Screen size', 'حجم الشاشة'], 'number', { unit: ['inch', 'بوصة'], filterable: true }),
+      def('display', ['Screen', 'الشاشة'], 'text', { onCard: true }),
+      def('weight', ['Weight', 'الوزن'], 'text'),
+      def('battery', ['Battery', 'البطارية'], 'text'),
+      def('ports', ['Ports', 'المنافذ'], 'text'),
+    ],
+  },
   { slug: 'desktops', _parent: 'laptops-pcs', icon: 'laptop', title: b('Desktops', 'أجهزة الكمبيوتر المكتبية'), specTemplate: [] },
   {
     slug: 'networking',
@@ -708,142 +745,198 @@ export const productCategories = [
   },
 ].map((c, i) => ({ ...c, order: (i + 1) * 10 }))
 
+/** `real`: brands of real stock, created once and kept when the seed runs again. */
 export const brands = ['Dell', 'HP', 'Grandstream', 'Uniview', 'Microsoft', 'Sophos'].map((name, i) => ({
   name,
   order: (i + 1) * 10,
+  real: ['Dell', 'HP'].includes(name),
 }))
 
-const spec = (l: [string, string], v: [string, string]) => ({ label: b(...l), value: b(...v) })
-/**
- * A spec from the category's template. List them in template order (parent category's specs
- * first), then the product's own: the Arabic pass of the seed matches rows by position.
- */
 /** A spec from the category's template: the template sets the label; one value for both languages. */
 const kv = (key: string, value: string | [string, string]) => ({
   key,
   value: typeof value === 'string' ? value : b(...value),
 })
 
-export const products = [
+/**
+ * Real stock (Charge+ Used Laptops, December 2026). Specs are each model's standard factory
+ * configuration; exact CPU and screen can vary by unit. Created once and then left alone, so
+ * prices and stock edited in the admin stick when the seed runs again.
+ */
+type Lap = {
+  slug: string
+  brand: 'Dell' | 'HP'
+  model: string
+  size: '14' | '15.6'
+  year: number
+  family: 'core-i5' | 'core-i7'
+  price: number
+  cpu: string
+  cpuDetail: [string, string]
+  gpu: string
+  gpuDetail: [string, string]
+  ram: string
+  ramDetail: [string, string]
+  ssd: string
+  display: [string, string]
+  weight: [string, string]
+  battery: [string, string]
+  ports: [string, string]
+  fit: [string, string]
+  entry?: boolean
+}
+
+const integrated: [string, string] = ['Integrated', 'مدمج']
+const mx150: [string, string] = [
+  'Integrated · NVIDIA MX150 2GB optional on some units',
+  'مدمج · NVIDIA MX150 2GB اختياري في بعض الوحدات',
+]
+
+const laptops: Lap[] = [
   {
-    slug: 'business-laptop-14',
-    _category: 'laptops',
-    brand: 'Dell',
-    sku: 'PLACEHOLDER-LT14',
-    featured: true,
-    title: b('Business laptop 14"', 'لابتوب أعمال 14 بوصة'),
-    summary: b('A light, durable laptop for office and field staff, set up and ready on day one.', 'لابتوب خفيف ومتين لموظفي المكتب والميدان، مُجهّز وجاهز من أول يوم.'),
-    specs: [
-      kv('processor', 'Intel Core i5'),
-      kv('memory', '16'),
-      kv('storage', ['512 GB SSD', '512 جيجابايت SSD']),
-      kv('warranty', '3'),
-      kv('screen', '14'),
-    ],
+    slug: 'dell-latitude-5530', brand: 'Dell', model: 'Latitude 5530', size: '15.6', year: 2022, family: 'core-i5', price: 20500,
+    cpu: 'Intel Core i5-1235U',
+    cpuDetail: ['10 cores (2P+8E) / 12 threads · up to 4.4 GHz · 12th Gen (i5-1245U vPro on some units)', '10 أنوية (2P+8E) / 12 مسارًا · حتى 4.4 جيجاهرتز · الجيل الثاني عشر (i5-1245U vPro في بعض الوحدات)'],
+    gpu: 'Intel Iris Xe Graphics', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-3200 · 2 slots · max 64GB', 'DDR4-3200 · منفذان · حتى 64GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['15.6" FHD 1920×1080, anti-glare', '15.6 بوصة FHD 1920×1080، مضادة للانعكاس'],
+    weight: ['From 1.6 kg', 'من 1.6 كجم'], battery: ['41 or 54 Wh', '41 أو 54 واط/ساعة'],
+    ports: ['1× Thunderbolt 4, 1× USB-C 3.2, 2× USB-A 3.2, HDMI 2.0, RJ45, microSD, audio', '1× Thunderbolt 4، 1× USB-C 3.2، 2× USB-A 3.2، HDMI 2.0، RJ45، microSD، صوت'],
+    fit: ['Office staff who want a 15.6" screen and a newer CPU', 'موظفو المكاتب الذين يريدون شاشة 15.6 بوصة ومعالجًا أحدث'],
   },
   {
-    slug: 'compact-desktop',
-    _category: 'desktops',
-    brand: 'HP',
-    sku: 'PLACEHOLDER-DT01',
-    title: b('Compact office desktop', 'كمبيوتر مكتبي صغير'),
-    summary: b('A small-form-factor PC for reception, accounts and call-center seats.', 'كمبيوتر صغير الحجم للاستقبال والحسابات ومقاعد مراكز الاتصال.'),
-    specs: [
-      kv('processor', 'Intel Core i3'),
-      kv('memory', '8'),
-      kv('storage', ['256 GB SSD', '256 جيجابايت SSD']),
-      kv('warranty', '1'),
-      spec(['Form factor', 'الحجم'], ['Small form factor', 'صغير الحجم']),
-    ],
+    slug: 'dell-latitude-5510', brand: 'Dell', model: 'Latitude 5510', size: '15.6', year: 2020, family: 'core-i5', price: 13000,
+    cpu: 'Intel Core i5-10310U',
+    cpuDetail: ['4 cores / 8 threads · up to 4.4 GHz · 10th Gen (i5-10210U on some units)', '4 أنوية / 8 مسارات · حتى 4.4 جيجاهرتز · الجيل العاشر (i5-10210U في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 620', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-2666 · 2 slots · max 32GB', 'DDR4-2666 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['15.6" FHD 1920×1080, anti-glare (HD panel on some units)', '15.6 بوصة FHD 1920×1080، مضادة للانعكاس (شاشة HD في بعض الوحدات)'],
+    weight: ['From about 1.6 kg', 'من حوالي 1.6 كجم'], battery: ['51 or 68 Wh', '51 أو 68 واط/ساعة'],
+    ports: ['3× USB-A 3.2, 1× USB-C (DP/charging; Thunderbolt 3 on vPro units), HDMI 1.4b, RJ45, microSD, audio', '3× USB-A 3.2، 1× USB-C (عرض وشحن؛ Thunderbolt 3 في وحدات vPro)، HDMI 1.4b، RJ45، microSD، صوت'],
+    fit: ['Office, admin, front desk', 'المكاتب والإدارة والاستقبال'],
   },
   {
-    slug: 'managed-switch-24',
-    _category: 'switches',
-    brand: 'Grandstream',
-    sku: 'PLACEHOLDER-SW24',
-    featured: true,
-    title: b('24-port managed PoE switch', 'محوّل شبكة مُدار 24 منفذ PoE'),
-    summary: b('Powers cameras, phones and access points from one rack unit.', 'يغذّي الكاميرات والهواتف ونقاط الوصول من وحدة واحدة.'),
-    specs: [
-      kv('management', 'cloud'),
-      kv('ports', '24'),
-      kv('poe', 'yes'),
-      kv('uplinks', '4 × SFP'),
-    ],
+    slug: 'dell-latitude-3500', brand: 'Dell', model: 'Latitude 3500', size: '15.6', year: 2019, family: 'core-i5', price: 10500, entry: true,
+    cpu: 'Intel Core i5-8265U',
+    cpuDetail: ['4 cores / 8 threads · up to 3.9 GHz · 8th Gen (i5-8365U on some units)', '4 أنوية / 8 مسارات · حتى 3.9 جيجاهرتز · الجيل الثامن (i5-8365U في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 620', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-2400 · 2 slots · max 32GB', 'DDR4-2400 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 SSD',
+    display: ['15.6" HD 1366×768 or FHD 1920×1080', '15.6 بوصة HD 1366×768 أو FHD 1920×1080'],
+    weight: ['From about 1.9 kg', 'من حوالي 1.9 كجم'], battery: ['42 Wh', '42 واط/ساعة'],
+    ports: ['USB-A ports, optional USB-C, HDMI 1.4, RJ45, SD reader, audio', 'منافذ USB-A، ومنفذ USB-C اختياري، HDMI 1.4، RJ45، قارئ SD، صوت'],
+    fit: ['Basic office, reception, training rooms', 'الأعمال المكتبية الأساسية والاستقبال وقاعات التدريب'],
   },
   {
-    slug: 'business-access-point',
-    _category: 'wireless',
-    brand: 'Grandstream',
-    sku: 'PLACEHOLDER-AP6',
-    title: b('Wi-Fi 6 access point', 'نقطة وصول واي فاي 6'),
-    summary: b('Ceiling-mounted Wi-Fi for offices and warehouses, managed centrally.', 'واي فاي يُثبّت في السقف للمكاتب والمخازن مع إدارة مركزية.'),
-    specs: [
-      kv('management', 'cloud'),
-      kv('wifi', 'wifi-6'),
-      kv('clients', '200'),
-      spec(['Power', 'التغذية'], ['PoE', 'PoE']),
-    ],
+    slug: 'dell-latitude-5501', brand: 'Dell', model: 'Latitude 5501', size: '15.6', year: 2019, family: 'core-i7', price: 16000,
+    cpu: 'Intel Core i7-9850H',
+    cpuDetail: ['6 cores / 12 threads · up to 4.6 GHz · 9th Gen H-series (i7-9750H on some units)', '6 أنوية / 12 مسارًا · حتى 4.6 جيجاهرتز · الجيل التاسع سلسلة H (i7-9750H في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 630', gpuDetail: mx150,
+    ram: '8', ramDetail: ['DDR4-2666 · 2 slots · max 32GB', 'DDR4-2666 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['15.6" FHD 1920×1080, anti-glare', '15.6 بوصة FHD 1920×1080، مضادة للانعكاس'],
+    weight: ['From about 1.9 kg', 'من حوالي 1.9 كجم'], battery: ['68 or 97 Wh', '68 أو 97 واط/ساعة'],
+    ports: ['1× Thunderbolt 3, 3× USB-A 3.1, HDMI 2.0, RJ45, SD reader, audio', '1× Thunderbolt 3، 3× USB-A 3.1، HDMI 2.0، RJ45، قارئ SD، صوت'],
+    fit: ['Power users, finance, heavy Excel', 'المستخدمون أصحاب الأحمال العالية والمالية والاستخدام الكثيف لـ Excel'],
   },
   {
-    slug: 'ip-dome-camera-4mp',
-    _category: 'cameras',
-    brand: 'Uniview',
-    sku: 'PLACEHOLDER-CAM4',
-    featured: true,
-    title: b('4 MP IP dome camera', 'كاميرا IP قبة 4 ميجابكسل'),
-    summary: b('Indoor/outdoor dome camera with night vision for offices, stores and sites.', 'كاميرا قبة داخلية وخارجية مع رؤية ليلية للمكاتب والمخازن والمواقع.'),
-    specs: [
-      kv('resolution', '4'),
-      kv('night-vision', '30'),
-      kv('protection', 'IP67'),
-    ],
+    slug: 'dell-latitude-5500', brand: 'Dell', model: 'Latitude 5500', size: '15.6', year: 2019, family: 'core-i7', price: 14500,
+    cpu: 'Intel Core i7-8665U',
+    cpuDetail: ['4 cores / 8 threads · up to 4.8 GHz · 8th Gen (i7-8565U on some units)', '4 أنوية / 8 مسارات · حتى 4.8 جيجاهرتز · الجيل الثامن (i7-8565U في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 620', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-2400 · 2 slots · max 32GB', 'DDR4-2400 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['15.6" FHD 1920×1080, anti-glare', '15.6 بوصة FHD 1920×1080، مضادة للانعكاس'],
+    weight: ['From about 1.8 kg', 'من حوالي 1.8 كجم'], battery: ['51 or 68 Wh', '51 أو 68 واط/ساعة'],
+    ports: ['1× USB-C (Thunderbolt 3 on some units), 3× USB-A 3.1, HDMI 1.4, RJ45, microSD, audio', '1× USB-C (Thunderbolt 3 في بعض الوحدات)، 3× USB-A 3.1، HDMI 1.4، RJ45، microSD، صوت'],
+    fit: ['Office, sales teams', 'المكاتب وفرق المبيعات'],
   },
   {
-    slug: 'nvr-16-channel',
-    _category: 'recorders',
-    brand: 'Uniview',
-    sku: 'PLACEHOLDER-NVR16',
-    title: b('16-channel network video recorder', 'جهاز تسجيل شبكي 16 قناة'),
-    summary: b('Records up to 16 IP cameras with remote viewing on your phone.', 'يسجل حتى 16 كاميرا IP مع مشاهدة عن بُعد من هاتفك.'),
-    specs: [
-      kv('channels', '16'),
-      spec(['Drive bays', 'أماكن الأقراص'], ['2 × SATA', '2 × SATA']),
-      spec(['Remote viewing', 'المشاهدة عن بُعد'], ['Mobile app', 'تطبيق الهاتف']),
-    ],
+    slug: 'hp-probook-640-g5', brand: 'HP', model: 'ProBook 640 G5', size: '14', year: 2019, family: 'core-i7', price: 13500,
+    cpu: 'Intel Core i7-8665U',
+    cpuDetail: ['4 cores / 8 threads · up to 4.8 GHz · 8th Gen (i7-8565U on some units)', '4 أنوية / 8 مسارات · حتى 4.8 جيجاهرتز · الجيل الثامن (i7-8565U في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 620', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-2400 · 2 slots · max 32GB', 'DDR4-2400 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 SSD',
+    display: ['14" FHD 1920×1080 (HD on some units)', '14 بوصة FHD 1920×1080 (HD في بعض الوحدات)'],
+    weight: ['From about 1.6 kg', 'من حوالي 1.6 كجم'], battery: ['48 Wh', '48 واط/ساعة'],
+    ports: ['1× USB-C, USB-A ports, video out, RJ45, audio. Exact set varies by unit', '1× USB-C، منافذ USB-A، مخرج عرض، RJ45، صوت. تختلف المنافذ حسب الوحدة'],
+    fit: ['Office, field staff', 'المكاتب والموظفون الميدانيون'],
   },
   {
-    slug: 'microsoft-365-business',
-    _category: 'software',
-    brand: 'Microsoft',
-    sku: 'PLACEHOLDER-M365',
-    title: b('Microsoft 365 Business licence', 'ترخيص Microsoft 365 للأعمال'),
-    summary: b('Email, Office apps and file sharing, set up and secured by our team.', 'البريد وتطبيقات أوفيس ومشاركة الملفات، مع الإعداد والتأمين من فريقنا.'),
-    specs: [
-      kv('billing', 'per-user'),
-      spec(['Includes', 'يشمل'], ['Exchange, Teams, OneDrive', 'Exchange وTeams وOneDrive']),
-    ],
+    slug: 'dell-latitude-5400', brand: 'Dell', model: 'Latitude 5400', size: '14', year: 2019, family: 'core-i5', price: 12500,
+    cpu: 'Intel Core i5-8265U',
+    cpuDetail: ['4 cores / 8 threads · up to 3.9 GHz · 8th Gen (i5-8365U vPro on some units)', '4 أنوية / 8 مسارات · حتى 3.9 جيجاهرتز · الجيل الثامن (i5-8365U vPro في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 620', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-2400 · 2 slots · max 32GB', 'DDR4-2400 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['14" FHD 1920×1080, anti-glare (HD on some units)', '14 بوصة FHD 1920×1080، مضادة للانعكاس (HD في بعض الوحدات)'],
+    weight: ['From about 1.5 kg', 'من حوالي 1.5 كجم'], battery: ['42 or 60 Wh', '42 أو 60 واط/ساعة'],
+    ports: ['1× USB-C (Thunderbolt 3 on some units), 3× USB-A 3.1, HDMI 1.4, RJ45, microSD, audio', '1× USB-C (Thunderbolt 3 في بعض الوحدات)، 3× USB-A 3.1، HDMI 1.4، RJ45، microSD، صوت'],
+    fit: ['Office, admin', 'المكاتب والإدارة'],
   },
   {
-    slug: 'endpoint-protection',
-    _category: 'software',
-    brand: 'Sophos',
-    sku: 'PLACEHOLDER-EDR',
-    title: b('Endpoint protection licence', 'ترخيص حماية الأجهزة'),
-    summary: b('Next-generation antivirus and EDR, monitored by our team.', 'مضاد فيروسات وحماية متقدمة EDR تحت مراقبة فريقنا.'),
-    specs: [
-      kv('billing', 'per-device'),
-      spec(['Platforms', 'الأنظمة'], ['Windows, macOS', 'Windows وmacOS']),
-    ],
+    slug: 'dell-latitude-5401', brand: 'Dell', model: 'Latitude 5401', size: '14', year: 2019, family: 'core-i5', price: 13400,
+    cpu: 'Intel Core i5-9400H',
+    cpuDetail: ['4 cores / 8 threads · up to 4.3 GHz · 9th Gen H-series (i5-9300H on some units)', '4 أنوية / 8 مسارات · حتى 4.3 جيجاهرتز · الجيل التاسع سلسلة H (i5-9300H في بعض الوحدات)'],
+    gpu: 'Intel UHD Graphics 630', gpuDetail: mx150,
+    ram: '8', ramDetail: ['DDR4-2666 · 2 slots · max 32GB', 'DDR4-2666 · منفذان · حتى 32GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['14" FHD 1920×1080, anti-glare', '14 بوصة FHD 1920×1080، مضادة للانعكاس'],
+    weight: ['From about 1.6 kg', 'من حوالي 1.6 كجم'], battery: ['68 Wh', '68 واط/ساعة'],
+    ports: ['1× Thunderbolt 3, 3× USB-A 3.1, HDMI 2.0, RJ45, SD reader, audio', '1× Thunderbolt 3، 3× USB-A 3.1، HDMI 2.0، RJ45، قارئ SD، صوت'],
+    fit: ['Office users who need more CPU in a 14" body', 'مستخدمو المكاتب الذين يحتاجون معالجًا أقوى في جهاز 14 بوصة'],
   },
-].map((p, i) => ({
-  ...p,
-  order: (i + 1) * 10,
+  {
+    slug: 'hp-elitebook-850-g8', brand: 'HP', model: 'EliteBook 850 G8', size: '15.6', year: 2021, family: 'core-i7', price: 24000,
+    cpu: 'Intel Core i7-1165G7',
+    cpuDetail: ['4 cores / 8 threads · up to 4.7 GHz · 11th Gen (i7-1185G7 vPro on some units)', '4 أنوية / 8 مسارات · حتى 4.7 جيجاهرتز · الجيل الحادي عشر (i7-1185G7 vPro في بعض الوحدات)'],
+    gpu: 'Intel Iris Xe Graphics', gpuDetail: integrated,
+    ram: '8', ramDetail: ['DDR4-3200 · 2 slots · max 64GB', 'DDR4-3200 · منفذان · حتى 64GB'],
+    ssd: '256GB M.2 NVMe SSD',
+    display: ['15.6" FHD IPS 1920×1080', '15.6 بوصة FHD IPS 1920×1080'],
+    weight: ['From about 1.7 kg', 'من حوالي 1.7 كجم'], battery: ['53 Wh', '53 واط/ساعة'],
+    ports: ['2× Thunderbolt 4, 2× USB-A 3.1, HDMI 2.0, audio', '2× Thunderbolt 4، 2× USB-A 3.1، HDMI 2.0، صوت'],
+    fit: ['Management, executives', 'الإدارة والمديرون التنفيذيون'],
+  },
+]
+
+const sizeAr = (s: Lap['size']) => (s === '14' ? '14 بوصة' : '15.6 بوصة')
+
+export const products = laptops.map((l, i) => ({
+  slug: l.slug,
+  _category: 'laptops',
+  brand: l.brand,
+  sku: l.model,
+  condition: 'used' as const,
+  priceEgp: l.price,
   inStock: true,
-  description: brt(
-    ['Placeholder description. We supply, install and support this product; ask us on WhatsApp for the current model, price and delivery time.'],
-    ['وصف مؤقت. نورّد هذا المنتج ونركّبه وندعمه؛ اسألنا على واتساب عن الموديل والسعر وموعد التسليم الحاليين.'],
+  order: (i + 1) * 10,
+  title: b(`${l.brand} ${l.model}`, `${l.brand} ${l.model}`),
+  summary: b(
+    `Used ${l.size}" ${l.entry ? 'entry-level ' : ''}business laptop from ${l.year}, checked and ready for work.`,
+    `لابتوب أعمال ${l.entry ? 'اقتصادي ' : ''}مستعمل ${sizeAr(l.size)} من طراز ${l.year}، مفحوص وجاهز للعمل.`,
   ),
+  bestFor: b(...l.fit),
+  specs: [
+    kv('cpu-family', l.family),
+    kv('processor', l.cpu),
+    kv('processor-detail', l.cpuDetail),
+    kv('graphics', l.gpu),
+    kv('graphics-detail', l.gpuDetail),
+    kv('memory', l.ram),
+    kv('memory-detail', l.ramDetail),
+    kv('storage', l.ssd),
+    kv('year', String(l.year)),
+    kv('warranty', ''),
+    kv('screen', l.size),
+    kv('display', l.display),
+    kv('weight', l.weight),
+    kv('battery', l.battery),
+    kv('ports', l.ports),
+  ],
 }))
 
 /* ------------------------------------------------------------------ Insights & guides */
@@ -1129,7 +1222,6 @@ export function homePage(hero: { en: Record<string, unknown>; ar: Record<string,
       { blockType: 'services' },
       { blockType: 'stats', items: stats },
       { blockType: 'caseStudies' },
-      { blockType: 'industries' },
       { blockType: 'plans', showCompareLink: true },
       { blockType: 'healthCheck' },
       { blockType: 'testimonials' },

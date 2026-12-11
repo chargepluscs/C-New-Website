@@ -5,7 +5,6 @@ import { PageHero } from '@/components/blocks/page-hero'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
-import { Industries } from '@/components/home/industries'
 import { ServicesBento } from '@/components/home/services-bento'
 import { ButtonLink } from '@/components/ui/button'
 import { pageMetadata } from '@/lib/metadata'
@@ -49,7 +48,6 @@ export default async function ServicesPage({ params }: Props) {
         }
       />
       <ServicesBento locale={locale} bare />
-      <Industries locale={locale} showAllLink />
       <CaseStudies locale={locale} />
       <FinalCta locale={locale} />
     </>

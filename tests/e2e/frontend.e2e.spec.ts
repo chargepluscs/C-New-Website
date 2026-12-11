@@ -31,7 +31,6 @@ test.describe('Frontend', () => {
         'services',
         'results',
         'case-studies',
-        'industries',
         'plans',
         'health-check',
         'testimonials',
@@ -94,8 +93,8 @@ test.describe('Frontend', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     for (const locale of ['en', 'ar'] as const) {
       const L = {
-        en: { open: 'Open menu', services: 'Services', all: 'All services', contact: 'Contact us', industries: 'Industries' },
-        ar: { open: 'فتح القائمة', services: 'الخدمات', all: 'كل الخدمات', contact: 'اتصل بنا', industries: 'القطاعات' },
+        en: { open: 'Open menu', services: 'Services', all: 'All services', contact: 'Contact us', products: 'Products' },
+        ar: { open: 'فتح القائمة', services: 'الخدمات', all: 'كل الخدمات', contact: 'اتصل بنا', products: 'المنتجات' },
       }[locale]
       await page.goto(`${BASE}/${locale}`)
       await page.getByRole('button', { name: L.open }).click()
@@ -108,7 +107,7 @@ test.describe('Frontend', () => {
       await expect(services).toHaveAttribute('aria-expanded', 'true')
       await expect(panel.getByRole('link', { name: L.all })).toBeVisible()
       // One submenu at a time.
-      await panel.getByRole('button', { name: L.industries }).click()
+      await panel.getByRole('button', { name: L.products }).click()
       await expect(services).toHaveAttribute('aria-expanded', 'false')
       await panel.getByRole('link', { name: L.all }).waitFor({ state: 'hidden' })
     }

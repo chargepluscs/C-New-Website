@@ -7,7 +7,7 @@ export const Products = contentCollection({
   singular: 'Product',
   plural: 'Products',
   group: 'Catalogue',
-  columns: ['title', 'category', 'brand', 'inStock', 'isPlaceholder'],
+  columns: ['title', 'category', 'brand', 'condition', 'priceEgp', 'inStock', 'isPlaceholder'],
   extra: {
     access: { ...contentAccess, read: readVisibleProducts },
     hooks: { beforeChange: [productSpecRules] },
@@ -29,6 +29,30 @@ export const Products = contentCollection({
         },
         { name: 'brand', type: 'relationship', relationTo: 'brands' },
         { name: 'sku', type: 'text', label: 'Model / SKU' },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'condition',
+          type: 'select',
+          required: true,
+          defaultValue: 'new',
+          options: [
+            { label: 'New', value: 'new' },
+            { label: 'Used', value: 'used' },
+            { label: 'Refurbished', value: 'refurbished' },
+          ],
+          admin: { width: '30%', description: 'Shown as a badge and used as a filter.' },
+        },
+        {
+          name: 'bestFor',
+          type: 'text',
+          localized: true,
+          label: 'Best for',
+          admin: { width: '70%', description: 'Who it suits, e.g. "Office staff who want a 15.6\" screen".' },
+        },
       ],
     },
     { name: 'summary', type: 'textarea', required: true, localized: true },

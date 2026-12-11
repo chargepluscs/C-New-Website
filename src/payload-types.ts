@@ -588,6 +588,8 @@ export interface Media {
   };
 }
 /**
+ * Shown as a badge on case studies and as the industry filter on the case studies page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "industries".
  */
@@ -616,9 +618,6 @@ export interface Industry {
     | 'award'
     | 'clock'
     | 'target';
-  /**
-   * Real project photo (no stock). Shown on the industry tile and page.
-   */
   image?: (number | null) | Media;
   body?: {
     root: {
@@ -1347,6 +1346,14 @@ export interface Product {
   category: number | ProductCategory;
   brand?: (number | null) | Brand;
   sku?: string | null;
+  /**
+   * Shown as a badge and used as a filter.
+   */
+  condition: 'new' | 'used' | 'refurbished';
+  /**
+   * Who it suits, e.g. "Office staff who want a 15.6" screen".
+   */
+  bestFor?: string | null;
   summary: string;
   /**
    * The first image is the main one.
@@ -1472,10 +1479,18 @@ export interface ProductCategory {
         type: 'text' | 'number' | 'boolean' | 'choice';
         required?: boolean | null;
         filterable?: boolean | null;
+        /**
+         * Listed on the product card; the rest go under "Full specs". A spec keyed "<key>-detail" shows as a second line under "<key>".
+         */
+        onCard?: boolean | null;
         options?:
           | {
               value: string;
               label: string;
+              /**
+               * Optional. Choices with the same group sit under it in the filter, e.g. "Intel" › Core i5, Core i7.
+               */
+              group?: string | null;
               id?: string | null;
             }[]
           | null;
@@ -2611,6 +2626,8 @@ export interface ProductsSelect<T extends boolean = true> {
   category?: T;
   brand?: T;
   sku?: T;
+  condition?: T;
+  bestFor?: T;
   summary?: T;
   images?: T;
   description?: T;
@@ -2660,11 +2677,13 @@ export interface ProductCategoriesSelect<T extends boolean = true> {
         type?: T;
         required?: T;
         filterable?: T;
+        onCard?: T;
         options?:
           | T
           | {
               value?: T;
               label?: T;
+              group?: T;
               id?: T;
             };
         id?: T;
@@ -3105,7 +3124,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Header {
   id: number;
   /**
-   * Empty = default menu. "Services" and "Industries" menus list their pages.
+   * Empty = default menu. "Services list" lists the service pages; "Product categories" lists the main product categories shown on the site.
    */
   navItems?:
     | {
@@ -3114,7 +3133,7 @@ export interface Header {
          * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
          */
         href: string;
-        submenu?: ('none' | 'services' | 'industries') | null;
+        submenu?: ('none' | 'services' | 'products' | 'industries') | null;
         /**
          * Last submenu link, e.g. "All services"
          */
