@@ -504,5 +504,113 @@
     "youtube": "Watch on YouTube",
     "related": "Videos",
     "empty": "New videos are on their way. Meanwhile, see our YouTube channel."
+  },
+  "Assessment": {
+    "metaTitle": "Free IT assessment",
+    "metaDescription": "Book a free look at your company's IT by a Charge+ engineer: a 1–2 hour visit and a written report with priorities. No obligation.",
+    "eyebrow": "Free IT assessment",
+    "lead": "A free look at your IT,",
+    "accent": "by an engineer, not a salesperson.",
+    "lede": "Three short steps, about 2 minutes. We'll call you within one working day to book a visit.",
+    "formTitle": "Book your free assessment",
+    "steps": {
+      "progress": "Step {step} of {total}",
+      "titles": [
+        "Your company",
+        "Your IT today",
+        "How to reach you"
+      ],
+      "next": "Next",
+      "back": "Back"
+    },
+    "send": "Book my free assessment",
+    "next": {
+      "title": "What happens next",
+      "items": [
+        "We call you within 1 working day to agree a time.",
+        "An engineer visits for 1–2 hours, on site or remotely.",
+        "You get a short written report with clear priorities."
+      ],
+      "free": "Free, with no obligation. We never share your details."
+    },
+    "fields": {
+      "company": "Company name",
+      "industry": "Industry",
+      "companySize": "Number of employees",
+      "sites": "Number of sites or branches",
+      "governorate": "Governorate / city",
+      "itSupport": "Who looks after your IT now?",
+      "devices": "About how many computers and laptops?",
+      "servers": "Do you have servers on site?",
+      "painPoints": "What's bothering you?",
+      "painPointsHint": "Tick all that apply.",
+      "notes": "Anything else we should know?",
+      "name": "Full name",
+      "jobTitle": "Job title",
+      "email": "Work email",
+      "phone": "Mobile",
+      "preferredContact": "How should we contact you?",
+      "bestTime": "Best time",
+      "visitType": "Visit type"
+    },
+    "options": {
+      "industry": {
+        "manufacturing": "Manufacturing",
+        "medical": "Medical",
+        "call-center": "Call center",
+        "contracting": "Contracting",
+        "trading": "Trading / retail",
+        "other": "Other"
+      },
+      "sites": {
+        "1": "1",
+        "2-3": "2–3",
+        "4-10": "4–10",
+        "10+": "More than 10"
+      },
+      "itSupport": {
+        "none": "No one",
+        "in-house": "An in-house person",
+        "outside": "An outside company",
+        "mix": "A mix"
+      },
+      "servers": {
+        "yes": "Yes",
+        "no": "No",
+        "not-sure": "Not sure"
+      },
+      "painPoints": {
+        "slow-network": "Slow network or Wi-Fi",
+        "breakdowns": "Frequent breakdowns",
+        "backups": "Backups",
+        "security": "Viruses or security",
+        "email": "Email problems",
+        "no-docs": "No IT documentation",
+        "slow-support": "Slow support",
+        "new-office": "New office setup",
+        "cost": "Cost control",
+        "other": "Something else"
+      },
+      "preferredContact": {
+        "whatsapp": "WhatsApp",
+        "call": "Phone call",
+        "email": "Email"
+      },
+      "bestTime": {
+        "morning": "Morning",
+        "afternoon": "Afternoon"
+      },
+      "visitType": {
+        "on-site": "On site",
+        "remote": "Remote",
+        "either": "Either is fine"
+      }
+    },
+    "choose": "Choose…",
+    "prefilled": "We've filled in what you told us in the health check.",
+    "thanksTitle": "Thank you, your assessment is booked",
+    "thanksText": "An engineer will contact you within one working day. Your request number is {lead}.",
+    "thanksWhatsapp": "Message us on WhatsApp now",
+    "whatsappMessage": "Hi Charge+, I've just booked a free IT assessment for {company} (request {lead})."
   }
 }

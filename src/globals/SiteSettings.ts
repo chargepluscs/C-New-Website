@@ -122,6 +122,24 @@ export const SiteSettings: GlobalConfig = {
                   admin: { description: 'Used when a service has no request email of its own.' },
                 },
                 {
+                  name: 'assessment',
+                  type: 'relationship',
+                  relationTo: 'recipient-emails',
+                  hasMany: true,
+                  filterOptions: verifiedRecipientsOnly,
+                  label: 'Free IT assessment and health check',
+                  admin: {
+                    description:
+                      'Assessment requests and IT health check results. Empty: they go to the contact form recipients.',
+                  },
+                },
+                {
+                  name: 'assessmentAutoReply',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'Send visitors a "we got your assessment request" email',
+                },
+                {
                   name: 'contactAutoReply',
                   type: 'checkbox',
                   defaultValue: true,

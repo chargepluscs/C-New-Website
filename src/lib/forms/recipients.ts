@@ -22,8 +22,14 @@ export async function verifiedEmails(
 /** Verified recipients of one of the SiteSettings → Form recipients fields. */
 export async function settingsRecipients(
   payload: Payload,
-  field: 'contact' | 'serviceRequests',
+  field: 'contact' | 'serviceRequests' | 'assessment',
 ): Promise<string[]> {
   const s = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
   return verifiedEmails(payload, s.formRecipients?.[field])
+}
+
+/** Assessment / health check recipients, else the contact form's. */
+export async function assessmentRecipients(payload: Payload): Promise<string[]> {
+  const own = await settingsRecipients(payload, 'assessment')
+  return own.length ? own : settingsRecipients(payload, 'contact')
 }

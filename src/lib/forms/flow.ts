@@ -50,8 +50,8 @@ export async function startSubmission(
   const email = def.emailOf(parsed.data)
 
   if (isRemembered(jar.get(REMEMBER_COOKIE), email)) {
-    await completeSubmission(payload, def, parsed.data, { ...ctx, emailVerified: true })
-    return { status: 'done' }
+    const { leadId, result } = await completeSubmission(payload, def, parsed.data, { ...ctx, emailVerified: true })
+    return { status: 'done', leadId, data: result }
   }
 
   const pending: PendingSubmission = {
@@ -98,10 +98,14 @@ export async function confirmSubmission(
   const def = getForm(check.doc.formId ?? '')
   const pending = check.doc.pending as PendingSubmission | null
   if (!def || !pending) return { status: 'error', error: 'server' }
-  await completeSubmission(payload, def, pending.data, { ...pending.meta, ip: ctx.ip, emailVerified: true })
+  const { leadId, result } = await completeSubmission(payload, def, pending.data, {
+    ...pending.meta,
+    ip: ctx.ip,
+    emailVerified: true,
+  })
   await deleteVerification(payload, check.doc.id)
   jar.set(REMEMBER_COOKIE, rememberValue(check.doc.email), rememberCookieOptions())
-  return { status: 'done' }
+  return { status: 'done', leadId, data: result }
 }
 
 export async function resendSubmissionCode(

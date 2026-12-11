@@ -176,7 +176,7 @@ describe('visitor form flow', () => {
     expect((await payload.find({ collection: 'leads', where: { email: { equals: email } }, overrideAccess: true })).totalDocs).toBe(0)
 
     const code = (await latestCode(email))!
-    expect(await confirmSubmission(payload, started.token, code, { ip: IP }, cookies)).toEqual({ status: 'done' })
+    expect(await confirmSubmission(payload, started.token, code, { ip: IP }, cookies)).toMatchObject({ status: 'done', leadId: expect.any(Number) })
 
     const leads = await payload.find({ collection: 'leads', where: { email: { equals: email } }, overrideAccess: true })
     expect(leads.totalDocs).toBe(1)
@@ -189,7 +189,7 @@ describe('visitor form flow', () => {
 
     // Same browser, same email: no second code.
     expect(cookies.values[REMEMBER_COOKIE]).toBeTruthy()
-    expect(await startSubmission(payload, def as FormDefinition, values(email), guard(), ctx, cookies)).toEqual({ status: 'done' })
+    expect(await startSubmission(payload, def as FormDefinition, values(email), guard(), ctx, cookies)).toMatchObject({ status: 'done', leadId: expect.any(Number) })
     const again = await payload.find({ collection: 'leads', where: { email: { equals: email } }, overrideAccess: true })
     leadIds.push(...again.docs.map((d) => d.id))
     expect(again.totalDocs).toBe(2)

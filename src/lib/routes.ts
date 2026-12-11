@@ -20,7 +20,7 @@ export const routes = {
   insight: (slug: string) => `/insights/${slug}`,
   resources: '/#insights', // /resources (Phase 3: gated guides)
   healthCheck: '/#health-check', // /it-health-check (Phase 3)
-  assessment: '/#get-started', // /free-it-assessment (Phase 3)
+  assessment: '/free-it-assessment',
   about: '/about',
   careers: '/careers',
   contact: '/contact',

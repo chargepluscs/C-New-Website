@@ -42,7 +42,7 @@ export async function completeSubmission<D>(
   def: FormDefinition,
   data: D,
   meta: SubmissionMeta,
-): Promise<{ leadId: number; notified: boolean }> {
+): Promise<{ leadId: number; notified: boolean; result?: Record<string, unknown> }> {
   const lead = await payload.create({
     collection: 'leads',
     overrideAccess: true,
@@ -106,5 +106,5 @@ export async function completeSubmission<D>(
     }
   }
 
-  return { leadId: lead.id, notified }
+  return { leadId: lead.id, notified, result: def.result?.(data, lead.id) }
 }

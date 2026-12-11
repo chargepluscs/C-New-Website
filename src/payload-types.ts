@@ -831,7 +831,33 @@ export interface Lead {
    * Contact form topic
    */
   topic?: ('sales' | 'support' | 'partnership' | 'other') | null;
-  painPoints?: string | null;
+  jobTitle?: string | null;
+  industry?: ('manufacturing' | 'medical' | 'call-center' | 'contracting' | 'trading' | 'other') | null;
+  sites?: ('1' | '2-3' | '4-10' | '10+') | null;
+  itSupport?: ('none' | 'in-house' | 'outside' | 'mix') | null;
+  devices?: ('1-10' | '11-25' | '26-50' | '51-100' | '100+') | null;
+  servers?: ('yes' | 'no' | 'not-sure') | null;
+  painPoints?:
+    | (
+        | 'slow-network'
+        | 'breakdowns'
+        | 'backups'
+        | 'security'
+        | 'email'
+        | 'no-docs'
+        | 'slow-support'
+        | 'new-office'
+        | 'cost'
+        | 'other'
+      )[]
+    | null;
+  preferredContact?: ('whatsapp' | 'call' | 'email') | null;
+  bestTime?: ('morning' | 'afternoon') | null;
+  visitType?: ('on-site' | 'remote' | 'either') | null;
+  /**
+   * The IT health check this visitor took before booking.
+   */
+  relatedLead?: (number | null) | Lead;
   message?: string | null;
   pageUrl?: string | null;
   quizScore?: number | null;
@@ -2969,7 +2995,17 @@ export interface LeadsSelect<T extends boolean = true> {
   emailVerified?: T;
   ipCountry?: T;
   topic?: T;
+  jobTitle?: T;
+  industry?: T;
+  sites?: T;
+  itSupport?: T;
+  devices?: T;
+  servers?: T;
   painPoints?: T;
+  preferredContact?: T;
+  bestTime?: T;
+  visitType?: T;
+  relatedLead?: T;
   message?: T;
   pageUrl?: T;
   quizScore?: T;
@@ -3233,6 +3269,11 @@ export interface SiteSetting {
      * Used when a service has no request email of its own.
      */
     serviceRequests?: (number | RecipientEmail)[] | null;
+    /**
+     * Assessment requests and IT health check results. Empty: they go to the contact form recipients.
+     */
+    assessment?: (number | RecipientEmail)[] | null;
+    assessmentAutoReply?: boolean | null;
     contactAutoReply?: boolean | null;
   };
   /**
@@ -3455,6 +3496,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         contact?: T;
         serviceRequests?: T;
+        assessment?: T;
+        assessmentAutoReply?: T;
         contactAutoReply?: T;
       };
   clientPortalUrl?: T;

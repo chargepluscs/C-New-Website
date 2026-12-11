@@ -2,6 +2,21 @@ import type { CollectionConfig } from 'payload'
 
 import { isAdmin, isStaff } from '../access'
 import { GOVERNORATES, governorateLabel } from '../lib/forms/egypt'
+import {
+  BEST_TIMES,
+  CONTACT_METHODS,
+  DEVICE_COUNTS,
+  INDUSTRIES,
+  IT_SUPPORT,
+  PAIN_POINTS,
+  SERVERS,
+  SITE_COUNTS,
+  VISIT_TYPES,
+} from '../lib/forms/schemas/assessment'
+import { assessmentLabels as L } from '../lib/forms/staff-labels'
+
+const opts = (values: readonly string[], labels: Record<string, string>) =>
+  values.map((value) => ({ label: labels[value] ?? value, value }))
 
 /**
  * Leads from every form (Phase 3 creates them from server actions with overrideAccess).
@@ -107,7 +122,56 @@ export const Leads: CollectionConfig = {
         { label: 'Other', value: 'other' },
       ],
     },
-    { name: 'painPoints', type: 'textarea' },
+    {
+      type: 'collapsible',
+      label: 'Free IT assessment',
+      admin: { initCollapsed: false, condition: (data) => data?.source === 'assessment' },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'jobTitle', type: 'text' },
+            { name: 'industry', type: 'select', options: opts(INDUSTRIES, L.industry) },
+            { name: 'sites', type: 'select', label: 'Sites / branches', options: opts(SITE_COUNTS, L.plain) },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'itSupport', type: 'select', label: 'IT looked after by', options: opts(IT_SUPPORT, L.itSupport) },
+            { name: 'devices', type: 'select', label: 'Computers and laptops', options: opts(DEVICE_COUNTS, L.plain) },
+            { name: 'servers', type: 'select', label: 'Servers on site', options: opts(SERVERS, L.servers) },
+          ],
+        },
+        {
+          name: 'painPoints',
+          type: 'select',
+          hasMany: true,
+          label: "What's bothering them",
+          options: opts(PAIN_POINTS, L.painPoints),
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'preferredContact',
+              type: 'select',
+              label: 'Preferred contact',
+              options: opts(CONTACT_METHODS, L.contact),
+            },
+            { name: 'bestTime', type: 'select', label: 'Best time', options: opts(BEST_TIMES, L.bestTime) },
+            { name: 'visitType', type: 'select', label: 'Visit', options: opts(VISIT_TYPES, L.visitType) },
+          ],
+        },
+        {
+          name: 'relatedLead',
+          type: 'relationship',
+          relationTo: 'leads',
+          label: 'From health check',
+          admin: { description: 'The IT health check this visitor took before booking.' },
+        },
+      ],
+    },
     { name: 'message', type: 'textarea' },
     { name: 'pageUrl', type: 'text' },
     {

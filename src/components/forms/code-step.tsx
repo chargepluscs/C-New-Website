@@ -63,7 +63,7 @@ export function CodeStep({
   locale: string
   formId: string
   labels: CodeLabels
-  onDone: () => void
+  onDone: (result: Extract<FormResult, { status: 'done' }>) => void
   /** The code was cancelled (too many wrong tries): back to the form. */
   onCancelled: () => void
   onChangeEmail: () => void
@@ -118,7 +118,7 @@ export function CodeStep({
     setMessage(null)
     try {
       const r = await verifyFormCode(token, code)
-      if (r.status === 'done') return onDone()
+      if (r.status === 'done') return onDone(r)
       if (r.status === 'error' && r.error === 'code-cancelled') return onCancelled()
       if (r.status === 'error') {
         setMessage({ ok: false, text: errorText(r) })

@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckCircle2, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle } from 'lucide-react'
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   type DefaultValues,
@@ -41,6 +41,14 @@ export type KitLabels = FieldLabels & {
   code: CodeLabels
 }
 
+export type DoneResult = Extract<FormResult, { status: 'done' }>
+
+/** Multi-step forms: the fields checked before each step's Next, and the buttons' words. */
+export type StepsConfig = {
+  fields: string[][]
+  labels: { next: string; back: string; /** "{step}" and "{total}" are filled in. */ progress: string; titles: string[] }
+}
+
 type Props<S extends z.ZodType<FieldValues, FieldValues>> = {
   formId: string
   schema: S
@@ -51,8 +59,21 @@ type Props<S extends z.ZodType<FieldValues, FieldValues>> = {
   whatsappHref: string
   submitLabel?: string
   className?: string
-  children: (form: UseFormReturn<z.input<S>, unknown, z.output<S>>) => ReactNode
+  /** Steps checked one at a time in the browser; the server action runs once, at the end. */
+  steps?: StepsConfig
+  /** sessionStorage key: answers survive a refresh until the form is sent. */
+  persistKey?: string
+  /** Values to start from (read in the browser, e.g. carried over from the quiz). */
+  prefill?: () => Partial<z.input<S>> | null
+  /** Analytics events (defaults: lead_* only). */
+  events?: { start?: string; step?: string; submit?: string }
+  /** Replaces the default thank-you state. */
+  renderDone?: (result: DoneResult, values: z.output<S>) => ReactNode
+  children: (form: UseFormReturn<z.input<S>, unknown, z.output<S>>, ctx: { step: number }) => ReactNode
 }
+
+const fill = (s: string, vars: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''))
 
 export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   formId,
@@ -63,6 +84,11 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   whatsappHref,
   submitLabel,
   className,
+  steps,
+  persistKey,
+  prefill,
+  events,
+  renderDone,
   children,
 }: Props<S>) {
   const form = useForm<z.input<S>, unknown, z.output<S>>({
@@ -75,7 +101,12 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   const [token, setToken] = useState<string | null>(null)
   const [turnstileKey, setTurnstileKey] = useState(0)
   const [error, setError] = useState<FormError | null>(null)
-  const [done, setDone] = useState(false)
+  const [done, setDone] = useState<DoneResult | null>(null)
+  const [step, setStep] = useState(0)
+  const started = useRef(false)
+  const stepHeading = useRef<HTMLParagraphElement>(null)
+  const total = steps?.fields.length ?? 1
+  const last = step >= total - 1
   const [pending, setPending] = useState<{
     token: string
     email: string
@@ -87,6 +118,44 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   useEffect(() => {
     startedAt.current = Date.now()
   }, [])
+
+  // Restore answers kept in this tab (refresh), else start from the prefill.
+  useEffect(() => {
+    let saved: { values?: Partial<z.input<S>>; step?: number } | null = null
+    if (persistKey) {
+      try {
+        saved = JSON.parse(sessionStorage.getItem(persistKey) ?? 'null')
+      } catch {
+        saved = null
+      }
+    }
+    const initial = saved?.values ?? prefill?.() ?? null
+    if (initial) form.reset({ ...defaultValues, ...initial } as z.input<S>)
+    // Read after hydration so the server HTML stays the same for everyone.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved?.step && saved.step > 0 && saved.step < total) setStep(saved.step)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Keep the answers (and the step) in this tab until the form is sent.
+  useEffect(() => {
+    if (!persistKey) return
+    const save = (values: unknown) => {
+      try {
+        sessionStorage.setItem(persistKey, JSON.stringify({ values, step }))
+      } catch {
+        // Storage blocked (private mode): the form still works, just without the safety net.
+      }
+    }
+    save(form.getValues())
+    return form.subscribe({ formState: { values: true }, callback: ({ values }) => save(values) })
+  }, [form, persistKey, step])
+
+  const markStarted = () => {
+    if (started.current) return
+    started.current = true
+    if (events?.start) track(events.start, { locale })
+  }
   useEffect(() => {
     if (error) banner.current?.focus()
   }, [error])
@@ -96,13 +165,40 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
 
   const onToken = useCallback((t: string | null) => setToken(t), [])
 
+  const finish = (result: DoneResult) => {
+    setDone(result)
+    track('lead_submit', { form: formId, locale })
+    if (events?.submit) track(events.submit, { locale })
+    if (persistKey) {
+      try {
+        sessionStorage.removeItem(persistKey)
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  const goTo = (next: number) => {
+    setStep(next)
+    if (events?.step) track(events.step, { step: next + 1, locale })
+    setTimeout(() => {
+      stepHeading.current?.focus()
+      stepHeading.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    }, 0)
+  }
+
+  const nextStep = async () => {
+    markStarted()
+    const fields = (steps?.fields[step] ?? []) as Path<z.input<S>>[]
+    if (await form.trigger(fields, { shouldFocus: true })) goTo(step + 1)
+  }
+
   const handle = (result: FormResult) => {
     // Turnstile tokens are single use: get a fresh one for the next attempt.
     setToken(null)
     setTurnstileKey((k) => k + 1)
     if (result.status === 'done') {
-      setDone(true)
-      track('lead_submit', { form: formId, locale })
+      finish(result)
       return
     }
     if (result.status === 'code') {
@@ -113,6 +209,12 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
     if (result.fieldErrors) {
       for (const [name, key] of Object.entries(result.fieldErrors)) {
         form.setError(name as Path<z.input<S>>, { message: key })
+      }
+      // Back to the first step with a field the server refused.
+      if (steps) {
+        const names = Object.keys(result.fieldErrors)
+        const first = steps.fields.findIndex((f) => f.some((n) => names.includes(n)))
+        if (first >= 0 && first !== step) setStep(first)
       }
     }
     setError(result.error)
@@ -133,8 +235,24 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
       handle({ status: 'error', error: 'server' })
     }
   }
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => form.handleSubmit(send)(e)
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    markStarted()
+    if (!last) {
+      // Enter on an earlier step moves on rather than sending.
+      e.preventDefault()
+      void nextStep()
+      return
+    }
+    return form.handleSubmit(send)(e)
+  }
 
+  if (done && renderDone) {
+    return (
+      <div ref={thanks} tabIndex={-1} role="status" className="outline-none" data-form-state="done">
+        {renderDone(done, form.getValues() as z.output<S>)}
+      </div>
+    )
+  }
   if (done) {
     return (
       <div
@@ -159,10 +277,9 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
       locale={locale}
       formId={formId}
       labels={labels.code}
-      onDone={() => {
+      onDone={(result) => {
         setPending(null)
-        setDone(true)
-        track('lead_submit', { form: formId, locale })
+        finish(result)
       }}
       onCancelled={() => {
         setPending(null)
@@ -205,7 +322,35 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
           </div>
         ) : null}
 
-        {children(form)}
+        {steps ? (
+          <div className="space-y-3">
+            <p
+              ref={stepHeading}
+              tabIndex={-1}
+              className="text-sm font-semibold text-green-700 outline-none"
+              data-form-step={step + 1}
+            >
+              {fill(steps.labels.progress, { step: step + 1, total })}
+              <span className="text-slate-400"> · </span>
+              <span className="text-forest-900">{steps.labels.titles[step]}</span>
+            </p>
+            <div
+              className="h-1.5 overflow-hidden rounded-full bg-slate-200"
+              role="progressbar"
+              aria-valuemin={1}
+              aria-valuemax={total}
+              aria-valuenow={step + 1}
+              aria-label={fill(steps.labels.progress, { step: step + 1, total })}
+            >
+              <div
+                className="h-full rounded-full bg-green-600 transition-[width] duration-300"
+                style={{ width: `${((step + 1) / total) * 100}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        <div onChange={markStarted}>{children(form, { step })}</div>
 
         {/* Honeypot: off-screen and out of the tab order; people never fill it in. */}
         <div aria-hidden className="absolute -start-[9999px] h-px w-px overflow-hidden">
@@ -222,18 +367,27 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
           </label>
         </div>
 
-        <Turnstile key={turnstileKey} locale={locale} action={formId} onToken={onToken} />
+        {last ? <Turnstile key={turnstileKey} locale={locale} action={formId} onToken={onToken} /> : null}
 
-        <Button
-          type="submit"
-          variant="solid"
-          size="lg"
-          disabled={submitting}
-          className="w-full sm:w-auto"
-        >
-          {submitting ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
-          {submitting ? labels.sending : (submitLabel ?? labels.send)}
-        </Button>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
+          {steps && step > 0 ? (
+            <Button type="button" variant="outline-dark" size="lg" onClick={() => goTo(step - 1)} className="w-full sm:w-auto">
+              <ArrowLeft aria-hidden className="rtl:-scale-x-100" />
+              {steps.labels.back}
+            </Button>
+          ) : null}
+          {last ? (
+            <Button type="submit" variant="solid" size="lg" disabled={submitting} className="w-full sm:w-auto">
+              {submitting ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
+              {submitting ? labels.sending : (submitLabel ?? labels.send)}
+            </Button>
+          ) : (
+            <Button type="submit" variant="solid" size="lg" className="w-full sm:w-auto">
+              {steps?.labels.next}
+              <ArrowRight aria-hidden className="rtl:-scale-x-100" />
+            </Button>
+          )}
+        </div>
       </form>
     </>
   )

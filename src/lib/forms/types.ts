@@ -53,6 +53,11 @@ export type FormDefinition<S extends z.ZodType = z.ZodType> = {
     leadId: number,
     payload: Payload,
   ) => Notification | Promise<Notification>
+  /**
+   * What the browser gets back once the lead is saved (e.g. the quiz report). Only what the
+   * visitor may see: it reaches their browser.
+   */
+  result?: (data: z.output<S>, leadId: number) => Record<string, unknown>
   /** Optional "we received your message" email to the visitor, in their language. */
   autoReply?: (
     payload: Payload,
@@ -83,7 +88,8 @@ export type FormError =
   | 'too-soon'
 
 export type FormResult =
-  | { status: 'done' }
+  /** Completed. `leadId` is the saved lead's number (absent when a bot was silently dropped). */
+  | { status: 'done'; leadId?: number; data?: Record<string, unknown> }
   /** A code was emailed: the browser shows the code step for this token. */
   | { status: 'code'; token: string; email: string; resendAfterSeconds: number }
   | {
