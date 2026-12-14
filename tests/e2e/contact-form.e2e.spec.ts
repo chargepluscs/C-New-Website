@@ -19,8 +19,8 @@ const visitors: string[] = []
 let restore: Awaited<ReturnType<typeof setFormRecipients>>
 
 const copy = {
-  en: { email: 'Email', phone: 'Phone', governorate: 'Governorate / city', message: 'Message', send: 'Send message', code: 'Verification code', confirm: 'Confirm and send', thanks: "Thank you, we've got it" },
-  ar: { email: 'البريد الإلكتروني', phone: 'رقم الهاتف', governorate: 'المحافظة / المدينة', message: 'الرسالة', send: 'إرسال الرسالة', code: 'رمز التحقق', confirm: 'تأكيد وإرسال', thanks: 'شكرًا لك، وصلتنا رسالتك' },
+  en: { email: 'Email', phone: 'Phone', governorate: 'Governorate / city', optional: 'optional', message: 'Message', send: 'Send message', code: 'Verification code', confirm: 'Confirm and send', thanks: "Thank you, we've got it" },
+  ar: { email: 'البريد الإلكتروني', phone: 'رقم الهاتف', governorate: 'المحافظة / المدينة', optional: 'اختياري', message: 'الرسالة', send: 'إرسال الرسالة', code: 'رمز التحقق', confirm: 'تأكيد وإرسال', thanks: 'شكرًا لك، وصلتنا رسالتك' },
 }
 
 async function fillAndSend(page: Page, locale: 'en' | 'ar', email: string) {
@@ -30,7 +30,8 @@ async function fillAndSend(page: Page, locale: 'en' | 'ar', email: string) {
   await expect(form).toBeVisible()
   await form.getByRole('textbox', { name: t.email, exact: true }).fill(email)
   await form.getByRole('textbox', { name: t.phone, exact: true }).fill('0100 123 4567')
-  await form.getByLabel(t.governorate, { exact: true }).selectOption('giza')
+  // Optional fields keep "(optional)" in their accessible name, so screen readers say it too.
+  await form.getByRole('combobox', { name: `${t.governorate} (${t.optional})`, exact: true }).selectOption('giza')
   await form.getByRole('textbox', { name: t.message, exact: true }).fill(`e2e ${locale} message ${stamp}`)
   await waitFillTime(page)
   await form.getByRole('button', { name: t.send }).click()

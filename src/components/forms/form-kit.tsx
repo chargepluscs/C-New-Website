@@ -190,7 +190,12 @@ export function FormKit<S extends z.ZodType<FieldValues, FieldValues>>({
   const nextStep = async () => {
     markStarted()
     const fields = (steps?.fields[step] ?? []) as Path<z.input<S>>[]
-    if (await form.trigger(fields, { shouldFocus: true })) goTo(step + 1)
+    if (await form.trigger(fields, { shouldFocus: true })) return goTo(step + 1)
+    // trigger() is not a submit, so in onTouched mode an untouched field would keep its error until
+    // blur. That blur is usually the visitor's next click, and the error vanishing shifts the layout
+    // between mousedown and mouseup, so the click misses (e.g. a radio below stays unticked). Marking
+    // the step's fields touched makes them re-check as they are typed in, as after a submit.
+    for (const name of fields) form.setValue(name, form.getValues(name), { shouldTouch: true })
   }
 
   const handle = (result: FormResult) => {

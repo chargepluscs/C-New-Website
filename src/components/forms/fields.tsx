@@ -69,7 +69,10 @@ function Wrapper({
             *
           </span>
         ) : (
-          <span className="ms-1.5 font-normal text-slate-500">({optional})</span>
+          <>
+            {/* A real space, so the accessible name reads "City (optional)", not "City(optional)". */}{' '}
+            <span className="ms-0.5 font-normal text-slate-500">({optional})</span>
+          </>
         )}
       </label>
       {children}
@@ -305,7 +308,10 @@ function ChoiceGroup({
             *
           </span>
         ) : (
-          <span className="ms-1.5 font-normal text-slate-500">({optional})</span>
+          <>
+            {' '}
+            <span className="ms-0.5 font-normal text-slate-500">({optional})</span>
+          </>
         )}
       </legend>
       <div

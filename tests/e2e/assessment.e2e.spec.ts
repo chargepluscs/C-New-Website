@@ -60,6 +60,12 @@ async function setAssessmentRecipients(ids: number[]): Promise<number[]> {
 }
 
 const form = (page: Page) => page.locator('form[data-form="assessment"]')
+/**
+ * The form saves its progress in this tab from its first effect, so once that is there React has
+ * hydrated. A click before then is a plain GET submit that reloads the page (slow dev server, busy suite).
+ */
+const hydrated = (page: Page) =>
+  expect.poll(() => page.evaluate(() => sessionStorage.getItem('cp:assessment-progress'))).not.toBeNull()
 
 test.describe.serial('Free IT assessment', () => {
   test.beforeAll(async () => {
@@ -82,6 +88,7 @@ test.describe.serial('Free IT assessment', () => {
 
       // Step 1: Next checks this step only.
       await expect(f.locator('[data-form-step="1"]')).toContainText(t.step(1))
+      await hydrated(page)
       await f.getByRole('button', { name: t.next }).click()
       await expect(f.getByText(t.required).first()).toBeVisible()
       await f.getByRole('textbox', { name: t.company }).fill(`E2E Co ${locale}`)
@@ -142,14 +149,16 @@ test.describe.serial('Free IT assessment', () => {
   }
 
   test('a quiz result prefills the form', async ({ page }) => {
-    await page.goto(`${BASE}/en/free-it-assessment`)
+    // Like the quiz: leave the answers in this tab, then open the form. Set them on a page without
+    // the form, or a form still hydrating there would take them first and keep them as its progress.
+    await page.goto(`${BASE}/robots.txt`)
     await page.evaluate(() =>
       sessionStorage.setItem(
         'cp:assessment-prefill',
         JSON.stringify({ company: 'Quiz Co', companySize: '11-25', name: 'Omar', email: 'omar@example.com' }),
       ),
     )
-    await page.reload()
+    await page.goto(`${BASE}/en/free-it-assessment`)
     const f = form(page)
     await expect(f).toContainText("We've filled in what you told us in the health check.")
     await expect(f.getByRole('textbox', { name: 'Company name' })).toHaveValue('Quiz Co')

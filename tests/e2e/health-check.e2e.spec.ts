@@ -109,9 +109,12 @@ test.describe.serial('IT health check', () => {
     await expect(page.locator('section#health-check a[href="/en/it-health-check"]')).toBeVisible()
   })
 
-  test('works on a phone without sideways scrolling', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 })
+  test('works on a phone without sideways scrolling', async ({ context }) => {
     for (const locale of ['en', 'ar']) {
+      // A tab of its own: the quiz keeps its progress in sessionStorage, so the second locale in the
+      // same tab would reopen at the question the first one reached, not at the start button.
+      const page = await context.newPage()
+      await page.setViewportSize({ width: 375, height: 812 })
       await page.goto(`${BASE}/${locale}/it-health-check`)
       await page.getByRole('button', { name: copy[locale as 'en' | 'ar'].start }).click()
       await expect(page.locator('[data-quiz-state="question"]')).toBeVisible()
