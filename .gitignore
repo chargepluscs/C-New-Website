@@ -53,3 +53,6 @@ node_modules/
 /.deploy/
 /deploy/*.env
 !/deploy/*.env.example
+
+# Local SQLite database (see DATABASE_URL)
+/data/

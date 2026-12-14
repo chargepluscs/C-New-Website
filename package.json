@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
-    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/plugin-redirects": "^3.94.2",
     "@payloadcms/plugin-seo": "^3.94.2",

@@ -5,7 +5,7 @@ Start with `.claude/skills/payload/SKILL.md` for a quick reference, then see `.c
 
 ## Project notes
 - Use Node 24 from `~/.local/node24/bin` (system Node 22.22 is too old for Payload 3.94). npm, not pnpm.
-- Local Postgres: docker container `chargeplus-web-db` on 127.0.0.1:5434. Dev uses schema push; **any schema change needs `npm run payload -- migrate:create <name>`** — production only applies committed migrations (`prodMigrations`).
+- Database: SQLite via `@payloadcms/db-sqlite` (the host has no PostgreSQL). Local file `data/chargeplus.db` (git-ignored; `DATABASE_URL=file:./data/chargeplus.db`). Raw SQL must be SQLite syntax, and dates are stored as ISO text. Don't enable SQLite transactions. Dev uses schema push; **any schema change needs `npm run payload -- migrate:create <name>`** — production only applies committed migrations (`prodMigrations`).
 - Deploy target is cPanel/Passenger: `output: 'standalone'`, bundle under `app/`, `start.cjs` entry. See `docs/DEPLOY_CPANEL.md`. Never put secrets in `deploy/*.env` or the bundle.
 - `NEXT_PUBLIC_*` and `SITE_INDEXABLE` are baked in at build time (pages are prerendered) — build per environment.
 - Design tokens live in `src/app/(frontend)/globals.css` (`@theme`). Use logical Tailwind utilities (`ms-/me-/start/end`) so Arabic RTL works.

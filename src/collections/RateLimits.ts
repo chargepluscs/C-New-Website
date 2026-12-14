@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 /**
- * Counters for src/lib/forms/rate-limit.ts. A table in Postgres, so limits hold across every
+ * Counters for src/lib/forms/rate-limit.ts. A database table, so limits hold across every
  * Passenger process. Keys are SHA-256 hashes (no IPs or emails stored). Not shown in the admin
  * and not reachable through the API.
  */

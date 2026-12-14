@@ -1,6 +1,6 @@
 # Deploying to cPanel (staging first)
 
-The site runs as a **Node.js app** on cPanel ("Setup Node.js App", Phusion Passenger) with **PostgreSQL**.
+The site runs as a **Node.js app** on cPanel ("Setup Node.js App", Phusion Passenger) with **SQLite** (one database file; the host has no PostgreSQL).
 We build on the laptop and upload the finished bundle. cPanel never runs `npm install` or `next build`.
 
 ```
@@ -11,6 +11,8 @@ We build on the laptop and upload the finished bundle. cPanel never runs `npm in
 ├── tmp/restart.txt            ← touched by deploy.sh to restart Passenger
 └── node_modules -> …          ← cPanel's own symlink, left alone
 ~/chargeplus-media/staging/    ← CMS uploads (MEDIA_DIR), outside the app so deploys never touch it
+~/chargeplus-data/staging.db   ← the database (DATABASE_URL), also outside the app
+~/chargeplus-backups/staging/  ← daily database copies (cron job, step 8)
 ```
 
 ---
@@ -20,11 +22,10 @@ We build on the laptop and upload the finished bundle. cPanel never runs `npm in
 ### 1. Subdomain
 **Domains** (or **Subdomains**) → create `staging.chargepluscs.com`. Accept the suggested document root, e.g. `public_html/staging`.
 
-### 2. PostgreSQL database
-**PostgreSQL Databases**:
-1. Create database `staging` (cPanel prefixes it, e.g. `cpuser_staging`).
-2. Create user `stagingapp` with a strong generated password, and save it in your password manager.
-3. **Add user to database** with **ALL PRIVILEGES**.
+### 2. Database folder
+No database server is needed. **File Manager** → in your home folder create `chargeplus-data`.
+Payload creates `staging.db` there on first start. Never put it inside `chargeplus-staging/` or
+`public_html/`: a deploy would delete it, and a web folder could serve it.
 
 ### 3. Media folder
 **File Manager** → in your home folder create `chargeplus-media/staging`.
@@ -44,7 +45,7 @@ Then, under **Environment variables**, add these. They stay in cPanel only and a
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | `postgresql://cpuser_stagingapp:PASSWORD@localhost:5432/cpuser_staging` |
+| `DATABASE_URL` | `file:/home/CPUSER/chargeplus-data/staging.db` (full path) |
 | `PAYLOAD_SECRET` | a long random string (on the laptop: `openssl rand -hex 32`) |
 | `MEDIA_DIR` | `/home/CPUSER/chargeplus-media/staging` (full path) |
 | `NODE_OPTIONS` | `--max-old-space-size=768` |
@@ -78,6 +79,19 @@ Fill in `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `REMOTE_APP_ROOT=chargeplus-staging`
 ### 7. (Optional) Password-protect staging
 **Directory Privacy** → `public_html/staging` → enable it and add a user. The site already sends `noindex`.
 
+### 8. Database backups
+**Cron Jobs** → add a job, **Once Per Day**. Use the "Enter to the virtual environment" command shown
+at the top of the app's page in **Setup Node.js App** (it starts with `source /home/CPUSER/nodevenv/...`):
+```bash
+source /home/CPUSER/nodevenv/chargeplus-staging/24/bin/activate && node /home/CPUSER/chargeplus-staging/app/backup-db.mjs /home/CPUSER/chargeplus-data/staging.db /home/CPUSER/chargeplus-backups/staging 14
+```
+It copies the database safely while the site runs, checks the copy, and keeps the newest 14.
+Download one now and then (or include `chargeplus-backups` and `chargeplus-media` in cPanel's own
+backups), since a copy on the same server doesn't survive losing the server.
+
+**Restore:** stop the app in Setup Node.js App, replace `staging.db` with a backup (and delete any
+`staging.db-wal` / `staging.db-shm` next to it), then start the app.
+
 ---
 
 ## Every deploy
@@ -99,7 +113,7 @@ The script:
 ## What `/healthz` proves (the Phase 0 trial)
 | Check | Meaning if it fails |
 |---|---|
-| `database.ok` | `DATABASE_URL` is wrong, or the user lacks privileges on the database |
+| `database.ok` | `DATABASE_URL` is wrong, the `chargeplus-data` folder doesn't exist, or the app can't write to it. If `detail` mentions `libsql`, the SQLite binary doesn't fit the server: send me the text |
 | `sharp.ok` | The image library binary doesn't fit the server's system libraries (glibc). Send me the `detail` text; the fallback is `@img/sharp-wasm32` |
 | `rssMb` | Memory in use. If cPanel kills the app, compare this with the account's RAM limit |
 

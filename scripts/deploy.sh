@@ -26,6 +26,7 @@ cp -a .next/static "$BUNDLE/app/.next/static"
 cp -a public "$BUNDLE/app/public"
 rm -f "$BUNDLE/app/.env"                     # runtime config comes from cPanel, never from the bundle
 cp scripts/start.cjs "$BUNDLE/start.cjs"
+cp scripts/backup-db.mjs "$BUNDLE/app/backup-db.mjs"   # uses the bundle's node_modules (daily cron)
 printf '{ "name": "chargeplus-web", "private": true }\n' > "$BUNDLE/package.json"
 
 if [[ "${DRY_RUN:-}" == "1" ]]; then echo "✓ DRY_RUN: bundle ready in $BUNDLE (not uploaded)"; exit 0; fi

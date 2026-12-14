@@ -1,4 +1,4 @@
-import { postgresAdapter } from '@payloadcms/db-postgres'
+import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -119,10 +119,14 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-    },
+  db: sqliteAdapter({
+    // A single SQLite file, e.g. file:/home/USER/chargeplus-data/staging.db (outside the app folder,
+    // so a deploy never touches it). Locally: file:./data/chargeplus.db
+    client: { url: process.env.DATABASE_URL || 'file:./data/chargeplus.db' },
+    // WAL lets readers and the writer work at the same time, and busyTimeout makes a second
+    // Passenger process wait for the write lock instead of failing.
+    wal: true,
+    busyTimeout: 5000,
     // Dev uses schema push; production applies committed migrations on startup
     // (the standalone server has no Payload CLI).
     push: process.env.NODE_ENV !== 'production',

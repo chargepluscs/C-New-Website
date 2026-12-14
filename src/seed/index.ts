@@ -26,15 +26,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const ctx = { disableRevalidate: true }
 
 function assertLocal() {
-  const url = process.env.DATABASE_URL ?? ''
-  let host = ''
-  try {
-    host = new URL(url).hostname
-  } catch {
-    // fall through
-  }
-  if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '::1'].includes(host)) {
-    throw new Error(`Refusing to seed: this script only runs against a local database (got "${host || 'none'}").`)
+  // The local database is a SQLite file inside this project (default file:./data/chargeplus.db).
+  // Servers keep theirs outside the app folder, so anything else is refused.
+  const url = process.env.DATABASE_URL || 'file:./data/chargeplus.db'
+  const file = url.startsWith('file:') ? path.resolve(url.slice('file:'.length)) : ''
+  if (process.env.NODE_ENV === 'production' || !file.startsWith(path.join(root, 'data') + path.sep)) {
+    throw new Error(`Refusing to seed: this script only runs against the local database in ./data (got "${url}").`)
   }
 }
 
