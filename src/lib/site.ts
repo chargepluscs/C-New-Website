@@ -9,8 +9,8 @@ export const site = {
   whatsappNumber: '201080855155',
   phones: ['+20 108 085 5155', '+20 103 322 5375'],
   email: 'info@chargepluscs.com',
-  // Client help desk / ticket portal (from the old site).
-  clientPortalUrl: 'https://odoo8.chargepluscs.com',
+  // Client help desk / ticket portal. Empty = the site's own "Coming soon" page (routes.clientPortal).
+  clientPortalUrl: '',
   socials: {
     facebook: 'https://www.facebook.com/ghchargerplus',
     instagram: 'https://www.instagram.com/chargeplus92',

@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 
 import { systemPrompt, type PageContext, type PromptSettings } from './prompt'
-import { runTool, type ToolContext, toolDefinitions } from './tools'
+import { runTool, type ToolContext, type ToolOutcome, toolDefinitions } from './tools'
 
 /**
  * One assistant reply: stream Haiku's answer, run the tools it asks for (lookups over the CMS),
@@ -33,6 +33,8 @@ export type RunOptions = {
   client?: Pick<Anthropic, 'messages'>
   model?: string
   signal?: AbortSignal
+  /** Sees every lookup and its result (the coverage report uses it). */
+  onToolResult?: (name: string, input: unknown, outcome: ToolOutcome) => void
 }
 
 let sharedClient: Anthropic | null = null
@@ -87,12 +89,13 @@ export async function* runAssistant(opts: RunOptions): AsyncGenerator<AssistantE
     const results: Anthropic.ToolResultBlockParam[] = []
     for (const use of toolUses) {
       yield { type: 'tool', name: use.name }
-      let outcome
+      let outcome: ToolOutcome
       try {
         outcome = await runTool(use.name, use.input, ctx)
       } catch {
         outcome = { content: 'The lookup failed. Apologise and offer WhatsApp.', isError: true }
       }
+      opts.onToolResult?.(use.name, use.input, outcome)
       if (outcome.leadId) {
         ctx.leadSaved = true
         yield { type: 'lead', leadId: outcome.leadId }

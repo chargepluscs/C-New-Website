@@ -6,6 +6,7 @@
  * - searchSite: the top matches across products, services, case studies, insights and FAQs
  * - getDetails: one record in full (still clipped), when the visitor asks about it
  * - getPlans:   the support plans and what each includes
+ * - getCompany: Charge+ itself: About and home page copy, clients, partners, team, testimonials
  *
  * Records marked "placeholder" (sample content waiting for real copy) are never returned, so the
  * bot can't quote made-up clients or numbers.
@@ -19,17 +20,22 @@ import { normalizeSearch } from '@/lib/search/normalize'
 import type {
   Brand,
   CaseStudy,
+  Client,
   Faq,
   Industry,
+  Page,
+  Partner,
   Plan,
   PlanFeature,
   Post,
   Product,
   ProductCategory,
   Service,
+  Team,
+  Testimonial,
 } from '@/payload-types'
 
-import { clip, richTextToPlain } from './text'
+import { blocksToPlain, clip, richTextToPlain } from './text'
 
 export const RECORD_TYPES = ['product', 'service', 'case-study', 'insight', 'faq'] as const
 export type RecordType = (typeof RECORD_TYPES)[number]
@@ -55,7 +61,20 @@ const notPlaceholder: Where = { isPlaceholder: { not_equals: true } }
 const localeUrl = (locale: string, path: string) => `/${locale}${path === '/' ? '' : path}`
 
 async function find<T>(
-  collection: 'products' | 'services' | 'case-studies' | 'posts' | 'faqs' | 'plans' | 'plan-features',
+  collection:
+    | 'products'
+    | 'services'
+    | 'case-studies'
+    | 'posts'
+    | 'faqs'
+    | 'plans'
+    | 'plan-features'
+    | 'pages'
+    | 'clients'
+    | 'partners'
+    | 'team'
+    | 'testimonials'
+    | 'industries',
   locale: string,
   opts: { where?: Where; depth?: number; limit?: number } = {},
 ): Promise<T[]> {
@@ -317,4 +336,40 @@ export async function getPlans(locale: string) {
         .filter(Boolean),
     })),
   }
+}
+
+/**
+ * Charge+ itself, for "who are you / who have you worked with" questions: the About and home page
+ * copy, client and partner names, the team, testimonials and the industries served. Each part is
+ * clipped, so the whole result stays around 1,500 tokens at most.
+ */
+export async function getCompany(locale: string) {
+  const [pages, clients, partners, team, testimonials, industries] = await Promise.all([
+    find<Page>('pages', locale, { where: { slug: { in: ['about', 'home'] } } }),
+    find<Client>('clients', locale, { limit: 60 }),
+    find<Partner>('partners', locale, { limit: 40 }),
+    find<Team>('team', locale, { limit: 20 }),
+    find<Testimonial>('testimonials', locale, { limit: 6 }),
+    find<Industry>('industries', locale, { limit: 20 }),
+  ])
+  const page = (slug: string) => pages.find((p) => p.slug === slug)
+  const about = page('about')
+  const home = page('home')
+  const result = {
+    about: about ? clip(blocksToPlain(about.layout), 2500) || undefined : undefined,
+    aboutUrl: about ? localeUrl(locale, routes.about) : undefined,
+    homePage: home ? clip(blocksToPlain(home.layout), 1200) || undefined : undefined,
+    clients: clients.map((c) => c.name).filter(Boolean),
+    partners: partners.map((p) => (p.kind === 'certification' ? `${p.name} (certification)` : p.name)),
+    team: team.map((m) => `${m.name}, ${m.role}`),
+    testimonials: testimonials.map((t) => `"${clip(t.quote, 300)}" (${[t.name, t.company].filter(Boolean).join(', ')})`),
+    industries: industries.map((i) => i.title),
+  }
+  const empty =
+    !result.about &&
+    !result.homePage &&
+    ![result.clients, result.partners, result.team, result.testimonials, result.industries].some((l) => l.length)
+  return empty
+    ? { note: 'No information about the company is published on the website yet. Do not guess: offer WhatsApp.' }
+    : result
 }

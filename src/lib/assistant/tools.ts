@@ -3,7 +3,7 @@ import { z } from 'zod'
 
 import { normalizePhone } from '@/lib/forms/phone'
 
-import { getDetails, getPlans, RECORD_TYPES, searchSite } from './lookup'
+import { getCompany, getDetails, getPlans, RECORD_TYPES, searchSite } from './lookup'
 
 /**
  * The tools Haiku may call. Each returns a small JSON result built from the CMS; inputs come from
@@ -51,6 +51,12 @@ export const toolDefinitions: Anthropic.Tool[] = [
     name: 'get_plans',
     description:
       'The Charge+ managed IT support plans: monthly prices, who each plan suits and what it includes. Use it for any question about plans, support contracts or support pricing.',
+    input_schema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
+    name: 'get_company',
+    description:
+      'About Charge+ itself: who the company is and its story, clients it has worked with, vendor partners and certifications, the team, what clients say, and the industries it serves. Use it for questions about the company rather than a specific product, service or plan.',
     input_schema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
@@ -110,6 +116,8 @@ export async function runTool(name: string, input: unknown, ctx: ToolContext): P
     }
     case 'get_plans':
       return json(await getPlans(ctx.locale))
+    case 'get_company':
+      return json(await getCompany(ctx.locale))
     case 'save_lead': {
       if (ctx.leadSaved) return json({ saved: true, note: 'Already sent in this chat; do not send again.' })
       const p = leadInput.safeParse(input)

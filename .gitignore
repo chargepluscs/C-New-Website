@@ -56,3 +56,6 @@ node_modules/
 
 # Local SQLite database (see DATABASE_URL)
 /data/
+
+# AI assistant coverage reports (npm run assistant:coverage)
+/reports/

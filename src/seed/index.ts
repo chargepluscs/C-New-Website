@@ -221,20 +221,31 @@ async function main() {
   }
   log(`case studies: ${content.caseStudies.length}`)
 
-  /* ---- Plans + comparison */
-  const planIds: number[] = []
-  for (const p of content.plans) planIds.push((await createBi(payload, 'plans', p)).id)
-  for (const { _values, ...f } of content.planFeatures) {
-    await createBi(payload, 'plan-features', {
-      ...f,
-      values: _values.map((v, i) =>
-        typeof v === 'string'
-          ? { plan: planIds[i], availability: v }
-          : { plan: planIds[i], availability: 'text', note: { __bi: true, en: v[0], ar: v[1] } },
-      ),
-    })
+  /* ---- Plans + comparison: the real Core+/Advance+/Prime+ sheets, so not placeholder content.
+   * Created once; after that they are edited in the admin and the seed leaves them alone. */
+  const { totalDocs: existingPlans } = await payload.count({ collection: 'plans' })
+  if (existingPlans) {
+    log(`plans: ${existingPlans} already exist, left as is`)
+  } else {
+    const planIds: number[] = []
+    for (const p of content.plans) planIds.push((await createBi(payload, 'plans', p, false)).id)
+    for (const { _values, ...f } of content.planFeatures) {
+      await createBi(
+        payload,
+        'plan-features',
+        {
+          ...f,
+          values: _values.map((v, i) =>
+            typeof v === 'string'
+              ? { plan: planIds[i], availability: v }
+              : { plan: planIds[i], availability: 'text', note: { __bi: true, en: v[0], ar: v[1] } },
+          ),
+        },
+        false,
+      )
+    }
+    log(`plans: ${planIds.length}, comparison rows: ${content.planFeatures.length}`)
   }
-  log(`plans: ${planIds.length}, comparison rows: ${content.planFeatures.length}`)
 
   /* ---- FAQs */
   for (const { _services, ...f } of content.faqs) {
@@ -330,7 +341,7 @@ async function main() {
     email: 'info@chargepluscs.com',
     careersEmail: 'info@chargepluscs.com', // PLACEHOLDER: a dedicated careers address?
     formRecipients: { contact: [info.id], serviceRequests: [info.id] },
-    clientPortalUrl: 'https://odoo8.chargepluscs.com',
+    clientPortalUrl: '',
     offices: content.offices,
     socials: {
       facebook: 'https://www.facebook.com/ghchargerplus',

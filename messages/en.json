@@ -689,5 +689,15 @@
       "server": "Something went wrong on our side. Please try again, or message us on WhatsApp.",
       "network": "Connection lost. Check your internet and try again."
     }
+  },
+  "ClientPortal": {
+    "eyebrow": "Coming soon",
+    "title": "Client portal",
+    "lead": "Client portal,",
+    "accent": "coming soon.",
+    "lede": "We’re building a new portal where you’ll open support tickets and follow their progress. Until it’s ready, message our support team on WhatsApp or contact us and we’ll get straight on it.",
+    "whatsapp": "Message support on WhatsApp",
+    "whatsappMessage": "Hi Charge+, I'm a client and need support with:",
+    "contact": "Contact us"
   }
 }

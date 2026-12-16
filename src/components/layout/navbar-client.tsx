@@ -6,6 +6,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Logo } from '@/components/brand/logo'
 import { buttonVariants } from '@/components/ui/button'
 import { Link, useLocale, usePathname } from '@/i18n/navigation'
+import { isExternal } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 export type NavLink = { label: string; href: string }
@@ -115,16 +116,12 @@ export function NavbarClient({
             )}
             {portal ? (
               <li>
-                <a
-                  href={portal.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <PortalLink
+                  link={portal}
+                  external={labels.external}
                   className="flex items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white"
-                >
-                  {portal.label}
-                  <ArrowUpRight aria-hidden className="size-3.5 rtl:-scale-x-100" />
-                  <span className="sr-only">({labels.external})</span>
-                </a>
+                  iconClassName="size-3.5"
+                />
               </li>
             ) : null}
           </ul>
@@ -186,16 +183,13 @@ export function NavbarClient({
             )}
             {portal ? (
               <li>
-                <a
-                  href={portal.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <PortalLink
+                  link={portal}
+                  external={labels.external}
+                  onNavigate={closeMobile}
                   className="flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
-                >
-                  {portal.label}
-                  <ArrowUpRight aria-hidden className="size-4 rtl:-scale-x-100" />
-                  <span className="sr-only">({labels.external})</span>
-                </a>
+                  iconClassName="size-4"
+                />
               </li>
             ) : null}
           </ul>
@@ -368,5 +362,35 @@ function MobileGroup({
         </li>
       </ul>
     </li>
+  )
+}
+
+/** Client portal: the real help desk opens in a new tab; the site's own "Coming soon" page doesn't. */
+function PortalLink({
+  link,
+  external,
+  className,
+  iconClassName,
+  onNavigate,
+}: {
+  link: NavLink
+  external: string
+  className: string
+  iconClassName: string
+  onNavigate?: () => void
+}) {
+  if (!isExternal(link.href)) {
+    return (
+      <Link href={link.href} onClick={onNavigate} className={className}>
+        {link.label}
+      </Link>
+    )
+  }
+  return (
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
+      {link.label}
+      <ArrowUpRight aria-hidden className={cn(iconClassName, 'rtl:-scale-x-100')} />
+      <span className="sr-only">({external})</span>
+    </a>
   )
 }

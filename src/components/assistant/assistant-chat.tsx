@@ -41,6 +41,8 @@ export type AssistantLabels = {
 type Msg = { role: 'user' | 'assistant'; text: string; error?: boolean }
 
 const STORE = 'cp-assistant'
+const chip =
+  'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200'
 
 function load(): { key: string | null; messages: Msg[] } {
   try {
@@ -312,21 +314,28 @@ export function AssistantChat({
             <NextLink
               href={`/${locale}/free-it-assessment`}
               onClick={() => handoff('assessment')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200"
+              className={chip}
             >
               <ClipboardList className="size-3.5" aria-hidden />
               {labels.assessment}
             </NextLink>
-            <a
-              href={clientPortalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => handoff('client-portal')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200"
-            >
-              <Headset className="size-3.5" aria-hidden />
-              {labels.client}
-            </a>
+            {/^https?:\/\//.test(clientPortalUrl) ? (
+              <a
+                href={clientPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => handoff('client-portal')}
+                className={chip}
+              >
+                <Headset className="size-3.5" aria-hidden />
+                {labels.client}
+              </a>
+            ) : (
+              <NextLink href={clientPortalUrl} onClick={() => handoff('client-portal')} className={chip}>
+                <Headset className="size-3.5" aria-hidden />
+                {labels.client}
+              </NextLink>
+            )}
           </div>
 
           {!key && open && <Turnstile locale={locale} action="assistant" onToken={setToken} />}

@@ -150,7 +150,10 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'clientPortalUrl',
               type: 'text',
-              admin: { description: 'Client help desk (ticket portal)' },
+              admin: {
+                description:
+                  'Client help desk (ticket portal), a full https:// address. Leave empty to show the site’s own "Coming soon" page.',
+              },
             },
             {
               name: 'offices',

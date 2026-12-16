@@ -3,13 +3,14 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { isAllowedHref } from '@/components/assistant/reply-text'
+import { lookupFound, parseVerdict } from '@/lib/assistant/coverage/classify'
 import { createChat, findChat, newChatKey, recordExchange, tokensUsed, turnsOf } from '@/lib/assistant/chats'
 import { saveAssistantLead } from '@/lib/assistant/lead'
-import { buildIndex, clearIndexCache, getPlans, rankEntries, searchSite } from '@/lib/assistant/lookup'
+import { buildIndex, clearIndexCache, getCompany, getPlans, rankEntries, searchSite } from '@/lib/assistant/lookup'
 import { systemPrompt } from '@/lib/assistant/prompt'
 import { assistantRequest } from '@/lib/assistant/request'
 import { estimateCostUsd, runAssistant, type AssistantEvent } from '@/lib/assistant/run'
-import { clip, richTextToPlain } from '@/lib/assistant/text'
+import { blocksToPlain, clip, richTextToPlain } from '@/lib/assistant/text'
 import { runTool } from '@/lib/assistant/tools'
 import config from '@/payload.config'
 
@@ -82,6 +83,29 @@ describe('assistant text helpers', () => {
     expect(richTextToPlain(null)).toBe('')
   })
 
+  it('takes only the visitor-facing text from page blocks', () => {
+    const layout = [
+      {
+        id: 'a1',
+        blockType: 'hero',
+        eyebrow: 'Managed IT · Egypt',
+        align: 'center',
+        href: '/plans',
+        image: 12,
+        body: { root: { children: [{ type: 'paragraph', children: [{ text: 'We run your IT.' }] }] } },
+      },
+      { blockType: 'stats', items: [{ value: 120, suffix: '+', label: 'Companies served' }, { value: 8, label: 'Years' }] },
+      { blockType: 'cta', title: 'Managed IT · Egypt', url: 'https://wa.me/1' },
+    ]
+    expect(blocksToPlain(layout).split('\n')).toEqual([
+      'Managed IT · Egypt',
+      'We run your IT.',
+      '120+ Companies served',
+      '8 Years',
+    ])
+    expect(blocksToPlain(null)).toBe('')
+  })
+
   it('clips at a word boundary', () => {
     expect(clip('one two three four', 9)).toBe('one two…')
     expect(clip('short', 10)).toBe('short')
@@ -95,6 +119,24 @@ describe('assistant text helpers', () => {
     expect(isAllowedHref('//evil.example', allowed)).toBe(false)
     expect(isAllowedHref('https://evil.example/x', allowed)).toBe(false)
     expect(isAllowedHref('javascript:alert(1)', allowed)).toBe(false)
+  })
+})
+
+describe('coverage report', () => {
+  it('tells content found from nothing found', () => {
+    expect(lookupFound({ content: JSON.stringify({ results: [{ title: 'x' }] }) })).toBe(true)
+    expect(lookupFound({ content: JSON.stringify({ results: [], note: 'Do not guess' }) })).toBe(false)
+    expect(lookupFound({ content: JSON.stringify({ url: '/en/plans', plans: [] }) })).toBe(false)
+    expect(lookupFound({ content: JSON.stringify({ note: 'No information about the company…' }) })).toBe(false)
+    expect(lookupFound({ content: JSON.stringify({ about: 'We run IT', clients: [] }) })).toBe(true)
+    expect(lookupFound({ content: 'Not found on the website.', isError: true })).toBe(false)
+  })
+
+  it("reads the grader's verdict", () => {
+    expect(parseVerdict('answered')).toBe('answered')
+    expect(parseVerdict(' Gap.')).toBe('gap')
+    expect(parseVerdict('partial')).toBe('partial')
+    expect(parseVerdict('not sure')).toBe('partial')
   })
 })
 
@@ -169,6 +211,7 @@ describe('with the CMS', () => {
       where: { firstQuestion: { like: 'TEST:' } },
       overrideAccess: true,
     })
+    await payload.delete({ collection: 'team', where: { name: { equals: 'TEST Assistant Member' } }, overrideAccess: true })
   })
 
   it('searches published, non-placeholder content and returns at most 5 short hits with links', async () => {
@@ -192,6 +235,25 @@ describe('with the CMS', () => {
     const plans = await getPlans('en')
     expect(plans.url).toBe('/en/plans')
     for (const p of plans.plans) expect(p.priceFrom).toBeTruthy()
+  })
+
+  it('describes the company from real content only, never placeholder records', async () => {
+    const placeholderNames = (
+      await payload.find({ collection: 'team', where: { isPlaceholder: { equals: true } }, limit: 50, depth: 0 })
+    ).docs.map((m) => m.name)
+    await payload.create({
+      collection: 'team',
+      data: { name: 'TEST Assistant Member', role: 'Network engineer', slug: 'test-assistant-member', isPlaceholder: false },
+      overrideAccess: true,
+    })
+    const company = await getCompany('en')
+    expect('team' in company && company.team).toContain('TEST Assistant Member, Network engineer')
+    const team = 'team' in company ? company.team : []
+    for (const name of placeholderNames) expect(team.join('|')).not.toContain(name)
+    expect(JSON.stringify(company).length).toBeLessThan(8000)
+    const out = await runTool('get_company', {}, { locale: 'en', leadSaved: false, saveLead: async () => ({ leadId: 0 }) })
+    expect(out.isError).toBeFalsy()
+    expect(JSON.parse(out.content)).toBeTruthy()
   })
 
   it('runs the tool loop: search, then answer; only the matching records reach the model', async () => {

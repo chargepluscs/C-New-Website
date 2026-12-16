@@ -24,6 +24,8 @@ export const routes = {
   about: '/about',
   careers: '/careers',
   contact: '/contact',
+  /** "Coming soon" page, used while Site settings → Client portal URL is empty. */
+  clientPortal: '/client-portal',
   privacy: '/privacy',
   terms: '/terms',
 } as const
@@ -36,6 +38,9 @@ export const isLive = (href: string) => !href.startsWith('/#')
 
 /** External (absolute) URL? */
 export const isExternal = (href: string) => /^https?:\/\//.test(href)
+
+/** A route with its locale prefix (/en/…); full URLs pass through. For places outside the locale-aware Link. */
+export const localizedHref = (locale: string, href: string) => (isExternal(href) ? href : `/${locale}${href}`)
 
 /** Link to the careers page (any locale prefix, anchor or query), hidden while careers is off. */
 export const isCareersHref = (href: string) =>

@@ -18,9 +18,11 @@ import { assistantRequest as bodySchema } from '@/lib/assistant/request'
 import { assistantModel, type ChatTurn, estimateCostUsd, runAssistant, type Usage } from '@/lib/assistant/run'
 import { hitLimits } from '@/lib/forms/rate-limit'
 import { clientIp, visitorCountry } from '@/lib/request-info'
+import { localizedHref } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { absoluteUrl } from '@/lib/site'
 import { verifyTurnstile } from '@/lib/turnstile'
+
 
 /**
  * POST /api/assistant — one visitor message in, the assistant's reply out as a stream of
@@ -148,7 +150,7 @@ export async function POST(request: Request) {
             whatsappUrl: settings.wa(),
             phones: settings.phones,
             email: settings.email,
-            clientPortalUrl: settings.clientPortalUrl,
+            clientPortalUrl: localizedHref(locale, settings.clientPortalUrl),
             officeCities: settings.offices.map((o) => o.city).filter(Boolean),
             extra: cfg.instructions ?? '',
           },

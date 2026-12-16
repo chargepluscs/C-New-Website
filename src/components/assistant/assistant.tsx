@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 
+import { localizedHref } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 
 import { AssistantChat, type AssistantLabels } from './assistant-chat'
@@ -43,7 +44,7 @@ export async function Assistant({ locale }: { locale: string }) {
       locale={locale}
       labels={labels}
       whatsappNumber={settings.whatsappNumber}
-      clientPortalUrl={settings.clientPortalUrl}
+      clientPortalUrl={localizedHref(locale, settings.clientPortalUrl)}
     />
   )
 }

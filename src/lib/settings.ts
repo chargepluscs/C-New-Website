@@ -4,6 +4,7 @@ import { cache } from 'react'
 import type { SiteSetting } from '@/payload-types'
 
 import { getSiteSettingsDoc } from './cms'
+import { routes } from './routes'
 import { site, type SocialNetwork, whatsappHref, whatsappOverride } from './site'
 
 export type Office = {
@@ -69,7 +70,8 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
     email: pick(doc.email, site.email),
     careersEmail: pick(doc.careersEmail, doc.email, site.email),
     showCareers: doc.showCareers === true,
-    clientPortalUrl: pick(doc.clientPortalUrl, site.clientPortalUrl),
+    // Not localized: a full URL, or a path that the locale-aware Link prefixes.
+    clientPortalUrl: pick(doc.clientPortalUrl, site.clientPortalUrl) || routes.clientPortal,
     offices: (doc.offices ?? []).map((o) => ({
       city: o.city,
       role: o.role ?? '',
