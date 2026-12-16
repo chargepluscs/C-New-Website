@@ -545,6 +545,7 @@ export interface CaseStudy {
   createdAt: string;
 }
 /**
+  _status?: ('draft' | 'published') | null;
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -2768,6 +2769,7 @@ export interface PlanFeaturesSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   isPlaceholder?: T;
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3443,7 +3445,7 @@ export interface SiteSetting {
     contactAutoReply?: boolean | null;
   };
   /**
-   * Odoo help desk
+   * Client help desk (ticket portal)
    */
   clientPortalUrl?: string | null;
   /**

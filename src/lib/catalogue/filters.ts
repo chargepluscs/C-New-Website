@@ -130,8 +130,9 @@ export function buildCatalogue(
       sort: {
         featured: p.featured ? 0 : 1,
         newest: `${yearOf(p)}-${p.createdAt}`,
-        'price-asc': p.priceEgp ?? null,
-        'price-desc': p.priceEgp ?? null,
+        // 0 means "Ask for price" (as the cards show it): listed after the priced products.
+        'price-asc': p.priceEgp || null,
+        'price-desc': p.priceEgp || null,
         name: p.title,
       },
     }

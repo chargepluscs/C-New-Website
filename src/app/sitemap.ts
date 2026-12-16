@@ -32,6 +32,8 @@ const staticPaths: { path: string; priority: number; changeFrequency: 'daily' | 
   { path: routes.caseStudies, priority: 0.8, changeFrequency: 'weekly' },
   { path: routes.products, priority: 0.7, changeFrequency: 'weekly' },
   { path: routes.insights, priority: 0.7, changeFrequency: 'daily' },
+  { path: routes.assessment, priority: 0.9, changeFrequency: 'monthly' },
+  { path: routes.healthCheck, priority: 0.8, changeFrequency: 'monthly' },
 ]
 
 const entry = (

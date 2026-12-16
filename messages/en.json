@@ -29,7 +29,8 @@
     },
     "cta": {
       "whatsapp": "Talk on WhatsApp",
-      "assessment": "Free IT assessment"
+      "assessment": "Free IT assessment",
+      "healthCheck": "Free IT health check"
     },
     "whatsapp": {
       "fabLabel": "Chat with Charge+ on WhatsApp",
@@ -490,7 +491,8 @@
       "note": "Anything we should know? (short note)"
     },
     "bandLead": "Ready to start with",
-    "bandText": "Send a request and we'll call you back, or message us on WhatsApp for the fastest answer."
+    "bandText": "Send a request and we'll call you back, or message us on WhatsApp for the fastest answer.",
+    "notSure": "Not sure what you need first?"
   },
   "Videos": {
     "eyebrow": "Videos",

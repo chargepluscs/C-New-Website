@@ -112,7 +112,7 @@ const serviceExtra: Record<
     ],
     included: [
       [['Remote support', 'Most issues fixed in minutes over a secure remote session.'], ['الدعم عن بُعد', 'حل معظم المشكلات في دقائق عبر جلسة آمنة عن بُعد.']],
-      [['Client portal', 'Open, follow and rate tickets in our Odoo help desk.'], ['بوابة العملاء', 'افتح التذاكر وتابعها وقيّمها عبر مكتب الدعم على Odoo.']],
+      [['Client portal', 'Open, follow and rate tickets in our client help desk.'], ['بوابة العملاء', 'افتح التذاكر وتابعها وقيّمها عبر بوابة الدعم الخاصة بالعملاء.']],
       [['User onboarding', 'New starters get a ready laptop, accounts and access on day one.'], ['تجهيز الموظفين الجدد', 'جهاز جاهز وحسابات وصلاحيات للموظف الجديد من أول يوم.']],
     ],
   },

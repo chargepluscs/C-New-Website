@@ -212,6 +212,7 @@ async function main() {
   for (const { _industry, _services, _logo, _testimonial, ...c } of content.caseStudies) {
     await createBi(payload, 'case-studies', {
       ...c,
+      _status: 'published',
       industry: _industry ? industryIds[_industry] : null,
       services: _services.map((s) => serviceIds[s]),
       clientLogo: _logo ? logoIds[_logo] : null,
@@ -379,7 +380,7 @@ async function main() {
     ],
     cta: {
       label: { __bi: true, en: enMessages.Common.cta.assessment, ar: arMessages.Common.cta.assessment },
-      href: '/#get-started',
+      href: '/free-it-assessment',
     },
     showClientPortal: true,
   }

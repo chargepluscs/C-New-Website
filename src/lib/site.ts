@@ -9,7 +9,7 @@ export const site = {
   whatsappNumber: '201080855155',
   phones: ['+20 108 085 5155', '+20 103 322 5375'],
   email: 'info@chargepluscs.com',
-  // Odoo help desk (from the old site).
+  // Client help desk / ticket portal (from the old site).
   clientPortalUrl: 'https://odoo8.chargepluscs.com',
   socials: {
     facebook: 'https://www.facebook.com/ghchargerplus',

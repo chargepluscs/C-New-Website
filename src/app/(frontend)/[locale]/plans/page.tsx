@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { FaqSection } from '@/components/blocks/faq'
 import { PageHero } from '@/components/blocks/page-hero'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
+import { ButtonLink } from '@/components/ui/button'
 import { FinalCta } from '@/components/home/final-cta'
 import { PlansTeaser } from '@/components/home/plans-teaser'
 import { SectionHeader } from '@/components/ui/heading'
@@ -74,10 +75,15 @@ export default async function PlansPage({ params }: Props) {
         accent={t('accent')}
         lede={t('lede')}
         actions={
-          <WhatsAppButton
-            href={settings.wa(tc('whatsapp.assessmentMessage'))}
-            label={tc('cta.whatsapp')}
-          />
+          <>
+            <WhatsAppButton
+              href={settings.wa(tc('whatsapp.assessmentMessage'))}
+              label={tc('cta.whatsapp')}
+            />
+            <ButtonLink href={routes.assessment} variant="outline" size="lg">
+              {tc('cta.assessment')}
+            </ButtonLink>
+          </>
         }
       />
       <PlansTeaser locale={locale} block={{ showCompareLink: false }} />

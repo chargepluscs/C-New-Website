@@ -87,37 +87,46 @@ test.describe('Content pages', () => {
       en: { cpu: 'CPU', brand: 'Brand', sort: 'Sort by', search: 'Search' },
       ar: { cpu: 'المعالج', brand: 'العلامة التجارية', sort: 'ترتيب حسب', search: 'بحث' },
     }[locale]
+    // Counts are relative, so these hold for the seed alone and after the old-site import.
     test(`${locale} products: search, tick-box filters, sorting and shared links`, async ({ page }) => {
       await page.goto(`${BASE}/${locale}/products`)
       const cards = page.locator('main article:visible')
       const group = (label: string) => page.getByRole('group', { name: label, exact: true })
       const tick = (label: string, option: RegExp) => group(label).getByRole('checkbox', { name: option })
-      await expect(cards).toHaveCount(9)
+      await expect(cards.first()).toBeVisible()
+      const all = await cards.count()
+      expect(all).toBeGreaterThanOrEqual(9)
       // Search: name, brand or model; Arabic-Indic digits work too.
       const box = page.getByRole('searchbox', { name: L.search })
-      await box.fill('elitebook')
+      await box.fill('elitebook 850 g8')
       await expect(cards).toHaveCount(1)
       await box.fill('')
+      await expect(cards).toHaveCount(all)
       // Ticks in one filter widen the list; filters together narrow it.
       await tick(L.cpu, /^Core i7\b/).check()
-      await expect(cards).toHaveCount(4)
       await expect(page).toHaveURL(/spec-cpu-family=core-i7/)
+      await expect.poll(() => cards.count()).toBeLessThan(all)
+      const i7 = await cards.count()
+      expect(i7).toBeGreaterThan(0)
       await tick(L.cpu, /^Core i5\b/).check()
-      await expect(cards).toHaveCount(9)
+      await expect.poll(() => cards.count()).toBeGreaterThan(i7)
       await tick(L.cpu, /^Core i5\b/).uncheck()
+      await expect(cards).toHaveCount(i7)
       await tick(L.brand, /^HP\b/).check()
-      await expect(cards).toHaveCount(2)
+      await expect.poll(() => cards.count()).toBeLessThan(i7)
+      await expect(cards.first()).toContainText('HP')
       await tick(L.brand, /^HP\b/).uncheck()
       await tick(L.cpu, /^Core i7\b/).uncheck()
-      await expect(cards).toHaveCount(9)
+      await expect(cards).toHaveCount(all)
       // Cheapest first by default (the entry-level Latitude 3500); dearest first on request.
+      // Products with "Ask for price" come after the priced ones either way.
       await expect(cards.first()).toContainText('Latitude 3500')
       await page.getByLabel(L.sort, { exact: true }).selectOption('price-desc')
       await expect(page).toHaveURL(/sort=price-desc/)
       await expect(cards.first()).toContainText('EliteBook 850 G8')
       // A shared link restores the filters.
       await page.goto(`${BASE}/${locale}/products?spec-cpu-family=core-i7`)
-      await expect(cards).toHaveCount(4)
+      await expect(cards).toHaveCount(i7)
       await expect(tick(L.cpu, /^Core i7\b/)).toBeChecked()
     })
   }
@@ -126,9 +135,9 @@ test.describe('Content pages', () => {
     await page.goto(`${BASE}/ar/products`)
     const cards = page.locator('main article:visible')
     const box = page.getByRole('searchbox')
-    await expect(cards).toHaveCount(9)
+    await expect(cards.first()).toBeVisible()
     // Arabic-Indic digits find "3500"; alef with hamza typed without it: "اعمال" finds "أعمال".
-    await box.fill('٣٥٠٠')
+    await box.fill('latitude ٣٥٠٠')
     await expect(cards).toHaveCount(1)
     await expect(cards.first()).toContainText('3500')
     await box.fill('لابتوب اعمال اقتصادي')
@@ -139,12 +148,16 @@ test.describe('Content pages', () => {
     test(`${locale} category pages: subcategories, products, breadcrumbs, template specs`, async ({ page }) => {
       await page.goto(`${BASE}/${locale}/products/category/laptops-pcs`)
       const subs = page.locator('main nav ul a')
+      const cards = page.locator('main article')
       await expect(subs).toHaveCount(2)
       // A main category lists its subcategories' products.
-      await expect(page.locator('main article')).toHaveCount(9)
+      await expect(cards.first()).toBeVisible()
+      const inMain = await cards.count()
+      expect(inMain).toBeGreaterThanOrEqual(9)
       await page.locator(`main nav ul a[href$="/${locale}/products/category/laptops"]`).click()
       await expect(page).toHaveURL(new RegExp(`/${locale}/products/category/laptops$`))
-      await expect(page.locator('main article')).toHaveCount(9)
+      await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(9)
+      expect(await cards.count()).toBeLessThanOrEqual(inMain)
       await page.locator(`main article a[href$="/${locale}/products/dell-latitude-5530"]`).first().click()
       await expect(page).toHaveURL(new RegExp(`/${locale}/products/dell-latitude-5530$`))
       // Breadcrumb links back to the subcategory; specs use the template's labels and choices.

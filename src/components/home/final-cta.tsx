@@ -2,15 +2,16 @@ import { ArrowUpRight, Phone } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
 import { WhatsAppIcon } from '@/components/icons/social'
-import { ButtonAnchor } from '@/components/ui/button'
+import { ButtonAnchor, ButtonLink } from '@/components/ui/button'
 import { Container } from '@/components/ui/container'
 import { GlowBlobs, PlusGrid } from '@/components/ui/glow'
 import { Heading } from '@/components/ui/heading'
+import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { telHref } from '@/lib/site'
 import type { CtaBlock } from '@/payload-types'
 
-/** Closing CTA band. Also the target of "Free IT assessment" links until Phase 3's form page. */
+/** Closing CTA band: WhatsApp (primary) and the free IT assessment form. */
 export async function FinalCta({
   locale,
   block,
@@ -63,14 +64,9 @@ export async function FinalCta({
             {tc('cta.whatsapp')}
             <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
           </ButtonAnchor>
-          {/* Phase 3: link to /free-it-assessment (form). Until then it opens WhatsApp. */}
-          <ButtonAnchor
-            href={settings.wa(tc('whatsapp.assessmentMessage'))}
-            variant="outline"
-            size="lg"
-          >
+          <ButtonLink href={routes.assessment} variant="outline" size="lg">
             {t('assessment')}
-          </ButtonAnchor>
+          </ButtonLink>
         </div>
         {phone ? (
           <p className="mt-8 flex items-center justify-center gap-2 text-sm text-white/65">

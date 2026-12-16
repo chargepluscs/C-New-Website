@@ -1,10 +1,13 @@
+import { publishedOrStaff } from '../access'
 import { contentCollection } from './_shared'
 
 export const CaseStudies = contentCollection({
   slug: 'case-studies',
   singular: 'Case study',
   plural: 'Case studies',
-  columns: ['title', 'client', 'featured', 'order', 'isPlaceholder'],
+  columns: ['title', 'client', 'featured', '_status', 'order', 'isPlaceholder'],
+  // Drafts: a case study can be prepared (e.g. imported from the old site) before it goes live.
+  extra: { versions: { drafts: true, maxPerDoc: 20 } },
   fields: [
     { name: 'title', type: 'text', required: true, localized: true },
     {
@@ -74,3 +77,5 @@ export const CaseStudies = contentCollection({
     { name: 'publishedAt', type: 'date', admin: { position: 'sidebar' } },
   ],
 })
+
+CaseStudies.access = { ...CaseStudies.access, read: publishedOrStaff }

@@ -176,6 +176,16 @@ export default async function ServicePage({ params }: Props) {
               {tr('bandLead')} <span className="text-green-400">{service.title}</span>?
             </h2>
             <p className="mt-3 text-lg text-white/70">{tr('bandText')}</p>
+            <p className="mt-4 text-white/70">
+              {tr('notSure')}{' '}
+              <Link href={routes.healthCheck} className="font-semibold text-green-400 underline-offset-4 hover:underline">
+                {tc('cta.healthCheck')}
+              </Link>
+              {' · '}
+              <Link href={routes.assessment} className="font-semibold text-green-400 underline-offset-4 hover:underline">
+                {tc('cta.assessment')}
+              </Link>
+            </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <ServiceRequestButton label={requestLabels.button} />

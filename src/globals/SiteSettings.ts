@@ -150,7 +150,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'clientPortalUrl',
               type: 'text',
-              admin: { description: 'Odoo help desk' },
+              admin: { description: 'Client help desk (ticket portal)' },
             },
             {
               name: 'offices',
