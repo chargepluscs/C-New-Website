@@ -340,17 +340,19 @@ export async function getPlans(locale: string) {
 
 /**
  * Charge+ itself, for "who are you / who have you worked with" questions: the About and home page
- * copy, client and partner names, the team, testimonials and the industries served. Each part is
+ * copy, client and partner names, the team, testimonials, the industries served and the general
+ * FAQs (hours, coverage, history). Each part is
  * clipped, so the whole result stays around 1,500 tokens at most.
  */
 export async function getCompany(locale: string) {
-  const [pages, clients, partners, team, testimonials, industries] = await Promise.all([
+  const [pages, clients, partners, team, testimonials, industries, faqs] = await Promise.all([
     find<Page>('pages', locale, { where: { slug: { in: ['about', 'home'] } } }),
     find<Client>('clients', locale, { limit: 60 }),
     find<Partner>('partners', locale, { limit: 40 }),
     find<Team>('team', locale, { limit: 20 }),
     find<Testimonial>('testimonials', locale, { limit: 6 }),
     find<Industry>('industries', locale, { limit: 20 }),
+    find<Faq>('faqs', locale, { where: { topic: { equals: 'general' } }, limit: 15 }),
   ])
   const page = (slug: string) => pages.find((p) => p.slug === slug)
   const about = page('about')
@@ -364,11 +366,15 @@ export async function getCompany(locale: string) {
     team: team.map((m) => `${m.name}, ${m.role}`),
     testimonials: testimonials.map((t) => `"${clip(t.quote, 300)}" (${[t.name, t.company].filter(Boolean).join(', ')})`),
     industries: industries.map((i) => i.title),
+    // General FAQs: hours, coverage area, history and the like.
+    faqs: faqs.map((f) => `${f.question} ${clip(f.answer, 400)}`),
   }
   const empty =
     !result.about &&
     !result.homePage &&
-    ![result.clients, result.partners, result.team, result.testimonials, result.industries].some((l) => l.length)
+    ![result.clients, result.partners, result.team, result.testimonials, result.industries, result.faqs].some(
+      (l) => l.length,
+    )
   return empty
     ? { note: 'No information about the company is published on the website yet. Do not guess: offer WhatsApp.' }
     : result
