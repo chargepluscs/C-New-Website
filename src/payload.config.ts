@@ -11,6 +11,7 @@ import { crmSyncTask } from './lib/crm/task'
 import { fileURLToPath } from 'url'
 
 import { anyone, isStaff } from './access'
+import { AssistantChats } from './collections/AssistantChats'
 import { CaseStudies } from './collections/CaseStudies'
 import { Clients } from './collections/Clients'
 import { FAQs } from './collections/FAQs'
@@ -92,6 +93,7 @@ export default buildConfig({
     Jobs,
     Media,
     Leads,
+    AssistantChats,
     Users,
     RecipientEmails,
     RateLimits,

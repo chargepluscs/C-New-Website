@@ -1,0 +1,49 @@
+import { getTranslations } from 'next-intl/server'
+
+import { getSettings } from '@/lib/settings'
+
+import { AssistantChat, type AssistantLabels } from './assistant-chat'
+
+/**
+ * The AI assistant's chat button and panel, shown only while SiteSettings → AI assistant is on.
+ * Labels are resolved here on the server (no NextIntlClientProvider on the site).
+ */
+export async function Assistant({ locale }: { locale: string }) {
+  const settings = await getSettings(locale)
+  if (!settings.assistantEnabled) return null
+  const t = await getTranslations({ locale, namespace: 'Assistant' })
+  const labels: AssistantLabels = {
+    open: t('open'),
+    close: t('close'),
+    title: t('title'),
+    subtitle: t('subtitle'),
+    greeting: t('greeting'),
+    suggestions: [t('suggestions.plans'), t('suggestions.products'), t('suggestions.services')],
+    placeholder: t('placeholder'),
+    send: t('send'),
+    searching: t('searching'),
+    thinking: t('thinking'),
+    whatsapp: t('whatsapp'),
+    whatsappMessage: t('whatsappMessage'),
+    assessment: t('assessment'),
+    client: t('client'),
+    privacy: t('privacy'),
+    errors: {
+      off: t('errors.off'),
+      invalid: t('errors.invalid'),
+      'rate-limited': t('errors.rateLimited'),
+      turnstile: t('errors.turnstile'),
+      limit: t('errors.limit'),
+      server: t('errors.server'),
+      network: t('errors.network'),
+    },
+  }
+  return (
+    <AssistantChat
+      locale={locale}
+      labels={labels}
+      whatsappNumber={settings.whatsappNumber}
+      clientPortalUrl={settings.clientPortalUrl}
+    />
+  )
+}

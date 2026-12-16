@@ -5,6 +5,7 @@ import { hasLocale } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import React from 'react'
 
+import { Assistant } from '@/components/assistant/assistant'
 import { AnnouncementBar } from '@/components/layout/announcement-bar'
 import { Footer } from '@/components/layout/footer'
 import { Navbar } from '@/components/layout/navbar'
@@ -154,6 +155,7 @@ export default async function LocaleLayout(props: {
         </main>
         <Footer locale={locale} />
         <WhatsAppFab locale={locale} />
+        <Assistant locale={locale} />
         <JsonLd data={siteGraph(locale, settings, tm('description'))} />
       </body>
     </html>

@@ -88,6 +88,7 @@ export interface Config {
     jobs: Job;
     media: Media;
     leads: Lead;
+    'assistant-chats': AssistantChat;
     users: User;
     'recipient-emails': RecipientEmail;
     'rate-limits': RateLimit;
@@ -130,6 +131,7 @@ export interface Config {
     jobs: JobsSelect<false> | JobsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    'assistant-chats': AssistantChatsSelect<false> | AssistantChatsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'recipient-emails': RecipientEmailsSelect<false> | RecipientEmailsSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
@@ -543,9 +545,9 @@ export interface CaseStudy {
   };
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
-  _status?: ('draft' | 'published') | null;
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -1880,6 +1882,45 @@ export interface Job {
   createdAt: string;
 }
 /**
+ * Conversations with the AI assistant on the website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assistant-chats".
+ */
+export interface AssistantChat {
+  id: number;
+  keyHash: string;
+  firstQuestion?: string | null;
+  locale?: ('en' | 'ar') | null;
+  ipCountry?: string | null;
+  turns?: number | null;
+  pageUrl?: string | null;
+  /**
+   * The conversation: [{ role, text, at }].
+   */
+  messages?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lead?: (number | null) | Lead;
+  lastMessageAt?: string | null;
+  usage?: {
+    input?: number | null;
+    output?: number | null;
+    cacheRead?: number | null;
+    cacheWrite?: number | null;
+  };
+  costUsd?: number | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -2201,6 +2242,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'assistant-chats';
+        value: number | AssistantChat;
       } | null)
     | ({
         relationTo: 'users';
@@ -2724,6 +2769,7 @@ export interface CaseStudiesSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2769,7 +2815,6 @@ export interface PlanFeaturesSelect<T extends boolean = true> {
   slug?: T;
   order?: T;
   isPlaceholder?: T;
-  _status?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3164,6 +3209,33 @@ export interface LeadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "assistant-chats_select".
+ */
+export interface AssistantChatsSelect<T extends boolean = true> {
+  keyHash?: T;
+  firstQuestion?: T;
+  locale?: T;
+  ipCountry?: T;
+  turns?: T;
+  pageUrl?: T;
+  messages?: T;
+  lead?: T;
+  lastMessageAt?: T;
+  usage?:
+    | T
+    | {
+        input?: T;
+        output?: T;
+        cacheRead?: T;
+        cacheWrite?: T;
+      };
+  costUsd?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -3518,12 +3590,26 @@ export interface SiteSetting {
     clarityId?: string | null;
   };
   assistant?: {
+    /**
+     * Shows the chat button on every page.
+     */
     enabled?: boolean | null;
     /**
-     * Extra instructions for the assistant (tone, limits).
+     * Extra instructions for the assistant (tone, offers to mention, topics to avoid). Facts belong in the content itself, not here.
      */
     instructions?: string | null;
-    maxTokensPerConversation?: number | null;
+    /**
+     * Tokens one chat may use in total (about 100,000 ≈ US$0.01 with Haiku). Past this, the visitor is asked to continue on WhatsApp.
+     */
+    maxTokensPerChat?: number | null;
+    /**
+     * Visitor messages per chat.
+     */
+    maxMessagesPerChat?: number | null;
+    /**
+     * Chats older than this are deleted.
+     */
+    retentionDays?: number | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -3739,7 +3825,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         enabled?: T;
         instructions?: T;
-        maxTokensPerConversation?: T;
+        maxTokensPerChat?: T;
+        maxMessagesPerChat?: T;
+        retentionDays?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/settings'
 
 /**
  * Floating WhatsApp button, bottom-end (right in EN, left in AR).
- * The AI chat bubble (Phase 4) goes bottom-start, on the opposite side.
+ * The AI assistant button (src/components/assistant) sits bottom-start, on the opposite side.
  */
 export async function WhatsAppFab({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Common.whatsapp' })

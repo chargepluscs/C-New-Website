@@ -1,6 +1,6 @@
 import { type GlobalBeforeChangeHook, type GlobalConfig, ValidationError } from 'payload'
 
-import { anyone, isAdmin } from '../access'
+import { anyone, isAdmin, isAdminField } from '../access'
 import { verifiedRecipientsOnly } from '../collections/RecipientEmails'
 import { hrefField } from '../fields'
 import { revalidateGlobal } from '../hooks/revalidate'
@@ -321,19 +321,58 @@ export const SiteSettings: GlobalConfig = {
         },
         {
           label: 'AI assistant',
-          description: 'The assistant itself arrives in Phase 4.',
+          description:
+            'The chat on the website (Claude Haiku). It answers only from this site’s content, looked up per question. Needs ANTHROPIC_API_KEY on the server. Conversations: Sales → Assistant chats.',
           fields: [
             {
               name: 'assistant',
               type: 'group',
               fields: [
-                { name: 'enabled', type: 'checkbox', defaultValue: false },
+                {
+                  name: 'enabled',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: { description: 'Shows the chat button on every page.' },
+                },
                 {
                   name: 'instructions',
                   type: 'textarea',
-                  admin: { description: 'Extra instructions for the assistant (tone, limits).' },
+                  // Not for the public API: site settings are readable by anyone.
+                  access: { read: isAdminField },
+                  admin: {
+                    description:
+                      'Extra instructions for the assistant (tone, offers to mention, topics to avoid). Facts belong in the content itself, not here.',
+                  },
                 },
-                { name: 'maxTokensPerConversation', type: 'number', defaultValue: 4000 },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'maxTokensPerChat',
+                      type: 'number',
+                      defaultValue: 100000,
+                      min: 10000,
+                      admin: {
+                        description:
+                          'Tokens one chat may use in total (about 100,000 ≈ US$0.01 with Haiku). Past this, the visitor is asked to continue on WhatsApp.',
+                      },
+                    },
+                    {
+                      name: 'maxMessagesPerChat',
+                      type: 'number',
+                      defaultValue: 30,
+                      min: 5,
+                      admin: { description: 'Visitor messages per chat.' },
+                    },
+                    {
+                      name: 'retentionDays',
+                      type: 'number',
+                      defaultValue: 90,
+                      min: 7,
+                      admin: { description: 'Chats older than this are deleted.' },
+                    },
+                  ],
+                },
               ],
             },
           ],

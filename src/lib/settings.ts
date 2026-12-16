@@ -29,6 +29,8 @@ export type Settings = {
   offices: Office[]
   socials: Record<SocialNetwork, string>
   announcement: { enabled: boolean; badge: string; text: string; cta: string; href: string }
+  /** SiteSettings → AI assistant switch: shows the chat button. */
+  assistantEnabled: boolean
   /** SiteSettings → YouTube (§8.1 D). */
   youtube: { enabled: boolean; channelId: string | null; channelUrl: string; homeCount: number }
   /** wa.me link to the default number with a pre-filled message. */
@@ -86,6 +88,7 @@ export const getSettings = cache(async (locale: string): Promise<Settings> => {
       cta: pick(a?.cta, t('cta')),
       href: pick(a?.href, '/plans'),
     },
+    assistantEnabled: doc.assistant?.enabled === true,
     youtube: {
       enabled: doc.youtube?.enabled === true,
       channelId: doc.youtube?.channelId || null,

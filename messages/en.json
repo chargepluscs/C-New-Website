@@ -659,5 +659,35 @@
     "emailed": "We've emailed this report to you as well.",
     "retake": "Take the check again",
     "answersLabel": "Answers"
+  },
+  "Assistant": {
+    "open": "Ask the Charge+ assistant",
+    "close": "Close the assistant",
+    "title": "Charge+ assistant",
+    "subtitle": "AI answers from our website · team on WhatsApp",
+    "greeting": "Hi! I can help you find the right IT service, support plan or product, and answer questions about Charge+. What do you need?",
+    "suggestions": {
+      "plans": "Which support plan fits my company?",
+      "products": "Do you sell used laptops?",
+      "services": "Can you set up our office network?"
+    },
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "searching": "Searching the website…",
+    "thinking": "Thinking…",
+    "whatsapp": "WhatsApp",
+    "whatsappMessage": "Hi Charge+, I was chatting with your website assistant and would like to talk to the team.",
+    "assessment": "Free IT assessment",
+    "client": "I'm a client",
+    "privacy": "AI assistant: it answers from this website only and can make mistakes. Chats are saved to improve our service. Don't share passwords or card numbers.",
+    "errors": {
+      "off": "The assistant is unavailable right now. Our team is on WhatsApp.",
+      "invalid": "Please write a shorter message.",
+      "rateLimited": "You've sent a lot of messages. Please wait a few minutes, or continue on WhatsApp.",
+      "turnstile": "We couldn't confirm you're not a bot. Please wait a moment and try again.",
+      "limit": "This chat has reached its limit. Please continue with our team on WhatsApp.",
+      "server": "Something went wrong on our side. Please try again, or message us on WhatsApp.",
+      "network": "Connection lost. Check your internet and try again."
+    }
   }
 }
