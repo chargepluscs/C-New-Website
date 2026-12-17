@@ -2,7 +2,10 @@ import type Anthropic from '@anthropic-ai/sdk'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { isAllowedHref } from '@/components/assistant/reply-text'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import { isAllowedHref, ReplyText } from '@/components/assistant/reply-text'
 import { lookupFound, parseVerdict } from '@/lib/assistant/coverage/classify'
 import { createChat, findChat, newChatKey, recordExchange, tokensUsed, turnsOf } from '@/lib/assistant/chats'
 import { saveAssistantLead } from '@/lib/assistant/lead'
@@ -119,6 +122,15 @@ describe('assistant text helpers', () => {
     expect(isAllowedHref('//evil.example', allowed)).toBe(false)
     expect(isAllowedHref('https://evil.example/x', allowed)).toBe(false)
     expect(isAllowedHref('javascript:alert(1)', allowed)).toBe(false)
+  })
+
+  it('renders a link wrapped in bold as a bold link', () => {
+    const html = renderToStaticMarkup(
+      createElement(ReplyText, { text: 'Try the **[Core+ plan](/en/plans)** first.', allowedOrigins: [] }),
+    )
+    expect(html).toContain('<strong><a')
+    expect(html).toContain('href="/en/plans"')
+    expect(html).not.toContain('](')
   })
 })
 

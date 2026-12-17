@@ -27,7 +27,8 @@ function inline(text: string, allowed: string[], keyBase: string): ReactNode[] {
     if (m.index > last) out.push(text.slice(last, m.index))
     const key = `${keyBase}-${i++}`
     if (m[1] !== undefined) {
-      out.push(<strong key={key}>{m[1]}</strong>)
+      // Bold may wrap a link ("**[Core+](/en/plans)**"): render what's inside too.
+      out.push(<strong key={key}>{inline(m[1], allowed, key)}</strong>)
     } else if (isAllowedHref(m[3]!, allowed)) {
       const className = 'font-medium text-green-700 underline underline-offset-2 hover:text-green-600'
       // Own pages navigate in place (the chat stays open); WhatsApp and the help desk open a tab.
