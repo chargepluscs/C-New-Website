@@ -18,10 +18,8 @@ export type CatalogueEntry = {
   card: SpecLine[]
   more: SpecLine[]
   bestFor: string | null
-  /** "Ask on WhatsApp" link, prefilled with the model, specs and price. */
-  waHref: string
-  /** The same text for "Copy specs". */
-  copyText: string
+  /** Absolute product URL, for the WhatsApp message and "Copy specs" (see ./share.ts). */
+  url: string
 }
 
 /** A filter option; `parent` nests it under another option of the same filter. */
@@ -53,6 +51,12 @@ export type CatalogueLabels = {
   copyFailed: string
   opensWhatsapp: string
   shown: string
+  /** wa.me link to the sales number, without a message. */
+  waBase: string
+  /** WhatsApp intro line, with {product} and {url}. */
+  waProductMessage: string
+  /** "Show {count} more" */
+  showMore: string
   search: string
   searchPlaceholder: string
   sort: string

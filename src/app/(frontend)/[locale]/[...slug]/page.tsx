@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { hasLocale } from 'next-intl'
 import { setRequestLocale } from 'next-intl/server'
 
 import { RenderBlocks } from '@/components/blocks/render-blocks'
+import { routing } from '@/i18n/routing'
 import { getPage } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { notFoundOrRedirect } from '@/lib/not-found'
@@ -27,6 +29,7 @@ const hiddenCareers = async (slug: string[], locale: string) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
+  if (!hasLocale(routing.locales, locale)) notFound()
   if (await hiddenCareers(slug, locale)) return {}
   const page = await pageFor(slug, locale)
   if (!page) return {}
@@ -41,6 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CmsPage({ params }: Props) {
   const { locale, slug } = await params
+  // Bad "locale" from a dotted first segment (see the home page): a plain 404.
+  if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
   if (await hiddenCareers(slug, locale)) notFound()
   const page = await pageFor(slug, locale)

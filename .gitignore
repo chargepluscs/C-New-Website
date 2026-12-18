@@ -54,8 +54,12 @@ node_modules/
 /deploy/*.env
 !/deploy/*.env.example
 
-# Local SQLite database (see DATABASE_URL)
-/data/
+# Local SQLite database (see DATABASE_URL), backups and the old-site export.
+# The full success-story texts (written by hand, EN/AR) are kept in git.
+/data/*
+!/data/old-site/
+/data/old-site/*
+!/data/old-site/stories/
 
 # AI assistant coverage reports (npm run assistant:coverage)
 /reports/

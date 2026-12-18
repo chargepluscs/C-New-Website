@@ -6,7 +6,7 @@
  */
 import ar1 from './phase1-content.ar.json'
 import en1 from './phase1-content.en.json'
-import { b, brt } from './helpers'
+import { b, type Bi, brt } from './helpers'
 
 const CP = '⁦Charge+⁩'
 
@@ -278,14 +278,9 @@ export const industries = (Object.keys(industryExtra) as IndustryId[]).map((id, 
 
 /* ------------------------------------------------------------------ Testimonials */
 
-const T = both('Testimonials')
-export const testimonials = (['t1', 't2', 't3'] as const).map((id, i) => ({
-  slug: `testimonial-${i + 1}`,
-  order: (i + 1) * 10,
-  quote: b(T.en.items[id].quote, T.ar.items[id].quote),
-  name: b(T.en.items[id].name, T.ar.items[id].name),
-  company: b(T.en.items[id].company, T.ar.items[id].company),
-}))
+// None seeded: the placeholder quotes were invented and attributed to real clients (removed
+// 2026-12-18). Add real, approved client quotes in the admin; the homepage block stays hidden until then.
+export const testimonials: { slug: string; order: number; quote: Bi; name: Bi; company: Bi }[] = []
 
 /* ------------------------------------------------------------------ Case studies */
 
@@ -310,7 +305,6 @@ const caseExtra: Record<
     industry: 'contracting',
     services: ['managed-it', 'help-desk'],
     logo: 'rmg',
-    testimonial: 0,
     summary: [
       'RMG Group replaced ad-hoc IT fixes with a fully managed setup and saved more than the cost of an in-house hire.',
       'استبدلت مجموعة RMG الإصلاحات العشوائية بإدارة تقنية متكاملة، ووفّرت أكثر من تكلفة توظيف موظف تقنية داخلي.',
@@ -338,16 +332,16 @@ const caseExtra: Record<
     services: ['surveillance'],
     logo: 'evaco',
     summary: [
-      'Evaco covered its plant with 77 IP cameras in ten days, with remote viewing for management.',
-      'غطّت Evaco مصنعها بـ 77 كاميرا IP خلال عشرة أيام، مع مشاهدة عن بُعد للإدارة.',
+      'Evaco brought 77 IP cameras across five plant zones onto one platform, adding 45 new ones in ten days, with remote viewing for management.',
+      'جمعت Evaco عدد 77 كاميرا IP في مناطق المصنع الخمس على منصة واحدة، بإضافة 45 كاميرا جديدة خلال عشرة أيام، مع مشاهدة عن بُعد للإدارة.',
     ],
     challenge: [
       'Large production halls and stores with blind spots, and an old analogue system nobody could view remotely.',
       'صالات إنتاج ومخازن كبيرة بها مناطق غير مغطاة، ونظام تناظري قديم لا يمكن مشاهدته عن بُعد.',
     ],
     solution: [
-      'A coverage plan agreed with the plant team, IP cameras and NVRs sized for 30 days of footage, and secure mobile viewing.',
-      'خطة تغطية متفق عليها مع فريق المصنع، وكاميرات IP وأجهزة تسجيل تكفي لتسجيلات 30 يومًا، ومشاهدة آمنة من الهاتف.',
+      'A coverage plan agreed with the plant team, 45 new IP cameras joined to the 32 from phase 1, dual NVRs, and secure mobile viewing.',
+      'خطة تغطية متفق عليها مع فريق المصنع، و45 كاميرا IP جديدة مدمجة مع كاميرات المرحلة الأولى الـ 32، وجهازا تسجيل، ومشاهدة آمنة من الهاتف.',
     ],
     results: [
       'Full coverage of lines, gates and stores, delivered in ten working days without stopping production.',
@@ -355,32 +349,31 @@ const caseExtra: Record<
     ],
     metrics: [
       [['10 days', 'from survey to handover'], ['10 أيام', 'من المعاينة إلى التسليم']],
-      [['30 days', 'of recorded footage'], ['30 يومًا', 'من التسجيلات']],
+      [['3', 'control stations, live at once'], ['3', 'محطات تحكم تعمل في الوقت نفسه']],
     ],
   },
   euronox: {
     services: ['network', 'managed-it'],
     logo: 'euronox',
-    testimonial: 1,
     summary: [
-      'Euronox opened offices in Cairo and Alexandria with complete IT ready in ten days.',
-      'افتتحت Euronox مكتبين في القاهرة والإسكندرية بتقنية متكاملة جاهزة خلال عشرة أيام.',
+      'Euronox went from no network, firewall or IT support to a secure, fully managed setup, reachable from Cairo and Dubai, in under ten days.',
+      'انتقلت Euronox من غياب الشبكة وجدار الحماية والدعم الفني إلى بنية آمنة ومُدارة بالكامل، متاحة لفريقها في القاهرة ودبي، في أقل من عشرة أيام.',
     ],
     challenge: [
-      'Two new offices in two cities, one opening date, and no IT team in either location.',
-      'مكتبان جديدان في مدينتين، وموعد افتتاح واحد، ولا يوجد فريق تقنية في أي من الموقعين.',
+      'A growing manufacturer working between Cairo and Dubai with no network, domain, firewall or IT support.',
+      'شركة تصنيع تنمو وتعمل بين القاهرة ودبي دون شبكة أو نطاق أو جدار حماية أو دعم فني.',
     ],
     solution: [
-      'One design for both sites: network, Wi-Fi, laptops, email and security, installed in parallel and linked securely.',
-      'تصميم واحد للموقعين: الشبكة والواي فاي والأجهزة والبريد والأمن، مع تنفيذ متوازٍ وربط آمن بينهما.',
+      'A full build in Cairo: firewall, servers, domain, file shares and backup, with VPN access for the Dubai team.',
+      'بناء كامل في القاهرة: جدار حماية وخوادم ونطاق ومجلدات مشاركة ونسخ احتياطي، مع وصول عبر VPN لفريق دبي.',
     ],
     results: [
-      'Both offices worked from day one, managed by a single partner with one help desk.',
-      'عمل المكتبان من اليوم الأول، بإدارة شريك واحد ومكتب دعم واحد.',
+      'Live in under ten days, then managed by Charge+ from day one with monitoring and monthly reports.',
+      'تشغيل كامل في أقل من عشرة أيام، ثم إدارة Charge+ من اليوم الأول بالمراقبة والتقارير الشهرية.',
     ],
     metrics: [
       [['2', 'countries'], ['2', 'دولتان']],
-      [['1', 'help desk for both offices'], ['1', 'مكتب دعم واحد للمكتبين']],
+      [['99%+', 'network uptime since go-live'], ['99%+', 'نسبة تشغيل الشبكة منذ التسليم']],
     ],
   },
   'canon-medical': {
@@ -411,25 +404,24 @@ const caseExtra: Record<
   'holoul-al-bayan': {
     industry: 'call-centers',
     services: ['call-center', 'network'],
-    testimonial: 2,
     summary: [
-      'Holoul Al Bayan went from an empty floor to 25 live call-center seats in Cairo and 6th of October in ten days.',
-      'انتقلت حلول البيان من طابق فارغ إلى 25 مقعدًا تعمل في مركز اتصال بالقاهرة والسادس من أكتوبر خلال عشرة أيام.',
+      'Holoul Al Bayan went from an empty office to a 25-seat call center in Cairo, linked to its Riyadh branch, in ten days.',
+      'انتقلت حلول البيان من مكتب فارغ إلى مركز اتصال بـ 25 مقعدًا في القاهرة، مربوط بفرعها في الرياض، خلال عشرة أيام.',
     ],
     challenge: [
       'A new contract with a fixed start date and no telephony, network or workstations in place.',
       'عقد جديد بموعد بدء ثابت دون وجود أنظمة اتصالات أو شبكة أو محطات عمل.',
     ],
     solution: [
-      'IP telephony, a voice-ready network and 25 workstations, installed and tested in both cities.',
-      'اتصالات IP وشبكة مهيأة للصوت و25 محطة عمل، مع التركيب والاختبار في المدينتين.',
+      '45 network points, 25 workstations and headsets, cameras, fingerprint access and a site-to-site VPN to Riyadh.',
+      '45 نقطة شبكة و25 محطة عمل مع السماعات، وكاميرات، ودخول بالبصمة، وVPN يربط القاهرة بالرياض.',
     ],
     results: [
       'Agents took their first calls on day ten, exactly as planned.',
       'استقبل الموظفون أولى مكالماتهم في اليوم العاشر كما هو مخطط تمامًا.',
     ],
     metrics: [
-      [['2', 'cities'], ['2', 'مدينتان']],
+      [['2', 'countries, one network'], ['2', 'دولتان وشبكة واحدة']],
       [['10 days', 'to go live'], ['10 أيام', 'حتى التشغيل']],
     ],
   },

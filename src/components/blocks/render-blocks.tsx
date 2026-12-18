@@ -4,6 +4,8 @@ import { Fragment } from 'react'
 import { CaseStudies } from '@/components/home/case-studies'
 import { ClientLogos } from '@/components/home/client-logos'
 import { CoverageMap } from '@/components/home/coverage-map'
+import { PortalTour } from '@/components/dprs/portal-tour'
+import { DprsSpotlight } from '@/components/home/dprs-spotlight'
 import { FinalCta } from '@/components/home/final-cta'
 import { HealthCheck } from '@/components/home/health-check'
 import { Hero } from '@/components/home/hero'
@@ -24,6 +26,7 @@ import { ContactSection } from './contact'
 import { ContactFormSection } from './contact-form'
 import { ContentSection } from './content'
 import { FaqSection } from './faq'
+import { FeaturesSection } from './features'
 import { JobsSection } from './jobs'
 import { PageHero } from './page-hero'
 import { TeamSection } from './team'
@@ -86,6 +89,12 @@ export async function RenderBlocks({ blocks, locale }: { blocks: LayoutBlock[]; 
             return <PlansTeaser key={key} locale={locale} block={block} />
           case 'healthCheck':
             return <HealthCheck key={key} locale={locale} block={block} />
+          case 'dprs':
+            return <DprsSpotlight key={key} locale={locale} block={block} />
+          case 'features':
+            return <FeaturesSection key={key} locale={locale} block={block} />
+          case 'tour':
+            return <PortalTour key={key} locale={locale} block={block} />
           case 'testimonials':
             return <Testimonials key={key} locale={locale} block={block} />
           case 'partners':
@@ -134,6 +143,7 @@ export const defaultHomeLayout = [
   'hero',
   'clientLogos',
   'services',
+  'dprs',
   'caseStudies',
   'plans',
   'healthCheck',

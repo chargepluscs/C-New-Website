@@ -159,6 +159,107 @@ export const InsightsBlock = block('insights', 'Latest insights + guides', [
 
 export const VideosBlock = block('videos', 'Latest videos (YouTube)', [...sectionHeaderFields])
 
+export const DprsBlock = block('dprs', 'DPRS spotlight', [
+  ...sectionHeaderFields,
+  {
+    name: 'points',
+    type: 'array',
+    labels: { singular: 'Point', plural: 'Points' },
+    admin: { description: 'Leave empty for the default three points.' },
+    fields: [{ name: 'text', type: 'text', required: true, localized: true }],
+  },
+  {
+    name: 'screenshot',
+    type: 'upload',
+    relationTo: 'media',
+    admin: {
+      description:
+        'Optional real DPRS screenshot (English UI). Use the demo tenant only, never real client data. Empty = illustrated dashboard.',
+    },
+  },
+  {
+    name: 'screenshotAr',
+    type: 'upload',
+    relationTo: 'media',
+    label: 'Screenshot (Arabic)',
+    admin: {
+      description: 'The same screen in Arabic, shown on Arabic pages. Empty = the English screenshot.',
+    },
+  },
+  {
+    name: 'showPageLink',
+    type: 'checkbox',
+    defaultValue: true,
+    label: 'Show the "Explore DPRS" button (untick on the DPRS page itself)',
+  },
+])
+
+export const FeaturesBlock = block('features', 'Feature grid (icon cards)', [
+  ...sectionHeaderFields,
+  {
+    type: 'row',
+    fields: [
+      {
+        name: 'tone',
+        type: 'select',
+        defaultValue: 'light',
+        options: [
+          { label: 'White', value: 'light' },
+          { label: 'Mint', value: 'mint' },
+          { label: 'Dark', value: 'deep' },
+        ],
+      },
+      {
+        name: 'anchor',
+        type: 'text',
+        admin: { description: 'Optional section id for links, e.g. "portal" (→ #portal)' },
+      },
+    ],
+  },
+  {
+    name: 'items',
+    type: 'array',
+    labels: { singular: 'Card', plural: 'Cards' },
+    fields: [
+      iconField(true),
+      { name: 'title', type: 'text', required: true, localized: true },
+      { name: 'body', type: 'textarea', localized: true },
+    ],
+  },
+])
+
+export const TourBlock = block('tour', 'Screenshot tour (tabs)', [
+  ...sectionHeaderFields,
+  {
+    name: 'anchor',
+    type: 'text',
+    admin: { description: 'Optional section id for links (default "tour" → #tour)' },
+  },
+  {
+    name: 'items',
+    type: 'array',
+    labels: { singular: 'Screen', plural: 'Screens' },
+    admin: { description: 'Use demo data only, never real client data.' },
+    fields: [
+      { name: 'title', type: 'text', required: true, localized: true },
+      { name: 'body', type: 'textarea', localized: true },
+      {
+        type: 'row',
+        fields: [
+          { name: 'image', type: 'upload', relationTo: 'media', required: true, label: 'Screenshot (English)' },
+          {
+            name: 'imageAr',
+            type: 'upload',
+            relationTo: 'media',
+            label: 'Screenshot (Arabic)',
+            admin: { description: 'Empty = the English one' },
+          },
+        ],
+      },
+    ],
+  },
+])
+
 export const CtaBlock = block('cta', 'Closing call to action', [
   {
     type: 'row',
@@ -196,6 +297,7 @@ export const FaqBlock = block('faq', 'FAQ', [
       { label: 'Services', value: 'services' },
       { label: 'Products', value: 'products' },
       { label: 'Careers', value: 'careers' },
+      { label: 'DPRS', value: 'dprs' },
     ],
   },
 ])
@@ -219,6 +321,9 @@ export const pageBlocks: Block[] = [
   IndustriesBlock,
   PlansBlock,
   HealthCheckBlock,
+  DprsBlock,
+  FeaturesBlock,
+  TourBlock,
   TestimonialsBlock,
   PartnersBlock,
   CoverageBlock,

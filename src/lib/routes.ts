@@ -12,6 +12,8 @@ export const routes = {
   caseStudies: '/case-studies',
   caseStudy: (slug: string) => `/case-studies/${slug}`,
   plans: '/plans',
+  /** DPRS, Charge+'s client-visibility platform (a CMS page, slug "dprs"). */
+  dprs: '/dprs',
   products: '/products',
   product: (slug: string) => `/products/${slug}`,
   productCategory: (slug: string) => `/products/category/${slug}`,

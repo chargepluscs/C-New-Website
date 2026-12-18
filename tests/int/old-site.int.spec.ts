@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { META_DESC_MAX, META_TITLE_MAX, metaDescription, metaTitle, ownProductMeta } from '@/old-site/copy'
 import { parseLaptop } from '@/old-site/laptops'
 import { planProducts, planRedirects, productImages } from '@/old-site/plan'
-import { articleHtml, planPartnerPost, planSfa } from '@/old-site/stories'
+import { articleHtml, planPartnerPost, planSfa, splitStory } from '@/old-site/stories'
 import { parseAllSurveillance } from '@/old-site/surveillance'
 import type { OldSite } from '@/old-site/types'
 
@@ -123,9 +123,17 @@ describe('old-site blog', () => {
   it('splits the SFA story into challenge, solution and results', () => {
     const sfa = planSfa(data)!
     expect(sfa.challengeHtml).toMatch(/shared hosting/)
-    expect(sfa.solutionHtml).toMatch(/docs\.google\.com\/presentation/)
+    expect(sfa.solutionHtml).not.toMatch(/docs\.google\.com/)
     expect(sfa.resultsHtml).toMatch(/What This Project Proves/)
     for (const part of [sfa.challengeHtml, sfa.solutionHtml, sfa.resultsHtml]) expect(part).not.toMatch(/The Challenge|The Solution|Results &/)
+  })
+})
+
+describe('old-site full stories', () => {
+  it('splits a story file into its three sections', () => {
+    const parts = splitStory('<!-- challenge -->\n<p>A</p>\n<!-- solution --><h3>B</h3><p>b</p>\n<!-- results -->\n<ul><li>C</li></ul>\n')
+    expect(parts).toEqual({ challenge: '<p>A</p>', solution: '<h3>B</h3><p>b</p>', results: '<ul><li>C</li></ul>' })
+    expect(() => splitStory('<!-- challenge --><p>A</p><!-- results --><p>C</p>')).toThrow(/solution/)
   })
 })
 

@@ -1,6 +1,14 @@
 import {
   Award,
   Boxes,
+  ClipboardCheck,
+  FileSpreadsheet,
+  Gauge,
+  Languages,
+  LockKeyhole,
+  RefreshCw,
+  Ticket,
+  Wallet,
   Building2,
   Cctv,
   Clock,
@@ -51,6 +59,14 @@ export const iconMap: Record<IconName, LucideIcon> = {
   award: Award,
   clock: Clock,
   target: Target,
+  gauge: Gauge,
+  ticket: Ticket,
+  clipboardCheck: ClipboardCheck,
+  wallet: Wallet,
+  refresh: RefreshCw,
+  languages: Languages,
+  lock: LockKeyhole,
+  fileSpreadsheet: FileSpreadsheet,
 }
 
 /** Lookup that tolerates unknown / empty names coming from the CMS. */

@@ -32,7 +32,7 @@ export const CaseStudies = contentCollection({
           type: 'text',
           required: true,
           localized: true,
-          admin: { description: 'Headline number, e.g. "77" or "EGP 246K"' },
+          admin: { description: 'Headline number, e.g. "77" or "73%"' },
         },
         {
           name: 'metricLabel',

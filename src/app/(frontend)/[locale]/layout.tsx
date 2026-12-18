@@ -66,6 +66,9 @@ export async function generateMetadata(props: {
   params: Promise<{ locale: string }>
 }): Promise<Metadata> {
   const { locale } = await props.params
+  // Unknown first segments with a dot (/llms.txt, /wp-login.php) skip the proxy and land here;
+  // without this, Intl throws on the bad locale and the request fails with a 500 instead of a 404.
+  if (!hasLocale(routing.locales, locale)) notFound()
   const t = await getTranslations({ locale, namespace: 'Meta' })
   // Page-level pageMetadata() adds canonical/hreflang, OG and Twitter per page; these are the
   // defaults for anything that doesn't (e.g. the 404).

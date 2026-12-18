@@ -10,9 +10,12 @@ import { matchesSearch, normalizeSearch } from '@/lib/search/normalize'
 import { cn } from '@/lib/utils'
 
 import { ConditionBadge } from './condition-badge'
+import { copyText, waHref } from './share'
 import type { CatalogueEntry, CatalogueLabels, Facet, FacetOption } from './types'
 
 const MAX_COMPARE = 3
+/** Cards rendered at first and per "Show more": the full stock as cards made the page ~1.9 MB. */
+const PAGE_SIZE = 24
 
 type Selected = Record<string, string[]>
 
@@ -31,8 +34,10 @@ const passes = (item: FilterItem, selected: Selected, skip?: string) =>
  * The filters come from the products themselves, so they always match the stock. Ticks in one
  * filter widen the list (Core i5 or Core i7); filters together narrow it (Core i7 and HP). Each
  * option shows how many products it would give with the other filters as they are; options that
- * would give none are greyed out. Every card is in the server HTML, so without JavaScript the full
- * list shows. Filters, search and sort are mirrored in the URL (?spec-cpu-family=core-i5,core-i7).
+ * would give none are greyed out. Filtering runs over the whole list in the browser, but only the
+ * first PAGE_SIZE matches are rendered, then more on "Show more" (every product also has its own
+ * page, linked from the category pages and the sitemap). Filters, search and sort are mirrored in
+ * the URL (?spec-cpu-family=core-i5,core-i7).
  */
 export function ProductCatalogue({
   entries,
@@ -57,6 +62,7 @@ export function ProductCatalogue({
   const [compare, setCompare] = useState<string[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
   const [toast, setToast] = useState('')
+  const [limit, setLimit] = useState(PAGE_SIZE)
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const fmt = useMemo(() => new Intl.NumberFormat(`${locale}-u-nu-latn`), [locale])
 
@@ -93,6 +99,7 @@ export function ProductCatalogue({
   const update = (nextSelected: Selected, nextQuery: string, nextOrder = order) => {
     const cleaned = tidy(nextSelected)
     setSelected(cleaned)
+    setLimit(PAGE_SIZE)
     setQuery(nextQuery)
     setOrder(nextOrder)
     const params = new URLSearchParams()
@@ -169,6 +176,9 @@ export function ProductCatalogue({
       return c * dir || a - b
     })
   }, [items, order, sort, locale])
+  const shownKeys = useMemo(() => ordered.filter((i) => visible[i]), [ordered, visible])
+  const rendered = shownKeys.slice(0, limit)
+  const remaining = shownKeys.length - rendered.length
 
   // The ticked options as removable chips above the list.
   const chips = facets.flatMap((f) =>
@@ -377,22 +387,35 @@ export function ProductCatalogue({
           </div>
 
           <ul className="grid items-start gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-            {ordered.map((i) => {
+            {rendered.map((i) => {
               const e = entries[i]
               return (
-                <li key={e.key} hidden={!visible[i]}>
+                <li key={e.key}>
                   <ProductStockCard
                     entry={e}
                     labels={labels}
                     price={price(e)}
                     compared={compare.includes(e.key)}
                     onCompare={() => toggleCompare(e.key)}
-                    onCopy={() => copy(e.copyText)}
+                    waHref={waHref(e, labels, fmt)}
+                    onCopy={() => copy(copyText(e, labels, fmt))}
                   />
                 </li>
               )
             })}
           </ul>
+          {remaining > 0 ? (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setLimit(limit + PAGE_SIZE)}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-6 text-sm font-semibold text-forest-900 transition hover:border-green-600"
+              >
+                <ChevronDown aria-hidden className="size-4" />
+                {labels.showMore.replace('{count}', String(Math.min(PAGE_SIZE, remaining)))}
+              </button>
+            </div>
+          ) : null}
           {shownCount === 0 ? (
             <p className="rounded-3xl border border-dashed border-slate-300 p-10 text-center text-slate-600">
               {labels.empty}
@@ -570,12 +593,14 @@ function ProductStockCard({
   labels,
   price,
   compared,
+  waHref,
   onCompare,
   onCopy,
 }: {
   entry: CatalogueEntry
   labels: CatalogueLabels
   price: string
+  waHref: string
   compared: boolean
   onCompare: () => void
   onCopy: () => void
@@ -650,7 +675,7 @@ function ProductStockCard({
           {compared ? labels.compareAdded : labels.compare}
         </button>
         <a
-          href={e.waHref}
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full bg-whatsapp px-3.5 py-2 text-sm font-semibold text-forest-950 transition hover:brightness-95"

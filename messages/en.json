@@ -18,6 +18,7 @@
     "next": "Next",
     "nav": {
       "services": "Services",
+      "dprs": "DPRS",
       "plans": "Plans",
       "caseStudies": "Case studies",
       "insights": "Insights",
@@ -112,7 +113,7 @@
     "eyebrow": "Managed IT plans",
     "lead": "Predictable IT.",
     "accent": "One monthly fee.",
-    "lede": "Every plan includes on-site and remote support, a help-desk system and a live reporting dashboard. Pick the plan that fits your team size.",
+    "lede": "Every plan includes on-site and remote support, a help-desk system and DPRS, your live portal for devices, tickets and costs. Pick the plan that fits your team size.",
     "from": "Fixed fee",
     "price": "Request a quote",
     "perMonth": "per month",
@@ -134,6 +135,63 @@
       "mfa": "Multi-factor sign-in",
       "updates": "Updates current"
     }
+  },
+  "Dprs": {
+    "eyebrow": "DPRS · Included in every plan",
+    "lead": "See everything",
+    "accent": "we do for your IT.",
+    "lede": "DPRS is our own client portal. Every device, ticket, on-site visit and pound you spend on IT, live in one place, in Arabic or English.",
+    "points": [
+      "Every device tracked: warranty, repairs and spare parts",
+      "Every ticket and on-site visit logged, with response times",
+      "Monthly IT costs, plus a Refresh Advisor that shows what to replace next"
+    ],
+    "cta": "Explore DPRS",
+    "demo": "Book a demo",
+    "whatsappMessage": "Hello Charge+, I'd like a demo of DPRS.",
+    "includedNote": "Included with Core+, Advance+ and Prime+. No extra licence to buy.",
+    "screenshotAlt": "DPRS client portal dashboard (demo data)",
+    "heroLine": "Every plan includes DPRS, your live view of devices, tickets and costs.",
+    "preview": {
+      "title": "Fleet dashboard",
+      "live": "Live",
+      "currency": "EGP",
+      "kpi": {
+        "devices": "Devices",
+        "tickets": "Open tickets",
+        "warranty": "Warranty ≤ 30 days",
+        "cost": "IT cost this month"
+      },
+      "costChart": "Monthly IT cost",
+      "advisor": {
+        "title": "Refresh Advisor",
+        "replace": "Replace",
+        "monitor": "Monitor",
+        "keep": "Keep"
+      },
+      "tickets": {
+        "title": "Recent tickets",
+        "printer": "Printer offline, 2nd floor",
+        "laptop": "New laptop for Sales",
+        "vpn": "VPN access for the new branch"
+      },
+      "status": {
+        "resolved": "Resolved",
+        "progress": "In progress"
+      },
+      "visit": {
+        "title": "Visit report",
+        "body": "Signed off today"
+      }
+    }
+  },
+  "Features": {},
+  "PortalTour": {
+    "eyebrow": "Portal tour",
+    "lead": "Take a look",
+    "accent": "inside DPRS.",
+    "lede": "Real screens from the portal, shown with demo data.",
+    "open": "Full size"
   },
   "Testimonials": {
     "eyebrow": "Testimonials",
@@ -369,6 +427,7 @@
     "copyFailed": "Copy is blocked here. Open the product page and select the text.",
     "opensWhatsapp": "opens WhatsApp",
     "shownCount": "{shown} of {total} shown",
+    "showMore": "Show {count} more",
     "all": "All",
     "statProducts": "Products",
     "statRange": "Price range",
@@ -383,12 +442,13 @@
     "eyebrow": "Insights",
     "lead": "Practical IT advice",
     "accent": "for busy owners.",
-    "lede": "Short, practical articles on security, networks, cameras and running IT in a growing company.",
+    "lede": "Success stories, news and practical articles on security, networks, cameras and running IT in a growing company.",
     "listTitle": "All articles",
     "filterCategory": "Topic",
     "allCategories": "All topics",
     "relatedServices": "Related services",
-    "more": "More insights"
+    "more": "More insights",
+    "successStories": "Success stories"
   },
   "NotFound": {
     "lead": "Page",

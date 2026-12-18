@@ -20,6 +20,7 @@ import arMessages from '../../messages/ar.json'
 import enMessages from '../../messages/en.json'
 import config from '../payload.config'
 import * as content from './content'
+import { applyDprs } from './dprs-apply'
 import { type Locale, resolve, withIds } from './helpers'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -431,6 +432,9 @@ async function main() {
   const savedFooter = await payload.updateGlobal({ slug: 'footer', locale: 'en', data: g('en', footer) as never, context: ctx })
   await payload.updateGlobal({ slug: 'footer', locale: 'ar', data: withIds(g('ar', footer), savedFooter) as never, context: ctx })
   log('globals: site settings, header, footer')
+
+  /* ---- DPRS: page, FAQs, homepage spotlight, menu/footer links, plan row (real content) */
+  await applyDprs(payload, log)
 
   log('done — PLACEHOLDER content loaded in English and Arabic.')
   process.exit(0)

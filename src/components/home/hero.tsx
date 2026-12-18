@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
+import { DprsMark } from '@/components/brand/dprs-mark'
 import { PlusMark } from '@/components/brand/plus-mark'
 import { socialIcons, socialLabels, WhatsAppIcon } from '@/components/icons/social'
 import { ButtonAnchor, ButtonLink } from '@/components/ui/button'
@@ -8,6 +9,7 @@ import { Container } from '@/components/ui/container'
 import { GlowBlobs, PlusGrid } from '@/components/ui/glow'
 import { Eyebrow } from '@/components/ui/heading'
 import { Typewriter } from '@/components/ui/typewriter'
+import { Link } from '@/i18n/navigation'
 import type { HeroBlock } from '@/payload-types'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
@@ -15,6 +17,7 @@ import type { SocialNetwork } from '@/lib/site'
 
 export async function Hero({ locale, block }: { locale: string; block?: HeroBlock }) {
   const t = await getTranslations({ locale, namespace: 'Hero' })
+  const td = await getTranslations({ locale, namespace: 'Dprs' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
   const settings = await getSettings(locale)
   const cmsWords = block?.words?.map((w) => w.word).filter(Boolean) ?? []
@@ -57,7 +60,20 @@ export async function Hero({ locale, block }: { locale: string; block?: HeroBloc
           {block?.body || t('body')}
         </p>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3">
+        {/* DPRS, the platform included in every plan */}
+        <Link
+          href={routes.dprs}
+          className="group mt-7 inline-flex max-w-full items-center gap-2.5 rounded-full border border-green-400/25 bg-green-400/[0.07] py-1.5 ps-2 pe-4 text-sm text-white/85 transition hover:border-green-400/60 hover:bg-green-400/15"
+        >
+          <DprsMark className="size-6 shrink-0" />
+          <span className="text-pretty">{td('heroLine')}</span>
+          <ArrowRight
+            aria-hidden
+            className="size-4 shrink-0 text-green-400 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+          />
+        </Link>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           <ButtonAnchor
             href={settings.wa(tc('whatsapp.defaultMessage'))}
             variant="whatsapp"

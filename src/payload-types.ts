@@ -215,6 +215,9 @@ export interface Page {
     | IndustriesBlock
     | PlansBlock
     | HealthCheckBlock
+    | DprsBlock
+    | FeaturesBlock
+    | TourBlock
     | TestimonialsBlock
     | PartnersBlock
     | CoverageBlock
@@ -351,7 +354,15 @@ export interface IntentsBlock {
           | 'users'
           | 'award'
           | 'clock'
-          | 'target';
+          | 'target'
+          | 'gauge'
+          | 'ticket'
+          | 'clipboardCheck'
+          | 'wallet'
+          | 'refresh'
+          | 'languages'
+          | 'lock'
+          | 'fileSpreadsheet';
         /**
          * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
          */
@@ -451,7 +462,7 @@ export interface CaseStudy {
   industry?: (number | null) | Industry;
   services?: (number | Service)[] | null;
   /**
-   * Headline number, e.g. "77" or "EGP 246K"
+   * Headline number, e.g. "77" or "73%"
    */
   metric: string;
   /**
@@ -630,7 +641,15 @@ export interface Industry {
     | 'users'
     | 'award'
     | 'clock'
-    | 'target';
+    | 'target'
+    | 'gauge'
+    | 'ticket'
+    | 'clipboardCheck'
+    | 'wallet'
+    | 'refresh'
+    | 'languages'
+    | 'lock'
+    | 'fileSpreadsheet';
   image?: (number | null) | Media;
   body?: {
     root: {
@@ -710,7 +729,15 @@ export interface Service {
     | 'users'
     | 'award'
     | 'clock'
-    | 'target';
+    | 'target'
+    | 'gauge'
+    | 'ticket'
+    | 'clipboardCheck'
+    | 'wallet'
+    | 'refresh'
+    | 'languages'
+    | 'lock'
+    | 'fileSpreadsheet';
   /**
    * Tile size in the services grid
    */
@@ -948,6 +975,14 @@ export interface Guide {
         | 'award'
         | 'clock'
         | 'target'
+        | 'gauge'
+        | 'ticket'
+        | 'clipboardCheck'
+        | 'wallet'
+        | 'refresh'
+        | 'languages'
+        | 'lock'
+        | 'fileSpreadsheet'
       )
     | null;
   /**
@@ -1061,6 +1096,141 @@ export interface HealthCheckBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'healthCheck';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DprsBlock".
+ */
+export interface DprsBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  /**
+   * Leave empty for the default three points.
+   */
+  points?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional real DPRS screenshot (English UI). Use the demo tenant only, never real client data. Empty = illustrated dashboard.
+   */
+  screenshot?: (number | null) | Media;
+  /**
+   * The same screen in Arabic, shown on Arabic pages. Empty = the English screenshot.
+   */
+  screenshotAr?: (number | null) | Media;
+  showPageLink?: boolean | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'dprs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesBlock".
+ */
+export interface FeaturesBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  tone?: ('light' | 'mint' | 'deep') | null;
+  /**
+   * Optional section id for links, e.g. "portal" (→ #portal)
+   */
+  anchor?: string | null;
+  items?:
+    | {
+        icon:
+          | 'boxes'
+          | 'building'
+          | 'cctv'
+          | 'factory'
+          | 'hardHat'
+          | 'headset'
+          | 'lifeBuoy'
+          | 'medical'
+          | 'network'
+          | 'phone'
+          | 'server'
+          | 'shield'
+          | 'shieldCheck'
+          | 'wrench'
+          | 'laptop'
+          | 'cloud'
+          | 'users'
+          | 'award'
+          | 'clock'
+          | 'target'
+          | 'gauge'
+          | 'ticket'
+          | 'clipboardCheck'
+          | 'wallet'
+          | 'refresh'
+          | 'languages'
+          | 'lock'
+          | 'fileSpreadsheet';
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'features';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TourBlock".
+ */
+export interface TourBlock {
+  eyebrow?: string | null;
+  /**
+   * Bold part of the heading
+   */
+  lead?: string | null;
+  /**
+   * Serif-italic part (green)
+   */
+  accent?: string | null;
+  lede?: string | null;
+  /**
+   * Optional section id for links (default "tour" → #tour)
+   */
+  anchor?: string | null;
+  /**
+   * Use demo data only, never real client data.
+   */
+  items?:
+    | {
+        title: string;
+        body?: string | null;
+        image: number | Media;
+        /**
+         * Empty = the English one
+         */
+        imageAr?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tour';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1220,7 +1390,7 @@ export interface FaqBlock {
    */
   accent?: string | null;
   lede?: string | null;
-  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers') | null;
+  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers' | 'dprs') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'faq';
@@ -1511,6 +1681,14 @@ export interface ProductCategory {
         | 'award'
         | 'clock'
         | 'target'
+        | 'gauge'
+        | 'ticket'
+        | 'clipboardCheck'
+        | 'wallet'
+        | 'refresh'
+        | 'languages'
+        | 'lock'
+        | 'fileSpreadsheet'
       )
     | null;
   coverImage?: (number | null) | Media;
@@ -1813,7 +1991,7 @@ export interface Faq {
   id: number;
   question: string;
   answer: string;
-  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers') | null;
+  topic?: ('general' | 'plans' | 'services' | 'products' | 'careers' | 'dprs') | null;
   /**
    * Also show on these service pages
    */
@@ -2328,6 +2506,9 @@ export interface PagesSelect<T extends boolean = true> {
         industries?: T | IndustriesBlockSelect<T>;
         plans?: T | PlansBlockSelect<T>;
         healthCheck?: T | HealthCheckBlockSelect<T>;
+        dprs?: T | DprsBlockSelect<T>;
+        features?: T | FeaturesBlockSelect<T>;
+        tour?: T | TourBlockSelect<T>;
         testimonials?: T | TestimonialsBlockSelect<T>;
         partners?: T | PartnersBlockSelect<T>;
         coverage?: T | CoverageBlockSelect<T>;
@@ -2506,6 +2687,71 @@ export interface HealthCheckBlockSelect<T extends boolean = true> {
   lead?: T;
   accent?: T;
   lede?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DprsBlock_select".
+ */
+export interface DprsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  points?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  screenshot?: T;
+  screenshotAr?: T;
+  showPageLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeaturesBlock_select".
+ */
+export interface FeaturesBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  tone?: T;
+  anchor?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TourBlock_select".
+ */
+export interface TourBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  lead?: T;
+  accent?: T;
+  lede?: T;
+  anchor?: T;
+  items?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        image?: T;
+        imageAr?: T;
+        id?: T;
+      };
   id?: T;
   blockName?: T;
 }

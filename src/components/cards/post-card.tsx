@@ -19,7 +19,7 @@ export function PostCard({
   locale,
   minReadLabel,
   showImage = false,
-  headingLevel: H = 'h3',
+  headingLevel,
 }: {
   post: Post
   locale: string
@@ -27,8 +27,43 @@ export function PostCard({
   showImage?: boolean
   headingLevel?: 'h2' | 'h3'
 }) {
-  const category = rel<PostCategory>(post.category)
-  const cover = showImage ? mediaUrl(post.coverImage, 'card') : null
+  return (
+    <ArticleCard
+      href={routes.insight(post.slug)}
+      title={post.title}
+      excerpt={post.excerpt}
+      date={post.publishedAt}
+      category={rel<PostCategory>(post.category)?.title}
+      cover={showImage ? mediaUrl(post.coverImage, 'card') : null}
+      locale={locale}
+      minReadLabel={minReadLabel}
+      headingLevel={headingLevel}
+    />
+  )
+}
+
+/** The card itself, for posts and for case studies listed among them as success stories. */
+export function ArticleCard({
+  href,
+  title,
+  excerpt,
+  date,
+  category,
+  cover,
+  locale,
+  minReadLabel,
+  headingLevel: H = 'h3',
+}: {
+  href: string
+  title: string
+  excerpt?: string | null
+  date?: string | null
+  category?: string | null
+  cover?: string | null
+  locale: string
+  minReadLabel: string
+  headingLevel?: 'h2' | 'h3'
+}) {
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-soft transition hover:-translate-y-1 hover:border-green-500/40 hover:shadow-lg">
       {cover ? (
@@ -46,20 +81,17 @@ export function PostCard({
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
           {category ? (
             <span className="rounded-full bg-mint-100 px-3 py-1 font-semibold text-green-700">
-              {category.title}
+              {category}
             </span>
           ) : null}
-          <time dateTime={post.publishedAt}>{formatDate(locale, post.publishedAt)}</time>
+          {date ? <time dateTime={date}>{formatDate(locale, date)}</time> : null}
         </div>
         <H className="mt-6 text-xl leading-snug font-bold text-forest-900">
-          <Link
-            href={routes.insight(post.slug)}
-            className="after:absolute after:inset-0 after:content-['']"
-          >
-            {post.title}
+          <Link href={href} className="after:absolute after:inset-0 after:content-['']">
+            {title}
           </Link>
         </H>
-        <p className="mt-3 flex-1 text-[0.95rem] leading-relaxed text-slate-600">{post.excerpt}</p>
+        <p className="mt-3 flex-1 text-[0.95rem] leading-relaxed text-slate-600">{excerpt}</p>
         <p className="mt-6 flex items-center justify-between text-sm text-slate-500">
           {minReadLabel}
           <ArrowRight

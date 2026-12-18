@@ -1,6 +1,9 @@
 import * as migration_20261214_224851_initial from './20261214_224851_initial';
 import * as migration_20261215_183154_case_study_drafts from './20261215_183154_case_study_drafts';
 import * as migration_20261216_132106_assistant from './20261216_132106_assistant';
+import * as migration_20261217_195043_case_study_presentation from './20261217_195043_case_study_presentation';
+import * as migration_20261217_214453_dprs from './20261217_214453_dprs';
+import * as migration_20261217_222846_remove_case_study_presentation from './20261217_222846_remove_case_study_presentation';
 
 export const migrations = [
   {
@@ -16,6 +19,21 @@ export const migrations = [
   {
     up: migration_20261216_132106_assistant.up,
     down: migration_20261216_132106_assistant.down,
-    name: '20261216_132106_assistant'
+    name: '20261216_132106_assistant',
+  },
+  {
+    up: migration_20261217_195043_case_study_presentation.up,
+    down: migration_20261217_195043_case_study_presentation.down,
+    name: '20261217_195043_case_study_presentation',
+  },
+  {
+    up: migration_20261217_214453_dprs.up,
+    down: migration_20261217_214453_dprs.down,
+    name: '20261217_214453_dprs',
+  },
+  {
+    up: migration_20261217_222846_remove_case_study_presentation.up,
+    down: migration_20261217_222846_remove_case_study_presentation.down,
+    name: '20261217_222846_remove_case_study_presentation'
   },
 ];

@@ -100,8 +100,8 @@
       "rmg": {
         "client": "RMG Group",
         "industry": "Supplying & contracting",
-        "metric": "EGP 246K",
-        "metricLabel": "saved a year vs. an in-house IT hire",
+        "metric": "73%",
+        "metricLabel": "lower IT cost than an in-house hire",
         "title": "From IT chaos to a fully managed infrastructure",
         "detail": "95% uptime · 37 computers · 28 users"
       },
@@ -109,7 +109,7 @@
         "client": "Evaco",
         "industry": "Manufacturing",
         "metric": "77",
-        "metricLabel": "IP cameras installed in 10 days",
+        "metricLabel": "IP cameras on one platform, 45 added in 10 days",
         "title": "Plant-wide surveillance, live in under two weeks",
         "detail": "Cameras · NVRs · remote viewing"
       },
@@ -117,9 +117,9 @@
         "client": "Euronox",
         "industry": "Trading",
         "metric": "10 days",
-        "metricLabel": "to full IT for offices in Cairo and Alexandria",
+        "metricLabel": "from no IT at all to a fully managed setup",
         "title": "Two offices, two countries, one IT rollout",
-        "detail": "Network · devices · email · security"
+        "detail": "Network · servers · VPN · backup"
       },
       "canon-medical": {
         "client": "Canon Medical",
@@ -133,7 +133,7 @@
         "client": "Holoul Al Bayan",
         "industry": "Call center",
         "metric": "25 seats",
-        "metricLabel": "live in Cairo and 6th of October in 10 days",
+        "metricLabel": "live in Cairo, linked to Riyadh, in 10 days",
         "title": "A complete call center, from zero, in 10 days",
         "detail": "IP telephony · network · workstations"
       }
@@ -181,7 +181,7 @@
           "Everything in Core+",
           "Room for up to 50 users",
           "Live reporting dashboard",
-          "Network mapping, profiling and DPRS monitoring",
+          "Network mapping and profiling",
           "Employee VIP support and technology consultations"
         ]
       },
@@ -197,25 +197,6 @@
           "Pro and extra management support",
           "Backup and cloud services"
         ]
-      }
-    }
-  },
-  "Testimonials": {
-    "items": {
-      "t1": {
-        "quote": "We stopped thinking about IT. Problems get fixed before we notice them, and the monthly report tells us exactly where our money goes.",
-        "name": "Operations Manager",
-        "company": "Contracting company, Cairo"
-      },
-      "t2": {
-        "quote": "They took our new office from bare walls to a working network, cameras and phones in a week. Every cable is labelled.",
-        "name": "Managing Director",
-        "company": "Trading company, Cairo & Alexandria"
-      },
-      "t3": {
-        "quote": "Our agents were taking calls in Cairo and 6th of October on day ten, exactly as promised.",
-        "name": "Call Center Director",
-        "company": "Customer service provider"
       }
     }
   },

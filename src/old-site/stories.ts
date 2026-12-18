@@ -93,9 +93,7 @@ export function planSfa(data: OldSite): CaseStudyPlan | null {
   const part = (from: number, to: number, re: RegExp) => html.slice(from, to).replace(re, '').trim()
   const challenge = part(c, s, marker('The Challenge'))
   const results = part(r, html.length, marker('Results (&amp;|&) Outcomes')).replace(/<p>\s*What This Project Proves\s*<\/p>/i, '<h3>What This Project Proves</h3>')
-  // The old story embedded a Google Slides deck: linked at the end of the solution.
-  const deck = b.iframe?.match(/src="([^"]+)"/)?.[1]?.replace('/pubembed', '/pub') ?? null
-  const solution = part(s, r, marker('The Solution')) + (deck ? `<p><a href="${deck}">Project presentation (Google Slides)</a></p>` : '')
+  const solution = part(s, r, marker('The Solution'))
   const summary = {
     en: 'SFA moved from shared hosting and scattered office IT to one managed setup: a new website, a dedicated server, migrated mail, load-balanced internet lines, central file storage and cameras, all under one support plan.',
     ar: 'انتقلت SFA من استضافة مشتركة وتقنية مكتبية متفرقة إلى منظومة واحدة مُدارة: موقع جديد، وخادم مخصص، ونقل البريد، وموازنة خطوط الإنترنت، وتخزين مركزي للملفات، وكاميرات مراقبة، تحت خطة دعم واحدة.',
@@ -126,3 +124,17 @@ export function storyCovers(data: OldSite, ids: number[]): { oldId: number; imag
 }
 
 export const toIso = (d: string | null | undefined) => (d ? new Date(`${d.replace(' ', 'T')}Z`).toISOString() : new Date().toISOString())
+
+export const SECTIONS = ['challenge', 'solution', 'results'] as const
+export type Section = (typeof SECTIONS)[number]
+
+/** A full story file: "<!-- challenge --> … <!-- solution --> … <!-- results --> …" → the three HTML parts. */
+export function splitStory(html: string): Record<Section, string> {
+  const out = {} as Record<Section, string>
+  for (const s of SECTIONS) {
+    const m = html.match(new RegExp(`<!--\\s*${s}\\s*-->([\\s\\S]*?)(?=<!--\\s*(?:${SECTIONS.join('|')})\\s*-->|$)`))
+    if (!m || !m[1].trim()) throw new Error(`section "${s}" missing`)
+    out[s] = m[1].trim()
+  }
+  return out
+}

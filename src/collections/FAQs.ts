@@ -20,6 +20,7 @@ export const FAQs = contentCollection({
         { label: 'Services', value: 'services' },
         { label: 'Products', value: 'products' },
         { label: 'Careers', value: 'careers' },
+        { label: 'DPRS', value: 'dprs' },
       ],
     },
     {

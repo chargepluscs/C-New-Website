@@ -23,6 +23,14 @@ export const iconNames = [
   'award',
   'clock',
   'target',
+  'gauge',
+  'ticket',
+  'clipboardCheck',
+  'wallet',
+  'refresh',
+  'languages',
+  'lock',
+  'fileSpreadsheet',
 ] as const
 
 export type IconName = (typeof iconNames)[number]

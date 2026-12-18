@@ -72,16 +72,26 @@ The 9 sample laptops from the seed are real old products. The import matches the
 updates them instead of creating duplicates.
 
 ### Posts and case studies
-- The new site has 5 rewritten case studies for RMG, Evaco, Euronox, Canon Medical and Holoul Al
-  Bayan. Keep them, and take only the old **cover images** where the new one is missing.
+- The new site has 5 case studies for RMG, Evaco, Euronox, Canon Medical and Holoul Al Bayan. The
+  import takes the old **cover images** where the new one is missing.
+- **Full texts (2026-12-17):** the rewritten case studies were only ~20 words per section, while the
+  old stories ran 600–1,100 words. `npm run old-site:stories` puts the whole old text back into
+  challenge / solution / results, in both languages, from `data/old-site/stories/<slug>.<en|ar>.html`
+  (EN from the old site; AR from the old site for Holoul Al Bayan and translated for the other four,
+  whose old Arabic was the English text or Lorem Ipsum). Each old story embedded a Google Slides
+  deck: it is kept in the new `presentationUrl` field and shown on the case study page. The script
+  also corrects card texts that disagreed with the stories (Euronox: Dubai, not Alexandria; Holoul:
+  Riyadh, not 6th of October; Evaco: 45 new of 77 cameras). Safe to rerun; it overwrites admin edits
+  to those three sections of the five case studies.
+- The Insights page lists the case studies too, under **Success stories**, as the old blog did.
 - **SFA** (old success story #14) has no new case study yet. Its text is good, but it has no Arabic
   version (the old AR copy is the English text), no summary or results numbers, and its embed is a
   Google Slides deck, not a YouTube video. Decision D3: import it as a **draft** case study (text split
   into challenge / solution / results, cover image kept, Slides deck linked) for the team to add
   Arabic, a summary and result numbers before publishing.
 - The announcement **"Official partner of Kaspersky, Fortinet and Hikvision"** → an Insights post.
-- The old success stories have no YouTube videos (their only embed is SFA's Google Slides deck), so
-  there are no videos to link.
+- The old success stories have no YouTube videos (their embeds are Google Slides decks, now in
+  `presentationUrl`), so there are no videos to link.
 - Case studies got drafts for this (migration `20261215_183154_case_study_drafts`): the five
   existing ones stay published; only published case studies are public.
 
@@ -170,7 +180,8 @@ With SQLite the whole database is one file, so the import runs **on the laptop**
 uploaded. The server never needs MariaDB or the old code.
 
 **Staging (now, with the 7 Dec dump):**
-1. Run export + import locally. Review the dry-run report, then the real import.
+1. Run export + import locally. Review the dry-run report, then the real import, then
+   `npm run old-site:stories` (full success-story texts and decks).
 2. Review in the local admin: products, specs, images, Arabic pages.
 3. Deploy staging, then upload `data/chargeplus.db` as `~/chargeplus-data/staging.db` and the media
    folder to `~/chargeplus-media/staging` (app stopped while the file is swapped).

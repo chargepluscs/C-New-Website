@@ -48,9 +48,7 @@ export async function catalogueProps({
   )
   const entries = catalogueEntries(catalogue.products, categories, {
     locale,
-    labels: { yes: t('yes'), no: t('no'), currency: t('currency'), askPrice: t('askPrice'), price: t('price'), bestFor: t('bestFor') },
-    message: (product, url) => tc('whatsapp.productMessage', { product, url }),
-    wa,
+    labels: { yes: t('yes'), no: t('no') },
     absolute: absoluteUrl,
   })
   const labels: CatalogueLabels = {
@@ -77,6 +75,10 @@ export async function catalogueProps({
     copyFailed: t('copyFailed'),
     opensWhatsapp: t('opensWhatsapp'),
     shown: t.raw('shownCount') as string,
+    showMore: t.raw('showMore') as string,
+    waBase: wa(),
+    // Filled in per product in the browser (src/components/catalogue/share.ts).
+    waProductMessage: tc.raw('whatsapp.productMessage') as string,
     search: t('searchLabel'),
     searchPlaceholder: t('searchPlaceholder'),
     sort: t('sortLabel'),

@@ -4,13 +4,19 @@
     {
       "name": "dev",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "export PATH=$HOME/.local/node24/bin:$PATH && npm run dev"],
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/.local/node24/bin:$PATH && npm run dev"
+      ],
       "port": 3000
     },
     {
       "name": "prod",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "export PATH=$HOME/.local/node24/bin:$PATH && npm start -- -p 3001"],
+      "runtimeArgs": [
+        "-c",
+        "export PATH=$HOME/.local/node24/bin:$PATH && npm start -- -p 3001"
+      ],
       "port": 3001
     }
   ]

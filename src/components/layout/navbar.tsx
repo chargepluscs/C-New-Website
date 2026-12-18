@@ -36,6 +36,7 @@ export async function Navbar({ locale }: { locale: string }) {
       submenu: 'services',
       allLabel: t('nav.allServices'),
     },
+    { label: t('nav.dprs'), href: routes.dprs },
     {
       label: t('nav.products'),
       href: routes.products,

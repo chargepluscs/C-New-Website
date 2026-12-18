@@ -33,7 +33,6 @@ test.describe('Frontend', () => {
         'case-studies',
         'plans',
         'health-check',
-        'testimonials',
         'partners',
         'coverage',
         'insights',

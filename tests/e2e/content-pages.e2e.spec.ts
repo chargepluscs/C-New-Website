@@ -91,33 +91,41 @@ test.describe('Content pages', () => {
     test(`${locale} products: search, tick-box filters, sorting and shared links`, async ({ page }) => {
       await page.goto(`${BASE}/${locale}/products`)
       const cards = page.locator('main article:visible')
+      // Only the first page of matches is rendered as cards, so count matches from the status line.
+      const shown = async () => Number((await page.getByRole('status').filter({ hasText: /\d+/ }).first().textContent())?.match(/\d+/)?.[0])
       const group = (label: string) => page.getByRole('group', { name: label, exact: true })
       const tick = (label: string, option: RegExp) => group(label).getByRole('checkbox', { name: option })
       await expect(cards.first()).toBeVisible()
-      const all = await cards.count()
+      const all = await shown()
       expect(all).toBeGreaterThanOrEqual(9)
+      // Long lists render 24 cards at a time.
+      if (all > 24) {
+        await expect(cards).toHaveCount(24)
+        await page.getByRole('button', { name: /\(?\d+\)?/ }).filter({ hasText: locale === 'en' ? 'Show' : 'عرض' }).click()
+        await expect(cards).toHaveCount(Math.min(48, all))
+      }
       // Search: name, brand or model; Arabic-Indic digits work too.
       const box = page.getByRole('searchbox', { name: L.search })
       await box.fill('elitebook 850 g8')
-      await expect(cards).toHaveCount(1)
+      await expect.poll(shown).toBe(1)
       await box.fill('')
-      await expect(cards).toHaveCount(all)
+      await expect.poll(shown).toBe(all)
       // Ticks in one filter widen the list; filters together narrow it.
       await tick(L.cpu, /^Core i7\b/).check()
       await expect(page).toHaveURL(/spec-cpu-family=core-i7/)
-      await expect.poll(() => cards.count()).toBeLessThan(all)
-      const i7 = await cards.count()
+      await expect.poll(shown).toBeLessThan(all)
+      const i7 = await shown()
       expect(i7).toBeGreaterThan(0)
       await tick(L.cpu, /^Core i5\b/).check()
-      await expect.poll(() => cards.count()).toBeGreaterThan(i7)
+      await expect.poll(shown).toBeGreaterThan(i7)
       await tick(L.cpu, /^Core i5\b/).uncheck()
-      await expect(cards).toHaveCount(i7)
+      await expect.poll(shown).toBe(i7)
       await tick(L.brand, /^HP\b/).check()
-      await expect.poll(() => cards.count()).toBeLessThan(i7)
+      await expect.poll(shown).toBeLessThan(i7)
       await expect(cards.first()).toContainText('HP')
       await tick(L.brand, /^HP\b/).uncheck()
       await tick(L.cpu, /^Core i7\b/).uncheck()
-      await expect(cards).toHaveCount(all)
+      await expect.poll(shown).toBe(all)
       // Cheapest first by default (the entry-level Latitude 3500); dearest first on request.
       // Products with "Ask for price" come after the priced ones either way.
       await expect(cards.first()).toContainText('Latitude 3500')
@@ -126,7 +134,7 @@ test.describe('Content pages', () => {
       await expect(cards.first()).toContainText('EliteBook 850 G8')
       // A shared link restores the filters.
       await page.goto(`${BASE}/${locale}/products?spec-cpu-family=core-i7`)
-      await expect(cards).toHaveCount(i7)
+      await expect.poll(shown).toBe(i7)
       await expect(tick(L.cpu, /^Core i7\b/)).toBeChecked()
     })
   }
