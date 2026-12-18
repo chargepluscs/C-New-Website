@@ -13,30 +13,33 @@ export async function ClientLogos({ locale, block }: { locale: string; block?: C
     <section
       id="clients"
       aria-labelledby="clients-title"
-      className="relative bg-forest-950 pt-4 pb-16 text-white"
+      className="relative bg-forest-950 pt-6 pb-12 text-white"
     >
       <h2
         id="clients-title"
-        className="mb-8 text-center text-xs font-semibold tracking-[0.2em] text-white/60 uppercase rtl:tracking-normal"
+        className="mb-2 text-center text-xs font-semibold tracking-[0.2em] text-white/60 uppercase rtl:tracking-normal"
       >
         {block?.label || t('label')}
       </h2>
-      <Marquee durationSeconds={45}>
-        {clients.map((c) => {
+      <Marquee durationSeconds={55} className="py-10">
+        {clients.map((c, i) => {
           const logo = rel(c.logo)!
           return (
             <li
               key={c.id}
-              className="grid h-20 w-44 shrink-0 place-items-center rounded-2xl bg-white px-5 py-3 sm:w-52"
+              className="logo-float mx-2 shrink-0"
+              style={{ ['--d' as string]: `${-(i % 6) * 0.9}s` }}
             >
-              <Image
-                src={mediaUrl(logo)!}
-                alt={c.name}
-                width={logo.width ?? 240}
-                height={logo.height ?? 120}
-                unoptimized
-                className="max-h-12 w-auto object-contain opacity-80 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0"
-              />
+              <div className="logo-gloss grid h-28 w-52 place-items-center rounded-3xl px-7 py-5 sm:h-32 sm:w-64">
+                <Image
+                  src={mediaUrl(logo)!}
+                  alt={c.name}
+                  width={logo.width ?? 240}
+                  height={logo.height ?? 120}
+                  unoptimized
+                  className="relative z-0 max-h-16 w-auto object-contain drop-shadow-[0_2px_3px_rgb(0_0_0/0.12)] sm:max-h-20"
+                />
+              </div>
             </li>
           )
         })}
