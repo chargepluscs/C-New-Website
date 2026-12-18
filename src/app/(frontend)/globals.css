@@ -41,7 +41,7 @@
   --shadow-glow: 0 0 0 1px rgb(0 224 112 / 0.25), 0 10px 40px -10px rgb(0 224 112 / 0.45);
 
   --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
-  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-drift: drift 11s ease-in-out infinite;
   --animate-caret: caret 1s step-end infinite;
 }
 
@@ -58,12 +58,51 @@
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
+    opacity: var(--blob-opacity, 0.5);
   }
-  33% {
-    transform: translate3d(6%, -8%, 0) scale(1.08);
+  25% {
+    transform: translate3d(22%, -14%, 0) scale(1.15);
+    opacity: calc(var(--blob-opacity, 0.5) * 1.35);
   }
-  66% {
-    transform: translate3d(-5%, 5%, 0) scale(0.95);
+  50% {
+    transform: translate3d(8%, 18%, 0) scale(0.9);
+    opacity: calc(var(--blob-opacity, 0.5) * 0.8);
+  }
+  75% {
+    transform: translate3d(-18%, 6%, 0) scale(1.1);
+    opacity: calc(var(--blob-opacity, 0.5) * 1.2);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+    opacity: var(--blob-opacity, 0.5);
+  }
+  30% {
+    transform: translate3d(-24%, 16%, 0) scale(0.92);
+    opacity: calc(var(--blob-opacity, 0.5) * 0.75);
+  }
+  65% {
+    transform: translate3d(-6%, -20%, 0) scale(1.2);
+    opacity: calc(var(--blob-opacity, 0.5) * 1.4);
+  }
+}
+
+@keyframes drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: var(--blob-opacity, 0.5);
+  }
+  40% {
+    transform: translate3d(26%, -22%, 0) scale(1.18);
+    opacity: calc(var(--blob-opacity, 0.5) * 1.5);
+  }
+  70% {
+    transform: translate3d(-14%, -8%, 0) scale(0.95);
+    opacity: calc(var(--blob-opacity, 0.5) * 0.9);
   }
 }
 
@@ -135,7 +174,14 @@
     background: radial-gradient(circle at center, var(--blob-color) 0%, transparent 68%);
     opacity: var(--blob-opacity, 0.5);
     animation: var(--animate-drift);
-    will-change: transform;
+    will-change: transform, opacity;
+  }
+  /* Each blob in a group takes its own path and pace, so they never move in lockstep. */
+  .glow-blob:nth-child(3n + 2) {
+    animation: drift-b 14s ease-in-out infinite;
+  }
+  .glow-blob:nth-child(3n) {
+    animation: drift-c 9s ease-in-out infinite;
   }
 
   /* Scroll-reveal (see components/ui/reveal.tsx). Content is visible without JS. */
