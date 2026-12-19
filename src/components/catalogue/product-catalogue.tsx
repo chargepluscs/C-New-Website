@@ -195,6 +195,23 @@ export function ProductCatalogue({
   const range = prices.length ? `${fmt.format(Math.min(...prices))}–${fmt.format(Math.max(...prices))}` : null
   const byKey = useMemo(() => new Map(entries.map((e) => [e.key, e])), [entries])
   const picked = compare.map((k) => byKey.get(k)).filter((e): e is CatalogueEntry => Boolean(e))
+  // While the compare tray is open, lift the floating WhatsApp and assistant buttons above it.
+  const trayRef = useRef<HTMLElement>(null)
+  const trayOpen = picked.length > 0
+  useEffect(() => {
+    const el = trayRef.current
+    const root = document.documentElement
+    if (!trayOpen || !el) return
+    const update = () =>
+      root.style.setProperty('--cp-fab-lift', `${Math.min(el.offsetHeight, window.innerHeight - 220)}px`)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      root.style.removeProperty('--cp-fab-lift')
+    }
+  }, [trayOpen])
 
   const say = (m: string) => {
     setToast(m)
@@ -430,10 +447,11 @@ export function ProductCatalogue({
         <>
           <div aria-hidden className="h-24" />
           <section
+            ref={trayRef}
             aria-label={labels.compareTray}
             className="fixed inset-x-0 bottom-0 z-[45] border-t border-slate-200 bg-white/97 shadow-[0_-10px_30px_-12px_rgb(7_20_11/0.25)] backdrop-blur"
           >
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 py-3 ps-4 pe-20 sm:ps-6 sm:pe-24">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
               <p className="min-w-0 flex-1 text-sm text-slate-600">
                 <b className="text-forest-900 tabular-nums">
                   {picked.length}/{MAX_COMPARE}

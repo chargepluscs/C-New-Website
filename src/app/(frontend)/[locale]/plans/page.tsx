@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { FaqSection } from '@/components/blocks/faq'
+import { AskAssistant } from '@/components/assistant/ask-assistant'
 import { PageHero } from '@/components/blocks/page-hero'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { ButtonLink } from '@/components/ui/button'
@@ -30,6 +31,7 @@ export default async function PlansPage({ params }: Props) {
   setRequestLocale(locale)
   const t = await getTranslations({ locale, namespace: 'PlansPage' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
+  const ta = await getTranslations({ locale, namespace: 'Assistant.ask' })
   const [settings, plans, features, faqs] = await Promise.all([
     getSettings(locale),
     getPlans(locale),
@@ -87,6 +89,9 @@ export default async function PlansPage({ params }: Props) {
         }
       />
       <PlansTeaser locale={locale} block={{ showCompareLink: false }} />
+      <div className="relative z-10 -mt-12 flex justify-center bg-mint-50 px-4 pb-14 sm:-mt-16">
+        <AskAssistant locale={locale} source="plans" label={ta('plans')} question={ta('plansQuestion')} />
+      </div>
 
       {groups.length && plans.length ? (
         <Section tone="light" id="compare">

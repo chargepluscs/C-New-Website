@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 import { Gallery } from '@/components/blocks/gallery'
+import { AskAssistant } from '@/components/assistant/ask-assistant'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { ConditionBadge, formatEgp, ProductCard } from '@/components/cards/product-card'
 import { FinalCta } from '@/components/home/final-cta'
@@ -48,6 +49,7 @@ export default async function ProductPage({ params }: Props) {
 
   const t = await getTranslations({ locale, namespace: 'ProductsPage' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
+  const ta = await getTranslations({ locale, namespace: 'Assistant.ask' })
   const [settings, all] = await Promise.all([getSettings(locale), getProducts(locale)])
   const category = rel<ProductCategory>(product.category)
   const brand = rel<Brand>(product.brand)?.name
@@ -177,6 +179,14 @@ export default async function ProductPage({ params }: Props) {
                   className="mt-6 w-full"
                 />
                 <p className="mt-3 text-center text-xs text-slate-500">{t('buyNote')}</p>
+                <div className="mt-4 flex justify-center">
+                  <AskAssistant
+                    locale={locale}
+                    source="product"
+                    label={ta('product')}
+                    question={ta('productQuestion', { product: product.title })}
+                  />
+                </div>
               </div>
               {specs.length ? (
                 <div className="mt-10">

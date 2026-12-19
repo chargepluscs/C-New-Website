@@ -727,9 +727,36 @@
     "subtitle": "AI answers from our website · team on WhatsApp",
     "greeting": "Hi! I can help you find the right IT service, support plan or product, and answer questions about Charge+. What do you need?",
     "suggestions": {
-      "plans": "Which support plan fits my company?",
-      "products": "Do you sell used laptops?",
-      "services": "Can you set up our office network?"
+      "default": [
+        "Which support plan fits my company?",
+        "Can you set up our office network?",
+        "Do you sell used laptops?"
+      ],
+      "plans": [
+        "What’s the difference between Core+, Advance+ and Prime+?",
+        "Which plan fits a 20-person office?",
+        "Is DPRS included in every plan?"
+      ],
+      "products": [
+        "Do you sell used laptops?",
+        "Which laptop suits office work?",
+        "Do products come with a warranty?"
+      ],
+      "product": [
+        "Is this product in stock?",
+        "Does it come with a warranty?",
+        "Can you deliver and set it up?"
+      ],
+      "services": [
+        "Can you set up our office network?",
+        "Do you offer IT support on-site?",
+        "How fast do you respond to issues?"
+      ],
+      "dprs": [
+        "What does DPRS show me?",
+        "Is DPRS included in every plan?",
+        "Can I see a demo of DPRS?"
+      ]
     },
     "placeholder": "Type your question…",
     "send": "Send",
@@ -748,6 +775,22 @@
       "limit": "This chat has reached its limit. Please continue with our team on WhatsApp.",
       "server": "Something went wrong on our side. Please try again, or message us on WhatsApp.",
       "network": "Connection lost. Check your internet and try again."
+    },
+    "launcher": "Ask Charge+",
+    "newChat": "Start a new chat",
+    "handoffTitle": "Prefer a person?",
+    "tools": {
+      "plans": "Checking our support plans…",
+      "company": "Checking company details…",
+      "lead": "Passing your details to the team…"
+    },
+    "ask": {
+      "plans": "Not sure which plan? Ask the assistant",
+      "plansQuestion": "Help me choose the right support plan for my company.",
+      "dprs": "Ask how DPRS works",
+      "dprsQuestion": "How does DPRS work, and what will I see as a client?",
+      "product": "Ask about this product",
+      "productQuestion": "I’d like to know more about “{product}”: is it in stock, and what warranty does it have?"
     }
   },
   "ClientPortal": {

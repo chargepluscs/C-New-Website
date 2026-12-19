@@ -3,7 +3,9 @@ import { getTranslations } from 'next-intl/server'
 import { localizedHref } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 
-import { AssistantChat, type AssistantLabels } from './assistant-chat'
+import { AssistantChat, type AssistantLabels, type SuggestionSet } from './assistant-chat'
+
+const SETS: SuggestionSet[] = ['default', 'plans', 'products', 'product', 'services', 'dprs']
 
 /**
  * The AI assistant's chat button and panel, shown only while SiteSettings → AI assistant is on.
@@ -15,17 +17,24 @@ export async function Assistant({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Assistant' })
   const labels: AssistantLabels = {
     open: t('open'),
+    launcher: t('launcher'),
     close: t('close'),
+    newChat: t('newChat'),
     title: t('title'),
     subtitle: t('subtitle'),
     greeting: t('greeting'),
-    suggestions: [t('suggestions.plans'), t('suggestions.products'), t('suggestions.services')],
+    suggestions: Object.fromEntries(SETS.map((k) => [k, t.raw(`suggestions.${k}`) as string[]])) as Record<
+      SuggestionSet,
+      string[]
+    >,
     placeholder: t('placeholder'),
     send: t('send'),
     searching: t('searching'),
     thinking: t('thinking'),
+    tools: { plans: t('tools.plans'), company: t('tools.company'), lead: t('tools.lead') },
     whatsapp: t('whatsapp'),
     whatsappMessage: t('whatsappMessage'),
+    handoffTitle: t('handoffTitle'),
     assessment: t('assessment'),
     client: t('client'),
     privacy: t('privacy'),

@@ -2,6 +2,7 @@ import { ArrowRight, CircleCheck } from 'lucide-react'
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
+import { AskAssistant } from '@/components/assistant/ask-assistant'
 import { headerCopy } from '@/components/blocks/header-copy'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
 import { DprsMark } from '@/components/brand/dprs-mark'
@@ -22,6 +23,7 @@ import type { DprsBlock, Media } from '@/payload-types'
 export async function DprsSpotlight({ locale, block }: { locale: string; block?: Partial<DprsBlock> }) {
   const t = await getTranslations({ locale, namespace: 'Dprs' })
   const settings = await getSettings(locale)
+  const ta = await getTranslations({ locale, namespace: 'Assistant.ask' })
   const h = headerCopy(block, t)
   const cmsPoints = block?.points?.map((p) => p.text).filter(Boolean) ?? []
   const points = cmsPoints.length ? cmsPoints : (t.raw('points') as string[])
@@ -74,6 +76,14 @@ export async function DprsSpotlight({ locale, block }: { locale: string; block?:
             ) : null}
             <WhatsAppButton href={settings.wa(t('whatsappMessage'))} label={t('demo')} />
           </div>
+          <AskAssistant
+            locale={locale}
+            source="dprs"
+            tone="dark"
+            label={ta('dprs')}
+            question={ta('dprsQuestion')}
+            className="mt-4"
+          />
           <p className="mt-6 text-sm text-white/55">{t('includedNote')}</p>
         </div>
 
