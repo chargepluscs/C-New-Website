@@ -33,7 +33,7 @@ type Facts = { summary?: Bi; metric?: Bi; metricLabel?: Bi; detail?: Bi; metrics
 
 /**
  * The short card texts written for the new site disagreed with the full stories in places
- * (Euronox: Alexandria instead of Dubai; Holoul: 6th of October instead of Riyadh; Evaco: all 77
+ * (Euronox: outdoor sites linked to the head office, no Dubai office; Holoul: 6th of October instead of Riyadh; Evaco: all 77
  * cameras "installed in 10 days" and a 30-day retention the story never mentions). Corrected here
  * from the stories. The meta description is replaced only while it still equals the old summary.
  */
@@ -53,12 +53,12 @@ const FACTS: Record<string, Facts> = {
   },
   euronox: {
     summary: {
-      en: 'Euronox went from no network, firewall or IT support to a secure, fully managed setup, reachable from Cairo and Dubai, in under ten days.',
-      ar: 'انتقلت Euronox من غياب الشبكة وجدار الحماية والدعم الفني إلى بنية آمنة ومُدارة بالكامل، متاحة لفريقها في القاهرة ودبي، في أقل من عشرة أيام.',
+      en: 'Euronox went from no network, firewall or IT support to a secure, fully managed setup, with every outdoor site connected to its head office, in under ten days.',
+      ar: 'انتقلت Euronox من غياب الشبكة وجدار الحماية والدعم الفني إلى بنية آمنة ومُدارة بالكامل، تربط كل مواقعها الخارجية بالمقر الرئيسي، في أقل من عشرة أيام.',
     },
     metricLabel: { en: 'from no IT at all to a fully managed setup', ar: 'من لا شيء إلى بنية تقنية مُدارة بالكامل' },
     detail: { en: 'Network · servers · VPN · backup', ar: 'شبكة · خوادم · VPN · نسخ احتياطي' },
-    metrics: { 1: { value: { en: '99%+', ar: '99%+' }, label: { en: 'network uptime since go-live', ar: 'نسبة تشغيل الشبكة منذ التسليم' } } },
+    metrics: { 0: { value: { en: '1', ar: '1' }, label: { en: 'network linking every outdoor site to head office', ar: 'شبكة تربط كل المواقع الخارجية بالمقر الرئيسي' } }, 1: { value: { en: '99%+', ar: '99%+' }, label: { en: 'network uptime since go-live', ar: 'نسبة تشغيل الشبكة منذ التسليم' } } },
   },
   'holoul-al-bayan': {
     summary: {

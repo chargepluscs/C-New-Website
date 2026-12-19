@@ -21,7 +21,8 @@
     "old-site:import": "cross-env NODE_OPTIONS=--no-deprecation payload run src/old-site/import.ts --",
     "assistant:coverage": "cross-env NODE_OPTIONS=--no-deprecation payload run src/lib/assistant/coverage/run.ts --",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
-    "seed:dprs": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/dprs.ts"
+    "seed:dprs": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/dprs.ts",
+    "seed:partners": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/partners.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

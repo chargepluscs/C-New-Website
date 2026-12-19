@@ -292,7 +292,14 @@ async function main() {
   log(`posts: ${content.posts.length}, guides: ${content.guides.length}`)
 
   /* ---- Company */
-  for (const p of content.partners) await createBi(payload, 'partners', p)
+  for (const { file, ...p } of content.partners) {
+    const logo = await upload(
+      payload,
+      { data: await readFile(path.join(root, file)), name: `${p.slug}.png`, mimetype: 'image/png' },
+      { en: `${p.name} logo`, ar: `شعار ${p.name}` },
+    )
+    await createBi(payload, 'partners', { ...p, logo })
+  }
   for (const m of content.team) await createBi(payload, 'team', m)
   for (const j of content.jobs) await createBi(payload, 'jobs', j)
 

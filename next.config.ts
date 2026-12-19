@@ -18,7 +18,8 @@ const nextConfig: NextConfig = {
   // `next dev` only: let other computers on the office network open the dev server by IP
   // (e.g. http://192.168.1.55:3000). Without this Next blocks its dev scripts for any host but
   // localhost, React never starts, and every scroll-reveal section stays invisible.
-  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '*.local'],
+  // *.trycloudflare.com: Cloudflare quick tunnels for remote test access to the dev server.
+  allowedDevOrigins: ['192.168.*.*', '10.*.*.*', '*.local', '*.trycloudflare.com'],
   // Old Laravel site video URLs (§8.1 D).
   redirects: async () => [
     { source: '/youtube-videos/:id*', destination: '/en/videos', permanent: true },

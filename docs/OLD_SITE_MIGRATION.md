@@ -80,9 +80,15 @@ updates them instead of creating duplicates.
   (EN from the old site; AR from the old site for Holoul Al Bayan and translated for the other four,
   whose old Arabic was the English text or Lorem Ipsum). Each old story embedded a Google Slides
   deck: it is kept in the new `presentationUrl` field and shown on the case study page. The script
-  also corrects card texts that disagreed with the stories (Euronox: Dubai, not Alexandria; Holoul:
-  Riyadh, not 6th of October; Evaco: 45 new of 77 cameras). Safe to rerun; it overwrites admin edits
-  to those three sections of the five case studies.
+  also corrects card texts that disagreed with the stories (Euronox: Cairo head office with every
+  outdoor site linked to it over SoftEther VPN, not Alexandria; Holoul: Riyadh, not 6th of October;
+  Evaco: 45 new of 77 cameras). Safe to rerun; it overwrites admin edits to those three sections of
+  the five case studies.
+- **Euronox correction (2026-12-19):** the old story said Euronox worked between Cairo and Dubai.
+  It doesn't: it has a head office in Cairo and teams on outdoor sites, all connected to the head
+  office over SoftEther VPN. The story files (EN + AR), the seed and `FACTS.euronox` now say that,
+  and the first metric is "1 network linking every outdoor site to head office" instead of
+  "2 countries". On an existing database, run `npm run old-site:stories` to apply it.
 - The Insights page lists the case studies too, under **Success stories**, as the old blog did.
 - **SFA** (old success story #14) has no new case study yet. Its text is good, but it has no Arabic
   version (the old AR copy is the English text), no summary or results numbers, and its embed is a

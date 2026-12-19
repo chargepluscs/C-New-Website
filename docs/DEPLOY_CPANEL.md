@@ -121,6 +121,84 @@ Also check by hand:
 - Upload an image in `/admin` → Media. That tests MEDIA_DIR permissions and sharp resizing.
 - Restart the app twice from cPanel. It should come back within a few seconds.
 
+## Production
+
+Production is a second Node.js app on the same cPanel account, set up exactly like staging but
+with its own folders, database and secrets. Staging and production never share a database file:
+tests on staging must not touch live content or leads.
+
+```
+~/chargeplus-production/            ← "Application root" for production
+~/chargeplus-data/production.db     ← the live database (DATABASE_URL)
+~/chargeplus-media/production/      ← live CMS uploads (MEDIA_DIR)
+~/chargeplus-backups/production/    ← daily database copies
+```
+
+The database lives in `~/chargeplus-data/`, **outside** the app root and outside `public_html/`:
+every deploy replaces the app root (a database inside it would be deleted), and anything under
+`public_html/` can be downloaded from the web (all content, leads and admin users).
+
+### One-time setup
+1. **Folders:** in File Manager create `chargeplus-media/production` and `chargeplus-backups/production`
+   (`chargeplus-data` already exists from staging).
+2. **Node.js app:** **Setup Node.js App** → **Create Application**, same as staging step 4 except:
+
+   | Field | Value |
+   |---|---|
+   | Application root | `chargeplus-production` |
+   | Application URL | `chargepluscs.com` |
+
+   Environment variables: the same list as staging, with these differences:
+
+   | Name | Value |
+   |---|---|
+   | `DATABASE_URL` | `file:/home/CPUSER/chargeplus-data/production.db` |
+   | `MEDIA_DIR` | `/home/CPUSER/chargeplus-media/production` |
+   | `PAYLOAD_SECRET` | a **new** random string (`openssl rand -hex 32`), not the staging one |
+   | `TURNSTILE_SECRET_KEY` | the production Turnstile key (the widget must list `chargepluscs.com`) |
+
+3. **Local deploy config:**
+   ```bash
+   cp deploy/production.env.example deploy/production.env
+   ```
+   Fill in the SSH values (same as staging). It already has `REMOTE_APP_ROOT=chargeplus-production`,
+   `NEXT_PUBLIC_SERVER_URL=https://chargepluscs.com` and `SITE_INDEXABLE=true`.
+4. **Backups:** a second daily cron job, pointed at production:
+   ```bash
+   source /home/CPUSER/nodevenv/chargeplus-production/24/bin/activate && node /home/CPUSER/chargeplus-production/app/backup-db.mjs /home/CPUSER/chargeplus-data/production.db /home/CPUSER/chargeplus-backups/production 30
+   ```
+   Keeps 30 days. Download a copy at least weekly: a backup on the same server is lost with the server.
+
+### Starting production with the content prepared on the laptop
+The content (old-site import, success stories, DPRS page) is in the laptop's `data/chargeplus.db`.
+To make it the live database:
+1. On the laptop, make the upload copy. The file is in WAL mode, so **never `cp` it**:
+   ```bash
+   node scripts/prepare-db-upload.mjs
+   ```
+   This writes `data/backups/upload-<date>.db`. Use this script, not `backup-db.mjs`: it also
+   removes the laptop's dev-mode marker and records the committed migrations, without which
+   production stops at a "dev mode, proceed?" prompt and applies no migrations.
+2. In **Setup Node.js App**, **Stop** the production app.
+3. Upload that copy as `~/chargeplus-data/production.db`, and delete any `production.db-wal` /
+   `production.db-shm` next to it.
+4. Upload the contents of the laptop's `media/` folder into `~/chargeplus-media/production/`
+   (the database points at these files, so they must go together).
+5. Run `scripts/deploy.sh production`. On start, Payload applies any migrations the copy doesn't have yet.
+6. Open `https://chargepluscs.com/admin` and check that you can sign in and that the pages and images are there.
+
+From then on the live database is the one on the server: edit content in the live `/admin`, and
+don't upload a laptop copy over it again (that would erase every lead and edit made since).
+
+### Every production deploy
+```bash
+scripts/deploy.sh production
+```
+Deploy to staging first and check it. Deploys never touch `production.db` or the media folder.
+
+**Restore:** stop the production app, replace `production.db` with a file from
+`~/chargeplus-backups/production/` (and delete `production.db-wal` / `production.db-shm`), then start the app.
+
 ## Troubleshooting
 - **503 or "Incomplete response":** read `~/chargeplus-staging/stderr.log` (or the log path shown in Setup Node.js App).
 - **"Cannot find module './app/server.js'":** the upload didn't complete; run the deploy again.

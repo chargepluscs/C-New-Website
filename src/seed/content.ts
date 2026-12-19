@@ -353,26 +353,27 @@ const caseExtra: Record<
     ],
   },
   euronox: {
+    industry: 'manufacturing',
     services: ['network', 'managed-it'],
     logo: 'euronox',
     summary: [
-      'Euronox went from no network, firewall or IT support to a secure, fully managed setup, reachable from Cairo and Dubai, in under ten days.',
-      'انتقلت Euronox من غياب الشبكة وجدار الحماية والدعم الفني إلى بنية آمنة ومُدارة بالكامل، متاحة لفريقها في القاهرة ودبي، في أقل من عشرة أيام.',
+      'Euronox went from no network, firewall or IT support to a secure, fully managed setup, with every outdoor site connected to its head office, in under ten days.',
+      'انتقلت Euronox من غياب الشبكة وجدار الحماية والدعم الفني إلى بنية آمنة ومُدارة بالكامل، تربط كل مواقعها الخارجية بالمقر الرئيسي، في أقل من عشرة أيام.',
     ],
     challenge: [
-      'A growing manufacturer working between Cairo and Dubai with no network, domain, firewall or IT support.',
-      'شركة تصنيع تنمو وتعمل بين القاهرة ودبي دون شبكة أو نطاق أو جدار حماية أو دعم فني.',
+      'A growing manufacturer with a Cairo head office and teams on outdoor sites, and no network, domain, firewall or IT support.',
+      'شركة تصنيع تنمو، لها مقر رئيسي في القاهرة وفرق في مواقع خارجية، دون شبكة أو نطاق أو جدار حماية أو دعم فني.',
     ],
     solution: [
-      'A full build in Cairo: firewall, servers, domain, file shares and backup, with VPN access for the Dubai team.',
-      'بناء كامل في القاهرة: جدار حماية وخوادم ونطاق ومجلدات مشاركة ونسخ احتياطي، مع وصول عبر VPN لفريق دبي.',
+      'A full build in Cairo: firewall, servers, domain, file shares and backup, with VPN linking every outdoor site to the head office.',
+      'بناء كامل في القاهرة: جدار حماية وخوادم ونطاق ومجلدات مشاركة ونسخ احتياطي، مع VPN يربط كل المواقع الخارجية بالمقر الرئيسي.',
     ],
     results: [
       'Live in under ten days, then managed by Charge+ from day one with monitoring and monthly reports.',
       'تشغيل كامل في أقل من عشرة أيام، ثم إدارة Charge+ من اليوم الأول بالمراقبة والتقارير الشهرية.',
     ],
     metrics: [
-      [['2', 'countries'], ['2', 'دولتان']],
+      [['1', 'network linking every outdoor site to head office'], ['1', 'شبكة تربط كل المواقع الخارجية بالمقر الرئيسي']],
       [['99%+', 'network uptime since go-live'], ['99%+', 'نسبة تشغيل الشبكة منذ التسليم']],
     ],
   },
@@ -381,24 +382,24 @@ const caseExtra: Record<
     services: ['surveillance', 'maintenance'],
     logo: 'canon-medical',
     summary: [
-      'Canon Medical had 32 cameras and 30 laptops deployed overnight, ready for the next working day.',
-      'جهّزت Canon Medical 32 كاميرا و30 جهاز لابتوب خلال ليلة واحدة، جاهزة ليوم العمل التالي.',
+      'Canon Medical’s 32 analog cameras were replaced with HD IP cameras in a single 12-hour shift with zero downtime, alongside 30+ laptops supplied and maintained by Charge+.',
+      'استُبدلت كاميرات Canon Medical التناظرية الـ 32 بكاميرات IP عالية الدقة في وردية واحدة مدتها 12 ساعة دون أي توقف، إلى جانب أكثر من 30 جهاز لابتوب تورّدها Charge+ وتتولى صيانتها.',
     ],
     challenge: [
-      'A tight window outside working hours to install cameras and prepare laptops without disturbing operations.',
-      'نافذة زمنية ضيقة خارج ساعات العمل لتركيب الكاميرات وتجهيز الأجهزة دون تعطيل العمل.',
+      '32 outdated analog cameras with no remote viewing, and a need for a reliable laptop supplier, all to be fixed without new cabling or downtime.',
+      '32 كاميرا تناظرية قديمة دون مشاهدة عن بُعد، والحاجة إلى مورّد موثوق لأجهزة اللابتوب، مع ضرورة التنفيذ دون كابلات جديدة ودون توقف.',
     ],
     solution: [
-      'Laptops imaged in advance, cabling pre-planned, and two teams working in parallel overnight.',
-      'تجهيز الأجهزة مسبقًا، والتخطيط للكابلات مقدمًا، وفريقان يعملان بالتوازي طوال الليل.',
+      'Uniview HD IP cameras on the existing PoE network, a 16TB NVR, remote viewing, and 30+ laptops supplied and configured.',
+      'كاميرات IP عالية الدقة من Uniview على شبكة PoE القائمة، وجهاز تسجيل بسعة 16 تيرابايت، ومشاهدة عن بُعد، وأكثر من 30 جهاز لابتوب تم توريدها وتجهيزها.',
     ],
     results: [
-      'Everything live within 12 hours; staff arrived to working laptops and full camera coverage.',
-      'كل شيء جاهز خلال 12 ساعة؛ وصل الموظفون ليجدوا الأجهزة تعمل والتغطية بالكاميرات كاملة.',
+      'The camera overhaul was completed in a single 12-hour shift with zero downtime and no blind spots.',
+      'اكتمل تحديث الكاميرات في وردية واحدة مدتها 12 ساعة دون أي توقف ودون مناطق غير مغطاة.',
     ],
     metrics: [
-      [['32', 'cameras installed'], ['32', 'كاميرا تم تركيبها']],
-      [['30', 'laptops deployed'], ['30', 'جهاز لابتوب تم تجهيزه']],
+      [['32', 'cameras upgraded to HD IP'], ['32', 'كاميرا تم تحديثها إلى IP عالية الدقة']],
+      [['30+', 'laptops supplied'], ['+30', 'جهاز لابتوب تم توريده']],
     ],
   },
   'holoul-al-bayan': {
@@ -1050,18 +1051,20 @@ export const clientLogos: { slug: string; name: string; file: string }[] = [
   ['just-finance', 'Just Finance'],
 ].map(([slug, name]) => ({ slug: slug!, name: name!, file: `public/clients/${slug}.webp` }))
 
-export const partners = [
-  'Microsoft',
-  'Dell Technologies',
-  'Sophos',
-  'Fortinet',
-  'Kaspersky',
-  'Uniview',
-  'Hikvision',
-  'Grandstream',
-  'Odoo',
-  'HP',
-].map((name, i) => ({ name, slug: name.toLowerCase().replace(/\W+/g, '-'), order: (i + 1) * 10 }))
+/** Vendor partners shown on the homepage. Logos: public/partners/<slug>.png (official artwork, trimmed, transparent). */
+export const partners = (
+  [
+    ['ldc', 'LDC Link Datacenter', 'https://www.linkdatacenter.net'],
+    ['sophos', 'Sophos', 'https://www.sophos.com'],
+    ['fortinet', 'Fortinet', 'https://www.fortinet.com'],
+    ['kaspersky', 'Kaspersky', 'https://www.kaspersky.com'],
+    ['uniview', 'Uniview', 'https://www.uniview.com'],
+    ['hikvision', 'Hikvision', 'https://www.hikvision.com'],
+  ] as const
+).map(([slug, name, website], i) => ({ slug, name, website, file: `public/partners/${slug}.png`, order: (i + 1) * 10 }))
+
+/** Partners removed from the site; the apply script deletes them from existing databases. */
+export const removedPartners = ['Microsoft', 'Dell Technologies', 'HP', 'Grandstream', 'Odoo']
 
 export const team = [
   [['Founder & CEO', 'المؤسس والرئيس التنفيذي'], ['Leads strategy and key client relationships.', 'يقود الاستراتيجية والعلاقات مع كبار العملاء.']],

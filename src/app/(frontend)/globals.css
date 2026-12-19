@@ -254,6 +254,55 @@
     animation-delay: calc(var(--d, 0s) * 1.7);
     pointer-events: none;
   }
+  /* Partner logos: frosted-glass tiles for light sections (same float and sheen as client tiles). */
+  .logo-glass {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0.42) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(27 59 33 / 0.06),
+      0 18px 36px -18px rgb(7 40 20 / 0.35),
+      0 0 0 1px rgb(27 59 33 / 0.04);
+    transition:
+      transform 300ms ease,
+      box-shadow 300ms ease,
+      background 300ms ease;
+  }
+  .logo-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 55% 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0));
+    pointer-events: none;
+  }
+  .logo-glass::after {
+    content: '';
+    position: absolute;
+    inset: -20% auto -20% -60%;
+    z-index: 1;
+    width: 40%;
+    background: linear-gradient(105deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
+    transform: skewX(-18deg);
+    animation: logo-sheen 7s ease-in-out infinite;
+    animation-delay: calc(var(--d, 0s) * 1.7);
+    pointer-events: none;
+  }
+  .logo-float:hover .logo-glass {
+    transform: translateY(-6px) scale(1.03);
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.92) 0%, rgb(255 255 255 / 0.6) 100%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgb(27 59 33 / 0.06),
+      0 26px 44px -18px rgb(7 40 20 / 0.45),
+      0 0 40px -10px rgb(0 224 112 / 0.45);
+  }
   .logo-float:hover .logo-gloss {
     transform: translateY(-6px) scale(1.04);
     box-shadow:
@@ -360,6 +409,7 @@
   .glow-blob,
   .logo-float,
   .logo-gloss::after,
+  .logo-glass::after,
   .animate-marquee {
     animation: none !important;
   }

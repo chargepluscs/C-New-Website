@@ -115,17 +115,17 @@
       },
       "euronox": {
         "client": "Euronox",
-        "industry": "Trading",
+        "industry": "Manufacturing",
         "metric": "10 days",
         "metricLabel": "from no IT at all to a fully managed setup",
-        "title": "Two offices, two countries, one IT rollout",
+        "title": "From zero IT to fully managed in under 10 days",
         "detail": "Network · servers · VPN · backup"
       },
       "canon-medical": {
         "client": "Canon Medical",
         "industry": "Medical",
         "metric": "12 hours",
-        "metricLabel": "to deploy 32 cameras and 30 laptops",
+        "metricLabel": "to upgrade 32 cameras, with zero downtime",
         "title": "An overnight deployment for a medical leader",
         "detail": "Surveillance · laptops · imaging"
       },
