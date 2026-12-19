@@ -31,6 +31,10 @@ export const iconNames = [
   'languages',
   'lock',
   'fileSpreadsheet',
+  'globe',
+  'smartphone',
+  'code',
+  'puzzle',
 ] as const
 
 export type IconName = (typeof iconNames)[number]

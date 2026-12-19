@@ -326,7 +326,9 @@ export async function getPlans(locale: string) {
       description: p.description || undefined,
       priceFrom: p.priceFromEgp ? priceFact(p.priceFromEgp, locale) : 'ask Charge+ for a quote',
       priceNote: p.priceNote || undefined,
+      tier: p.tagline || undefined,
       highlights: (p.highlights ?? []).map((h) => h.text),
+      addsOverPreviousPlan: p.upgradeReasons?.length ? p.upgradeReasons.map((r) => r.text) : undefined,
       features: features
         .map((f) => {
           const v = f.values?.find((x) => (typeof x.plan === 'object' ? x.plan.id : x.plan) === p.id)

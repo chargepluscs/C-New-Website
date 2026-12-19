@@ -42,7 +42,8 @@
           "Next-gen firewalls and VPN",
           "Endpoint protection (EDR)",
           "Email security and phishing defence",
-          "Backup and disaster recovery"
+          "Backup and disaster recovery",
+          "Post-quantum readiness (PQC Armor)"
         ]
       },
       "network": {
@@ -67,7 +68,7 @@
       },
       "maintenance": {
         "title": "Hardware & Software Maintenance",
-        "body": "Preventive maintenance, repairs and licensing for every device you own."
+        "body": "Our own service center repairs computers, printers, monitors and servers down to the motherboard chip, with spare parts and a warranty on every repair."
       }
     }
   },

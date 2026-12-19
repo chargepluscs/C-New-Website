@@ -1,6 +1,10 @@
 import {
   Award,
   Boxes,
+  Code2,
+  Globe,
+  Puzzle,
+  Smartphone,
   ClipboardCheck,
   FileSpreadsheet,
   Gauge,
@@ -40,6 +44,10 @@ export type { IconName } from './icon-names'
  */
 export const iconMap: Record<IconName, LucideIcon> = {
   boxes: Boxes,
+  globe: Globe,
+  smartphone: Smartphone,
+  code: Code2,
+  puzzle: Puzzle,
   building: Building2,
   cctv: Cctv,
   factory: Factory,

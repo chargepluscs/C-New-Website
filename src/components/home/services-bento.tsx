@@ -64,16 +64,18 @@ export async function ServicesBento({
           const Icon = iconFor(s.icon)
           const dark = Boolean(s.featured)
           const size = s.size ?? 'sm'
-          const points = dark ? (s.points?.map((p) => p.text) ?? []) : []
+          const allPoints = s.points?.map((p) => p.text) ?? []
+          const points = dark ? allPoints : []
+          const chips = dark ? [] : allPoints.slice(0, size === 'sm' ? 2 : 3)
           return (
             <BentoItem key={s.id} size={size}>
               <Reveal delay={(i % 4) * 70} className="h-full">
                 <article
                   className={cn(
-                    'group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition duration-300 sm:p-7',
+                    'group relative flex h-full flex-col overflow-hidden rounded-3xl p-6 transition duration-300 hover:-translate-y-1 sm:p-7',
                     dark
                       ? 'bg-forest-950 text-white hover:shadow-glow'
-                      : 'border border-mint-200 bg-white shadow-soft hover:-translate-y-1 hover:border-green-500/40 hover:shadow-lg',
+                      : 'border border-mint-200 bg-gradient-to-br from-white via-white to-mint-50 shadow-soft hover:border-green-500/50 hover:shadow-lg',
                     size === 'wide' && 'sm:flex-row sm:items-start sm:gap-6',
                   )}
                 >
@@ -85,16 +87,45 @@ export async function ServicesBento({
                         className="glow-blob -end-24 -top-24 size-72 [--blob-color:var(--color-green-500)] [--blob-opacity:0.45]"
                       />
                     </>
-                  ) : null}
-                  <IconBadge
-                    tone={dark ? 'dark' : 'light'}
-                    className={cn(dark && 'size-14 [&_svg]:size-7')}
-                  >
-                    <Icon aria-hidden />
-                  </IconBadge>
+                  ) : (
+                    <>
+                      {/* Accent bar, big faded icon and index: decoration for light tiles. */}
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-green-600 via-green-400 to-teal-400 transition-transform duration-500 group-hover:scale-x-100 rtl:origin-right"
+                      />
+                      <Icon
+                        aria-hidden
+                        className="pointer-events-none absolute -end-6 -bottom-6 size-36 text-forest-900/[0.04] transition duration-500 group-hover:-rotate-6 group-hover:text-green-600/[0.08]"
+                      />
+                    </>
+                  )}
+                  <div className="relative flex items-start justify-between gap-4">
+                    <IconBadge
+                      tone={dark ? 'dark' : 'light'}
+                      className={cn(
+                        'transition duration-300 group-hover:scale-105 group-hover:-rotate-3',
+                        dark
+                          ? 'size-14 [&_svg]:size-7'
+                          : 'size-13 bg-forest-950 text-green-400 shadow-[0_10px_24px_-10px_rgb(0_224_112/0.6)] [&_svg]:size-6',
+                      )}
+                    >
+                      <Icon aria-hidden />
+                    </IconBadge>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'font-serif text-3xl italic',
+                        dark ? 'text-white/20' : 'text-forest-900/15 group-hover:text-green-600/40',
+                        size === 'wide' && 'sm:hidden',
+                      )}
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                  </div>
                   <div
                     className={cn(
-                      'flex flex-1 flex-col',
+                      'relative flex flex-1 flex-col',
                       dark
                         ? 'mt-8 justify-end lg:mt-auto lg:pt-16'
                         : size === 'wide'
@@ -134,15 +165,36 @@ export async function ServicesBento({
                         ))}
                       </ul>
                     ) : null}
+                    {chips.length ? (
+                      <ul className="mt-4 flex flex-wrap gap-1.5">
+                        {chips.map((p) => (
+                          <li
+                            key={p}
+                            className="rounded-full border border-mint-200 bg-mint-50 px-2.5 py-1 text-xs font-medium text-forest-800"
+                          >
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <span
                       aria-hidden
                       className={cn(
-                        'mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold',
-                        dark ? 'text-green-400' : 'text-green-600',
+                        'mt-auto inline-flex items-center gap-3 pt-6 text-sm font-semibold',
+                        dark ? 'text-green-400' : 'text-forest-900 group-hover:text-green-700',
                       )}
                     >
                       {tc('learnMore')}
-                      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
+                      <span
+                        className={cn(
+                          'grid size-8 place-items-center rounded-full transition duration-300',
+                          dark
+                            ? 'bg-green-400/15 group-hover:bg-green-400 group-hover:text-forest-950'
+                            : 'bg-mint-100 text-green-700 group-hover:bg-green-500 group-hover:text-white',
+                        )}
+                      >
+                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
+                      </span>
                     </span>
                   </div>
                 </article>

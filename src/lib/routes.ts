@@ -17,6 +17,9 @@ export const routes = {
   products: '/products',
   product: (slug: string) => `/products/${slug}`,
   productCategory: (slug: string) => `/products/category/${slug}`,
+  /** Software Integrated Solutions: Charge+ systems, client websites and integrations. */
+  software: '/software',
+  softwareItem: (slug: string) => `/software/${slug}`,
   insights: '/insights',
   videos: '/videos',
   insight: (slug: string) => `/insights/${slug}`,

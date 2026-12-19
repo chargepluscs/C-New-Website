@@ -38,6 +38,15 @@ export const Services = contentCollection({
       ],
     },
     {
+      name: 'showSoftware',
+      type: 'checkbox',
+      label: 'Show the software catalogue',
+      admin: {
+        position: 'sidebar',
+        description: 'Lists the Software items (by category) on this service page.',
+      },
+    },
+    {
       name: 'points',
       type: 'array',
       labels: { singular: 'Point', plural: 'Key points' },

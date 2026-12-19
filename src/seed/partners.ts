@@ -1,7 +1,9 @@
 /**
  * Brings the partner strip up to date on an existing database: removes retired partners
- * (Microsoft, Dell, HP, Grandstream, Odoo), adds missing ones (LDC), and gives every partner its official logo and website.
- * Safe to re-run; a logo already set in the admin is kept.
+ * (Microsoft, Dell, HP, Grandstream, Odoo), adds missing ones (LDC, QuantaCrypto), and gives every partner its official logo and website.
+ * Also adds "PQC Armor" (QuantaCrypto) to the Cybersecurity & Data Protection service's "What's included"
+ * and its "At a glance" key points.
+ * Safe to re-run; a logo already set in the admin is kept, and existing included rows are left as they are.
  *
  *   npm run seed:partners
  *
@@ -13,7 +15,7 @@ import path from 'node:path'
 import { getPayload } from 'payload'
 
 import config from '../payload.config'
-import { partners, removedPartners } from './content'
+import { partners, pqcArmorIncluded, pqcArmorPoint, removedPartners } from './content'
 
 const ctx = { disableRevalidate: true }
 type Doc = { id: number; name?: string; slug?: string; logo?: unknown }
@@ -71,6 +73,57 @@ try {
       log(`added ${p.name}`)
     }
   }
+
+  // PQC Armor row on the Cybersecurity & Data Protection service, after the existing rows.
+  type Row = { id?: string; title?: string; body?: string }
+  const find = { collection: 'services', where: { slug: { equals: 'cybersecurity' } }, limit: 1, depth: 0 } as const
+  const svcEn = (await payload.find({ ...find, locale: 'en' })).docs[0] as unknown as (Doc & { included?: Row[] }) | undefined
+  if (!svcEn) log('cybersecurity service not found; PQC Armor not added')
+  else if ((svcEn.included ?? []).some((r) => /pqc armor/i.test(r.title ?? ''))) log('PQC Armor: already listed')
+  else {
+    const svcAr = (await payload.find({ ...find, locale: 'ar' })).docs[0] as unknown as { included?: Row[] }
+    const [[enTitle, enBody], [arTitle, arBody]] = pqcArmorIncluded
+    const updated = (await payload.update({
+      collection: 'services',
+      id: svcEn.id,
+      locale: 'en',
+      data: { included: [...(svcEn.included ?? []), { title: enTitle, body: enBody }] },
+      context: ctx,
+    } as never)) as unknown as { included: Row[] }
+    const arRows = [...(svcAr.included ?? []), { title: arTitle, body: arBody }]
+    await payload.update({
+      collection: 'services',
+      id: svcEn.id,
+      locale: 'ar',
+      data: { included: arRows.map((r, i) => ({ ...r, id: updated.included[i]?.id })) },
+      context: ctx,
+    } as never)
+    log('PQC Armor: added to Cybersecurity & Data Protection')
+  }
+
+  // PQC Armor key point ("At a glance" and the homepage tile), after the existing points.
+  type Point = { id?: string; text?: string }
+  const ptEn = (await payload.find({ ...find, locale: 'en' })).docs[0] as unknown as (Doc & { points?: Point[] }) | undefined
+  if (ptEn && !(ptEn.points ?? []).some((p) => /pqc armor/i.test(p.text ?? ''))) {
+    const ptAr = (await payload.find({ ...find, locale: 'ar' })).docs[0] as unknown as { points?: Point[] }
+    const [enPoint, arPoint] = pqcArmorPoint
+    const updated = (await payload.update({
+      collection: 'services',
+      id: ptEn.id,
+      locale: 'en',
+      data: { points: [...(ptEn.points ?? []), { text: enPoint }] },
+      context: ctx,
+    } as never)) as unknown as { points: Point[] }
+    const arPoints = [...(ptAr.points ?? []), { text: arPoint }]
+    await payload.update({
+      collection: 'services',
+      id: ptEn.id,
+      locale: 'ar',
+      data: { points: arPoints.map((p, i) => ({ ...p, id: updated.points[i]?.id })) },
+      context: ctx,
+    } as never)
+    log('PQC Armor: added to the key points')
+  } else if (ptEn) log('PQC Armor key point: already listed')
   log('done')
   process.exit(0)
 } catch (err) {

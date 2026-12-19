@@ -4,6 +4,7 @@
  * written for layout and must be reviewed, replaced or approved — see the hand-over note.
  * Arabic needs a native-speaker review.
  */
+import { planDetails, planFeatureRows } from './plans-content'
 import ar1 from './phase1-content.ar.json'
 import en1 from './phase1-content.en.json'
 import { b, type Bi, brt } from './helpers'
@@ -18,6 +19,21 @@ const both = <K extends keyof P1>(ns: K) => ({ en: en1[ns], ar: (ar1 as P1)[ns] 
 const S = both('Services').en.items
 const SA = both('Services').ar.items
 type ServiceId = keyof typeof S
+
+/** PQC Armor by our partner QuantaCrypto: a row of the Cybersecurity & Data Protection service's "What's included". */
+export const pqcArmorIncluded: [[string, string], [string, string]] = [
+  [
+    'PQC Armor: quantum-safe readiness',
+    'With our partner QuantaCrypto: a full inventory of where your cryptography is used, what is at risk from quantum computers, and a migration plan mapped to CBE, Egypt NQTS and other regulations. Nothing is installed on your systems.',
+  ],
+  [
+    'PQC Armor: الجاهزية لعصر الحوسبة الكمية',
+    'بالشراكة مع QuantaCrypto: حصر كامل لأماكن استخدام التشفير لديك، وما المعرّض منها لخطر الحواسيب الكمية، وخطة انتقال متوافقة مع متطلبات البنك المركزي المصري والاستراتيجية الوطنية المصرية وغيرها من اللوائح. دون تثبيت أي شيء على أنظمتك.',
+  ],
+]
+
+/** The same, as a key point (in phase1-content.*.json too, for a fresh seed). */
+export const pqcArmorPoint: [string, string] = ['Post-quantum readiness (PQC Armor)', 'الجاهزية لعصر الحوسبة الكمية (PQC Armor)']
 
 // Extra copy per service: points (for non-featured ones), body, "what's included".
 const serviceExtra: Record<
@@ -66,6 +82,7 @@ const serviceExtra: Record<
       [['Endpoint protection', 'EDR on every laptop and server, with alerts handled by our team.'], ['حماية الأجهزة', 'حماية متقدمة على كل جهاز وخادم، ويتعامل فريقنا مع التنبيهات.']],
       [['Email security', 'SPF, DKIM, DMARC, filtering and phishing awareness for your staff.'], ['أمن البريد الإلكتروني', 'إعداد SPF وDKIM وDMARC والتصفية، وتوعية الموظفين بالتصيّد.']],
       [['Backup & recovery', 'Backups that are tested, not just scheduled.'], ['النسخ الاحتياطي والاستعادة', 'نسخ احتياطية يتم اختبارها فعلًا، لا مجرد جدولتها.']],
+      pqcArmorIncluded,
     ],
   },
   network: {
@@ -150,18 +167,28 @@ const serviceExtra: Record<
   },
   maintenance: {
     points: [
-      ['Preventive maintenance', 'الصيانة الوقائية'],
-      ['Repairs & replacements', 'الإصلاح والاستبدال'],
-      ['Licence renewals', 'تجديد التراخيص'],
+      ['Our own service center', 'مركز صيانة خاص بنا'],
+      ['Chip-level motherboard repair', 'إصلاح اللوحة الأم حتى مستوى الشرائح'],
+      ['Spare parts with warranty', 'قطع غيار مع ضمان'],
     ],
     body: [
-      ['Planned maintenance costs less than emergencies. We look after your servers, PCs, printers and licences on a schedule, and keep a record of every device you own.'],
-      ['الصيانة المخططة أقل تكلفة من الطوارئ. نعتني بالخوادم والأجهزة والطابعات والتراخيص وفق جدول، ونحتفظ بسجل لكل جهاز تملكه.'],
+      [
+        'Charge+ runs its own service center. Our engineers repair computers, laptops, printers, monitors and servers, from the frame and power supply down to motherboard chipsets and micro-chip repair, instead of simply replacing the whole unit.',
+        'We supply the spare parts, assemble and test every device before it goes back to you, and every repair carries our warranty. Scheduled visits and an asset register keep the rest of your hardware and software healthy.',
+        'Trusted by Hassan Allam Sporting Club and Hyde Park Sporting Club.',
+      ],
+      [
+        'تمتلك Charge+ مركز صيانة خاصًا بها. يُصلح مهندسونا أجهزة الكمبيوتر واللابتوب والطابعات والشاشات والخوادم، من الهيكل ومزوّد الطاقة وحتى شرائح اللوحة الأم وإصلاح الشرائح الدقيقة، بدلًا من استبدال الجهاز بالكامل.',
+        'نوفّر قطع الغيار، ونجمّع كل جهاز ونختبره قبل تسليمه إليك، وكل إصلاح مشمول بضماننا. وتحافظ الزيارات المجدولة وسجل الأصول على سلامة باقي أجهزتك وبرمجياتك.',
+        'موثوق من نادي حسن علام الرياضي ونادي هايد بارك الرياضي.',
+      ],
     ],
     included: [
-      [['Asset register', 'Every device, warranty and licence tracked in one place.'], ['سجل الأصول', 'متابعة كل جهاز وضمان وترخيص في مكان واحد.']],
-      [['Scheduled visits', 'Cleaning, updates and health checks on a fixed calendar.'], ['زيارات مجدولة', 'تنظيف وتحديثات وفحوصات وفق جدول ثابت.']],
-      [['Repairs', 'Diagnosis, spare parts and replacements handled for you.'], ['الإصلاحات', 'نتولّى التشخيص وقطع الغيار والاستبدال نيابةً عنك.']],
+      [['In-house service center', 'Our own workshop and engineers, so repairs are not sent to third parties.'], ['مركز صيانة داخلي', 'ورشة ومهندسون تابعون لنا، فلا تُرسل الإصلاحات إلى جهات أخرى.']],
+      [['Chip-level repair', 'Motherboard chipsets and micro-chips repaired on computers, printers, monitors and servers.'], ['إصلاح على مستوى الشرائح', 'إصلاح شرائح اللوحة الأم والشرائح الدقيقة في أجهزة الكمبيوتر والطابعات والشاشات والخوادم.']],
+      [['Spare parts & assembly', 'Quality spare parts supplied, fitted and tested before the device is returned.'], ['قطع الغيار والتجميع', 'نوفّر قطع غيار عالية الجودة ونركّبها ونختبرها قبل إعادة الجهاز.']],
+      [['Preventive maintenance', 'Scheduled cleaning, updates and health checks, with every device and licence in one register.'], ['الصيانة الوقائية', 'تنظيف وتحديثات وفحوصات وفق جدول، مع تسجيل كل جهاز وترخيص في سجل واحد.']],
+      [['Warranty on every repair', 'The highest quality work, backed by our warranty on parts and labour.'], ['ضمان على كل إصلاح', 'أعلى جودة في العمل، مع ضماننا على القطع والمصنعية.']],
     ],
   },
 }
@@ -379,7 +406,7 @@ const caseExtra: Record<
   },
   'canon-medical': {
     industry: 'medical',
-    services: ['surveillance', 'maintenance'],
+    services: ['surveillance'],
     logo: 'canon-medical',
     summary: [
       'Canon Medical’s 32 analog cameras were replaced with HD IP cameras in a single 12-hour shift with zero downtime, alongside 30+ laptops supplied and maintained by Charge+.',
@@ -461,90 +488,21 @@ type PlanId = keyof typeof PL.en.items
 export const plans = (['core', 'advance', 'prime'] as PlanId[]).map((id, i) => {
   const e = PL.en.items[id]
   const a = PL.ar.items[id]
+  const { highlights, upgradeReasons, ...d } = planDetails[id]
   return {
     slug: id,
     order: (i + 1) * 10,
     popular: id === 'advance',
     name: b(e.name, a.name),
-    audience: b(e.for, a.for),
     priceFromEgp: e.price,
-    highlights: e.features.map((f, j) => ({ text: b(f, a.features[j]!) })),
+    ...d,
+    highlights,
+    upgradeReasons,
   }
 })
 
-// Source: Core+ / Advance+ / Prime+ plan sheets (Drive › Charge+ › Support Plans, July 2026).
-type Avail = 'included' | 'excluded' | [string, string]
-const feature = (
-  group: [string, string],
-  label: [string, string],
-  values: [Avail, Avail, Avail],
-) => ({ group, label, values })
-
-const all: [Avail, Avail, Avail] = ['included', 'included', 'included']
-const SUP: [string, string] = ['Support', 'الدعم']
-const MGT: [string, string] = ['Management & security', 'الإدارة والأمن']
-const REP: [string, string] = ['Reporting & benefits', 'التقارير والمزايا']
-const TRM: [string, string] = ['Plan terms', 'شروط الباقة']
-
-export const planFeatures = [
-  feature(SUP, ['Remote support', 'الدعم عن بُعد'], [
-    ['Work days', 'أيام العمل'],
-    ['Work days', 'أيام العمل'],
-    ['All day', 'طوال اليوم'],
-  ]),
-  feature(SUP, ['Service level', 'مستوى الخدمة'], [
-    ['24-hour SLA', 'خلال 24 ساعة'],
-    ['24-hour SLA', 'خلال 24 ساعة'],
-    ['Priority on-call', 'أولوية في الزيارات الطارئة'],
-  ]),
-  feature(SUP, ['On-site and on-call visits', 'الزيارات الدورية وعند الطلب'], [
-    'included',
-    'included',
-    ['4 periodic + 4 on-call / month', '4 دورية + 4 عند الطلب شهريًا'],
-  ]),
-  feature(SUP, ['Help-desk ticketing system', 'نظام تذاكر الدعم الفني'], all),
-  feature(SUP, ['Employee VIP support', 'دعم VIP للموظفين'], all),
-  feature(MGT, ['Security management', 'إدارة الأمن'], all),
-  feature(MGT, ['Server support', 'دعم الخوادم'], all),
-  feature(MGT, ['Data backup', 'النسخ الاحتياطي'], [
-    'included',
-    'included',
-    ['Backup + cloud services', 'نسخ احتياطي + خدمات سحابية'],
-  ]),
-  feature(MGT, ['Devices and printers', 'الأجهزة والطابعات'], all),
-  feature(MGT, ['Users and surveillance', 'المستخدمون وكاميرات المراقبة'], all),
-  feature(MGT, ['Pro firewall and network management', 'إدارة احترافية لجدار الحماية والشبكة'], [
-    'excluded',
-    'excluded',
-    'included',
-  ]),
-  feature(MGT, ['Pro and extra management support', 'دعم إداري احترافي وإضافي'], [
-    'excluded',
-    'excluded',
-    'included',
-  ]),
-  feature(REP, ['Live reporting dashboard', 'لوحة تقارير مباشرة'], all),
-  feature(REP, ['Network mapping and profiling', 'خريطة الشبكة وتوصيف الأصول'], all),
-  feature(REP, ['DPRS monitoring', 'مراقبة DPRS'], all),
-  feature(REP, ['Technology consultations', 'استشارات تقنية'], all),
-  feature(REP, ['Discounted procurement', 'خصم على المشتريات'], all),
-  feature(TRM, ['Users', 'عدد المستخدمين'], [
-    ['Up to 25', 'حتى 25'],
-    ['Up to 50', 'حتى 50'],
-    ['Up to 100', 'حتى 100'],
-  ]),
-  feature(TRM, ['Contract', 'التعاقد'], [
-    ['Monthly or annual', 'شهري أو سنوي'],
-    ['Annual', 'سنوي'],
-    ['Annual', 'سنوي'],
-  ]),
-].map((f, i) => ({
-  slug: `feature-${i + 1}`,
-  order: (i + 1) * 10,
-  group: b(...f.group),
-  label: b(...f.label),
-  _values: f.values,
-}))
+// Comparison table: see ./plans-content (plan sheets + the visits and SLA confirmed 20 Dec 2026).
+export const planFeatures = planFeatureRows
 
 /* ------------------------------------------------------------------ FAQs */
 
@@ -1060,6 +1018,7 @@ export const partners = (
     ['kaspersky', 'Kaspersky', 'https://www.kaspersky.com'],
     ['uniview', 'Uniview', 'https://www.uniview.com'],
     ['hikvision', 'Hikvision', 'https://www.hikvision.com'],
+    ['quanta-crypto', 'QuantaCrypto', 'https://quanta-crypto.com/'],
   ] as const
 ).map(([slug, name, website], i) => ({ slug, name, website, file: `public/partners/${slug}.png`, order: (i + 1) * 10 }))
 

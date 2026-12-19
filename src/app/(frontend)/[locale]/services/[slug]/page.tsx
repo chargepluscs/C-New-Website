@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
-import { CheckList } from '@/components/blocks/check-list'
 import { FaqSection } from '@/components/blocks/faq'
 import { PageHero } from '@/components/blocks/page-hero'
 import { JsonLd } from '@/components/seo/json-ld'
@@ -14,11 +13,11 @@ import {
 } from '@/components/forms/service-request'
 import { CaseStudies } from '@/components/home/case-studies'
 import { FinalCta } from '@/components/home/final-cta'
-import { DynamicIcon } from '@/components/icons/dynamic-icon'
-import { RichText } from '@/components/rich-text'
-import { IconBadge } from '@/components/ui/card'
+import { ServiceDemo } from '@/components/services/service-demo'
+import { ServiceScope } from '@/components/services/service-scope'
 import { SectionHeader } from '@/components/ui/heading'
 import { Section } from '@/components/ui/section'
+import { SoftwareCatalogue } from '@/components/software/software-catalogue'
 import { RelatedVideos } from '@/components/video/related-videos'
 import { Link } from '@/i18n/navigation'
 import { getCaseStudies, getFaqs, getService, getServices, rels } from '@/lib/cms'
@@ -59,6 +58,7 @@ export default async function ServicePage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'ServicesPage' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
   const tr = await getTranslations({ locale, namespace: 'ServiceRequest' })
+  const ts = await getTranslations({ locale, namespace: 'SoftwarePage' })
   const [settings, all, studies, faqs, { labels: kit, phone }] = await Promise.all([
     getSettings(locale),
     getServices(locale),
@@ -88,7 +88,6 @@ export default async function ServicePage({ params }: Props) {
     item: service.title,
     url: absoluteUrl(`/${locale}${routes.service(slug)}`),
   })
-  const points = service.points?.map((p) => p.text) ?? []
 
   return (
     <>
@@ -116,48 +115,24 @@ export default async function ServicePage({ params }: Props) {
             <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
           </>
         }
-        aside={
-          points.length ? (
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-7 backdrop-blur-md sm:p-8">
-              <IconBadge tone="dark" className="size-14 [&_svg]:size-7">
-                <DynamicIcon name={service.icon} aria-hidden />
-              </IconBadge>
-              <h2 className="mt-6 text-sm font-semibold tracking-[0.14em] text-white/60 uppercase rtl:tracking-normal">
-                {t('atAGlance')}
-              </h2>
-              <CheckList items={points} tone="dark" className="mt-4" />
-            </div>
-          ) : null
-        }
+        aside={<ServiceDemo slug={service.slug} icon={service.icon} locale={locale} />}
       />
 
-      {service.body ? (
-        <Section tone="light">
-          <div className="mx-auto max-w-3xl">
-            <RichText data={service.body} locale={locale} />
-          </div>
-        </Section>
-      ) : null}
+      <ServiceScope service={service} locale={locale} />
 
-      {service.included?.length ? (
-        <Section tone="mint" id="included">
-          <SectionHeader eyebrow={t('includedEyebrow')} lead={t('includedLead')} accent={t('includedAccent')} />
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {service.included.map((item, i) => (
-              <li
-                key={item.id ?? i}
-                className="rounded-2xl border border-mint-200 bg-white p-6 shadow-soft sm:p-7"
-              >
-                <span aria-hidden className="font-serif text-2xl text-green-600 italic">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-3 text-lg font-bold text-forest-900">{item.title}</h3>
-                {item.body ? (
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-slate-600">{item.body}</p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+      {service.showSoftware ? (
+        <Section tone="light" id="software">
+          <SectionHeader
+            eyebrow={ts('eyebrow')}
+            lead={ts('sectionLead')}
+            accent={ts('sectionAccent')}
+          />
+          <SoftwareCatalogue locale={locale} />
+          <p className="mt-12">
+            <Link href={routes.software} className="font-semibold text-green-700 underline-offset-4 hover:underline">
+              {ts('all')}
+            </Link>
+          </p>
         </Section>
       ) : null}
 

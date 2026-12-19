@@ -161,7 +161,7 @@ export const SERVICE_SLUGS: Record<number, string> = {
   4: 'help-desk',
   5: 'surveillance',
   6: 'call-center',
-  7: 'erp-crm',
+  7: 'software-solutions',
   8: 'maintenance',
   9: 'managed-it',
 }

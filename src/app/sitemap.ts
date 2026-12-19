@@ -20,6 +20,7 @@ const collections = {
   services: routes.services,
   'case-studies': routes.caseStudies,
   products: routes.products,
+  software: routes.software,
   'product-categories': routes.productCategory(''),
   posts: routes.insights,
 } as const
@@ -31,6 +32,7 @@ const staticPaths: { path: string; priority: number; changeFrequency: 'daily' | 
   { path: routes.plans, priority: 0.9, changeFrequency: 'monthly' },
   { path: routes.caseStudies, priority: 0.8, changeFrequency: 'weekly' },
   { path: routes.products, priority: 0.7, changeFrequency: 'weekly' },
+  { path: routes.software, priority: 0.7, changeFrequency: 'monthly' },
   { path: routes.insights, priority: 0.7, changeFrequency: 'daily' },
   { path: routes.assessment, priority: 0.9, changeFrequency: 'monthly' },
   { path: routes.healthCheck, priority: 0.8, changeFrequency: 'monthly' },

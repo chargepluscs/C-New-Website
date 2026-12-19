@@ -5,6 +5,8 @@ import * as migration_20261217_195043_case_study_presentation from './20261217_1
 import * as migration_20261217_214453_dprs from './20261217_214453_dprs';
 import * as migration_20261217_222846_remove_case_study_presentation from './20261217_222846_remove_case_study_presentation';
 import * as migration_20261218_120000_client_logos from './20261218_120000_client_logos';
+import * as migration_20261219_214603_software_catalogue from './20261219_214603_software_catalogue';
+import * as migration_20261219_223341_plans_visits from './20261219_223341_plans_visits';
 
 export const migrations = [
   {
@@ -41,5 +43,15 @@ export const migrations = [
     up: migration_20261218_120000_client_logos.up,
     down: migration_20261218_120000_client_logos.down,
     name: '20261218_120000_client_logos',
+  },
+  {
+    up: migration_20261219_214603_software_catalogue.up,
+    down: migration_20261219_214603_software_catalogue.down,
+    name: '20261219_214603_software_catalogue',
+  },
+  {
+    up: migration_20261219_223341_plans_visits.up,
+    down: migration_20261219_223341_plans_visits.down,
+    name: '20261219_223341_plans_visits'
   },
 ];

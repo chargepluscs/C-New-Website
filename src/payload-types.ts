@@ -76,6 +76,8 @@ export interface Config {
     products: Product;
     'product-categories': ProductCategory;
     brands: Brand;
+    software: Software;
+    'software-categories': SoftwareCategory;
     videos: Video;
     posts: Post;
     'post-categories': PostCategory;
@@ -108,6 +110,9 @@ export interface Config {
       products: 'products';
       subcategories: 'product-categories';
     };
+    'software-categories': {
+      items: 'software';
+    };
   };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
@@ -119,6 +124,8 @@ export interface Config {
     products: ProductsSelect<false> | ProductsSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
+    software: SoftwareSelect<false> | SoftwareSelect<true>;
+    'software-categories': SoftwareCategoriesSelect<false> | SoftwareCategoriesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'post-categories': PostCategoriesSelect<false> | PostCategoriesSelect<true>;
@@ -362,7 +369,11 @@ export interface IntentsBlock {
           | 'refresh'
           | 'languages'
           | 'lock'
-          | 'fileSpreadsheet';
+          | 'fileSpreadsheet'
+          | 'globe'
+          | 'smartphone'
+          | 'code'
+          | 'puzzle';
         /**
          * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
          */
@@ -649,7 +660,11 @@ export interface Industry {
     | 'refresh'
     | 'languages'
     | 'lock'
-    | 'fileSpreadsheet';
+    | 'fileSpreadsheet'
+    | 'globe'
+    | 'smartphone'
+    | 'code'
+    | 'puzzle';
   image?: (number | null) | Media;
   body?: {
     root: {
@@ -737,7 +752,11 @@ export interface Service {
     | 'refresh'
     | 'languages'
     | 'lock'
-    | 'fileSpreadsheet';
+    | 'fileSpreadsheet'
+    | 'globe'
+    | 'smartphone'
+    | 'code'
+    | 'puzzle';
   /**
    * Tile size in the services grid
    */
@@ -746,6 +765,10 @@ export interface Service {
    * Dark tile with bullet points
    */
   featured?: boolean | null;
+  /**
+   * Lists the Software items (by category) on this service page.
+   */
+  showSoftware?: boolean | null;
   /**
    * Short bullets for the services grid (featured tiles) and the page.
    */
@@ -983,6 +1006,10 @@ export interface Guide {
         | 'languages'
         | 'lock'
         | 'fileSpreadsheet'
+        | 'globe'
+        | 'smartphone'
+        | 'code'
+        | 'puzzle'
       )
     | null;
   /**
@@ -1184,7 +1211,11 @@ export interface FeaturesBlock {
           | 'refresh'
           | 'languages'
           | 'lock'
-          | 'fileSpreadsheet';
+          | 'fileSpreadsheet'
+          | 'globe'
+          | 'smartphone'
+          | 'code'
+          | 'puzzle';
         title: string;
         body?: string | null;
         id?: string | null;
@@ -1479,10 +1510,33 @@ export interface Plan {
   id: number;
   name: string;
   /**
+   * Tier label on the card, e.g. "Essential"
+   */
+  tagline?: string | null;
+  /**
    * Who it is for, e.g. "Small offices, up to 15 users"
    */
   audience?: string | null;
+  /**
+   * One sentence on the client this plan is right for (plans page).
+   */
   description?: string | null;
+  /**
+   * Users covered
+   */
+  userLimit?: number | null;
+  /**
+   * Scheduled on-site visits a month
+   */
+  scheduledVisits?: number | null;
+  /**
+   * On-call (emergency) visits a month
+   */
+  onCallVisits?: number | null;
+  /**
+   * Critical (P1) response time, minutes
+   */
+  criticalResponseMinutes?: number | null;
   /**
    * Leave empty to show "Request a quote"
    */
@@ -1496,6 +1550,15 @@ export interface Plan {
    */
   popular?: boolean | null;
   highlights?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What this plan adds over the plan below it (plans page). Leave empty on the first plan.
+   */
+  upgradeReasons?:
     | {
         text: string;
         id?: string | null;
@@ -1689,6 +1752,10 @@ export interface ProductCategory {
         | 'languages'
         | 'lock'
         | 'fileSpreadsheet'
+        | 'globe'
+        | 'smartphone'
+        | 'code'
+        | 'puzzle'
       )
     | null;
   coverImage?: (number | null) | Media;
@@ -1765,6 +1832,182 @@ export interface Brand {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "software".
+ */
+export interface Software {
+  id: number;
+  title: string;
+  /**
+   * One or two sentences. Shown on the card and at the top of the page.
+   */
+  summary: string;
+  category: number | SoftwareCategory;
+  /**
+   * Card and page logo. Empty: the client’s logo, if a client is set.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * For work done for a client (e.g. their website).
+   */
+  client?: (number | null) | Client;
+  /**
+   * Optional https:// link, e.g. the live website.
+   */
+  liveUrl?: string | null;
+  /**
+   * Paste the demo video link from the Charge+ YouTube channel.
+   */
+  videoUrl?: string | null;
+  videoId?: string | null;
+  features?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Optional: linked from the page as "Read the story".
+   */
+  caseStudy?: (number | null) | CaseStudy;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "software-categories".
+ */
+export interface SoftwareCategory {
+  id: number;
+  title: string;
+  /**
+   * One sentence under the category heading.
+   */
+  description?: string | null;
+  icon?:
+    | (
+        | 'boxes'
+        | 'building'
+        | 'cctv'
+        | 'factory'
+        | 'hardHat'
+        | 'headset'
+        | 'lifeBuoy'
+        | 'medical'
+        | 'network'
+        | 'phone'
+        | 'server'
+        | 'shield'
+        | 'shieldCheck'
+        | 'wrench'
+        | 'laptop'
+        | 'cloud'
+        | 'users'
+        | 'award'
+        | 'clock'
+        | 'target'
+        | 'gauge'
+        | 'ticket'
+        | 'clipboardCheck'
+        | 'wallet'
+        | 'refresh'
+        | 'languages'
+        | 'lock'
+        | 'fileSpreadsheet'
+        | 'globe'
+        | 'smartphone'
+        | 'code'
+        | 'puzzle'
+      )
+    | null;
+  items?: {
+    docs?: (number | Software)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Lower numbers are listed first.
+   */
+  order?: number | null;
+  /**
+   * Ticked by the seed script. Replace the content, then untick before launch.
+   */
+  isPlaceholder?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: number;
+  name: string;
+  logo: number | Media;
+  website?: string | null;
+  /**
+   * Show in the logo strip (needs the client’s permission)
+   */
+  showInMarquee?: boolean | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -1909,35 +2152,6 @@ export interface Team {
   bio?: string | null;
   photo?: (number | null) | Media;
   linkedin?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  /**
-   * Lower numbers are listed first.
-   */
-  order?: number | null;
-  /**
-   * Ticked by the seed script. Replace the content, then untick before launch.
-   */
-  isPlaceholder?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "clients".
- */
-export interface Client {
-  id: number;
-  name: string;
-  logo: number | Media;
-  website?: string | null;
-  /**
-   * Show in the logo strip (needs the client’s permission)
-   */
-  showInMarquee?: boolean | null;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
    */
@@ -2204,6 +2418,10 @@ export interface Redirect {
           value: number | Product;
         } | null)
       | ({
+          relationTo: 'software';
+          value: number | Software;
+        } | null)
+      | ({
           relationTo: 'posts';
           value: number | Post;
         } | null);
@@ -2372,6 +2590,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'brands';
         value: number | Brand;
+      } | null)
+    | ({
+        relationTo: 'software';
+        value: number | Software;
+      } | null)
+    | ({
+        relationTo: 'software-categories';
+        value: number | SoftwareCategory;
       } | null)
     | ({
         relationTo: 'videos';
@@ -2912,6 +3138,7 @@ export interface ServicesSelect<T extends boolean = true> {
   icon?: T;
   size?: T;
   featured?: T;
+  showSoftware?: T;
   points?:
     | T
     | {
@@ -3023,12 +3250,23 @@ export interface CaseStudiesSelect<T extends boolean = true> {
  */
 export interface PlansSelect<T extends boolean = true> {
   name?: T;
+  tagline?: T;
   audience?: T;
   description?: T;
+  userLimit?: T;
+  scheduledVisits?: T;
+  onCallVisits?: T;
+  criticalResponseMinutes?: T;
   priceFromEgp?: T;
   priceNote?: T;
   popular?: T;
   highlights?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  upgradeReasons?:
     | T
     | {
         text?: T;
@@ -3151,6 +3389,58 @@ export interface ProductCategoriesSelect<T extends boolean = true> {
 export interface BrandsSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "software_select".
+ */
+export interface SoftwareSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  category?: T;
+  logo?: T;
+  client?: T;
+  liveUrl?: T;
+  videoUrl?: T;
+  videoId?: T;
+  features?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  body?: T;
+  caseStudy?: T;
+  generateSlug?: T;
+  slug?: T;
+  order?: T;
+  isPlaceholder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "software-categories_select".
+ */
+export interface SoftwareCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  icon?: T;
+  items?: T;
   generateSlug?: T;
   slug?: T;
   order?: T;

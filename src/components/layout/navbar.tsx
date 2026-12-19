@@ -9,6 +9,9 @@ import { NavbarClient, type NavGroup, type NavLink } from './navbar-client'
 
 type Item = NonNullable<Header['navItems']>[number]
 
+/** Slug of the service the client portal link is listed under in the Services menu. */
+const PORTAL_AFTER_SERVICE = 'maintenance'
+
 /** Server wrapper: resolves labels and menu data so no message catalogue ships to the browser. */
 export async function Navbar({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: 'Common' })
@@ -20,8 +23,16 @@ export async function Navbar({ locale }: { locale: string }) {
   ])
 
   // "industries" is a retired submenu value (kept in the DB enum): it now renders as a plain link.
-  const submenus: Partial<Record<NonNullable<Item['submenu']>, { label: string; href: string }[]>> = {
-    services: services.map((s) => ({ label: s.title, href: routes.service(s.slug) })),
+  // The client portal sits in the Services menu, just under Hardware & Software Maintenance.
+  const portal: NavLink | null =
+    header?.showClientPortal === false
+      ? null
+      : { label: t('nav.clientPortal'), href: settings.clientPortalUrl, sub: true }
+  const submenus: Partial<Record<NonNullable<Item['submenu']>, NavLink[]>> = {
+    services: services.flatMap((s) => {
+      const link: NavLink = { label: s.title, href: routes.service(s.slug) }
+      return portal && s.slug === PORTAL_AFTER_SERVICE ? [link, portal] : [link]
+    }),
     // Main categories only (hidden ones are not readable by the public); subcategories are on their pages.
     products: categories
       .filter((c) => !c.parent)
@@ -64,11 +75,6 @@ export async function Navbar({ locale }: { locale: string }) {
   return (
     <NavbarClient
       items={items}
-      portal={
-        header?.showClientPortal === false
-          ? null
-          : { label: t('nav.clientPortal'), href: settings.clientPortalUrl }
-      }
       cta={{
         label: header?.cta?.label || t('cta.assessment'),
         href: header?.cta?.href || routes.assessment,

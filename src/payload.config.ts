@@ -34,6 +34,8 @@ import { Products } from './collections/Products'
 import { RateLimits } from './collections/RateLimits'
 import { RecipientEmails } from './collections/RecipientEmails'
 import { Services } from './collections/Services'
+import { Software } from './collections/Software'
+import { SoftwareCategories } from './collections/SoftwareCategories'
 import { Team } from './collections/Team'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
@@ -55,6 +57,7 @@ const publicPath: Record<string, string> = {
   industries: '/industries',
   'case-studies': '/case-studies',
   products: '/products',
+  software: '/software',
   posts: '/insights',
   guides: '/resources',
   jobs: '/careers',
@@ -81,6 +84,8 @@ export default buildConfig({
     Products,
     ProductCategories,
     Brands,
+    Software,
+    SoftwareCategories,
     Videos,
     Posts,
     PostCategories,
@@ -150,7 +155,7 @@ export default buildConfig({
       },
     }),
     redirectsPlugin({
-      collections: ['pages', 'services', 'industries', 'case-studies', 'products', 'posts'],
+      collections: ['pages', 'services', 'industries', 'case-studies', 'products', 'software', 'posts'],
       overrides: {
         admin: { group: 'Settings' },
         access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },

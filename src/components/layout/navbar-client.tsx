@@ -9,7 +9,8 @@ import { Link, useLocale, usePathname } from '@/i18n/navigation'
 import { isExternal } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-export type NavLink = { label: string; href: string }
+/** `sub`: shown indented under the item before it (e.g. Client portal under Maintenance). */
+export type NavLink = { label: string; href: string; sub?: boolean }
 export type NavGroup = NavLink & { allLabel: string; children: NavLink[] }
 
 type Labels = {
@@ -31,12 +32,10 @@ const isGroup = (i: NavLink | NavGroup): i is NavGroup => 'children' in i
  */
 export function NavbarClient({
   items,
-  portal,
   cta,
   labels,
 }: {
   items: (NavLink | NavGroup)[]
-  portal: NavLink | null
   cta: NavLink
   labels: Labels
 }) {
@@ -101,7 +100,7 @@ export function NavbarClient({
             {items.map((item) =>
               isGroup(item) ? (
                 <li key={item.label}>
-                  <Dropdown group={item} />
+                  <Dropdown group={item} external={labels.external} />
                 </li>
               ) : (
                 <li key={item.label}>
@@ -114,16 +113,6 @@ export function NavbarClient({
                 </li>
               ),
             )}
-            {portal ? (
-              <li>
-                <PortalLink
-                  link={portal}
-                  external={labels.external}
-                  className="flex items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white"
-                  iconClassName="size-3.5"
-                />
-              </li>
-            ) : null}
           </ul>
         </nav>
 
@@ -168,6 +157,7 @@ export function NavbarClient({
                   open={openGroup === item.label}
                   onToggle={(next) => setOpenGroup(next ? item.label : null)}
                   onNavigate={closeMobile}
+                  external={labels.external}
                 />
               ) : (
                 <li key={item.label}>
@@ -181,17 +171,6 @@ export function NavbarClient({
                 </li>
               ),
             )}
-            {portal ? (
-              <li>
-                <PortalLink
-                  link={portal}
-                  external={labels.external}
-                  onNavigate={closeMobile}
-                  className="flex items-center gap-1.5 rounded-xl px-4 py-3.5 text-lg font-semibold hover:bg-white/5"
-                  iconClassName="size-4"
-                />
-              </li>
-            ) : null}
           </ul>
         </nav>
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 px-1 pt-4">
@@ -231,7 +210,7 @@ function LocaleSwitch({ labels, className }: { labels: Labels; className?: strin
   )
 }
 
-function Dropdown({ group }: { group: NavGroup }) {
+function Dropdown({ group, external }: { group: NavGroup; external: string }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
@@ -282,13 +261,16 @@ function Dropdown({ group }: { group: NavGroup }) {
         <ul className="w-72 rounded-2xl border border-white/10 bg-forest-950/95 p-2 shadow-2xl backdrop-blur-xl">
           {group.children.map((c) => (
             <li key={c.label}>
-              <Link
-                href={c.href}
-                onClick={() => setOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/5 hover:text-green-400"
-              >
-                {c.label}
-              </Link>
+              <PortalLink
+                link={c}
+                external={external}
+                onNavigate={() => setOpen(false)}
+                className={cn(
+                  'flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/5 hover:text-green-400',
+                  c.sub && 'ms-4 -mt-1 py-2 text-[0.8125rem] text-white/60',
+                )}
+                iconClassName="size-3.5"
+              />
             </li>
           ))}
           <li className="mt-1 border-t border-white/10 pt-1">
@@ -312,11 +294,13 @@ function MobileGroup({
   open,
   onToggle,
   onNavigate,
+  external,
 }: {
   group: NavGroup
   open: boolean
   onToggle: (open: boolean) => void
   onNavigate: () => void
+  external: string
 }) {
   const id = useId()
   // Hover only on devices that have it, so a tap isn't read as hover-then-click.
@@ -342,13 +326,16 @@ function MobileGroup({
       <ul id={id} hidden={!open} className="mb-2 grid grid-cols-1 gap-x-2 ps-4 min-[420px]:grid-cols-2">
         {group.children.map((c) => (
           <li key={c.label}>
-            <Link
-              href={c.href}
-              onClick={onNavigate}
-              className="block rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
-            >
-              {c.label}
-            </Link>
+            <PortalLink
+              link={c}
+              external={external}
+              onNavigate={onNavigate}
+              className={cn(
+                'flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white',
+                c.sub && 'ms-3 text-white/55',
+              )}
+              iconClassName="size-3.5"
+            />
           </li>
         ))}
         <li className="min-[420px]:col-span-2">
@@ -365,7 +352,7 @@ function MobileGroup({
   )
 }
 
-/** Client portal: the real help desk opens in a new tab; the site's own "Coming soon" page doesn't. */
+/** Menu link: external ones (e.g. the real help desk) open in a new tab with an arrow; site pages don't. */
 function PortalLink({
   link,
   external,
@@ -387,7 +374,7 @@ function PortalLink({
     )
   }
   return (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className={className}>
+    <a href={link.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className={className}>
       {link.label}
       <ArrowUpRight aria-hidden className={cn(iconClassName, 'rtl:-scale-x-100')} />
       <span className="sr-only">({external})</span>

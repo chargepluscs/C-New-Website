@@ -31,6 +31,8 @@ import type {
   Redirect,
   Service,
   SiteSetting,
+  Software,
+  SoftwareCategory,
   Team,
   Testimonial,
   Video,
@@ -136,6 +138,19 @@ export const getProduct = cache((slug: string, locale: L) =>
   findBySlug<Product>('products', slug, locale),
 )
 
+/* ------------------------------------------------------------------ Software */
+
+export const getSoftwareCategories = cache((locale: L) =>
+  findAll<SoftwareCategory>('software-categories', locale, { depth: 0 }),
+)
+/** Every software item with its logo, client (and client logo) loaded. */
+export const getSoftwareItems = cache((locale: L) =>
+  findAll<Software>('software', locale, { depth: 2, limit: 0 }),
+)
+export const getSoftware = cache((slug: string, locale: L) =>
+  findBySlug<Software>('software', slug, locale, 2),
+)
+
 /* ------------------------------------------------------------------ Videos */
 
 /** Hand-picked videos (pinned first), with their linked pages as IDs. */
@@ -191,6 +206,7 @@ const collectionPath: Record<string, string> = {
   services: '/services',
   'case-studies': '/case-studies',
   products: '/products',
+  software: '/software',
   posts: '/insights',
 }
 

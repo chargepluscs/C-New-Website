@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { headerCopy } from '@/components/blocks/header-copy'
-import { PlanCard } from '@/components/cards/plan-card'
+import { PlanCard, type PlanCardLabels } from '@/components/cards/plan-card'
 import { ButtonLink } from '@/components/ui/button'
 import { SectionHeader } from '@/components/ui/heading'
 import { Reveal } from '@/components/ui/reveal'
@@ -10,7 +10,39 @@ import { getPlans } from '@/lib/cms'
 import { routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
-import type { PlansBlock } from '@/payload-types'
+import type { Plan, PlansBlock } from '@/payload-types'
+
+type T = (key: string, values?: Record<string, string | number>) => string
+
+/** Card labels for one plan, with its numbers filled in. */
+export function planCardLabels(t: T, p: Plan, locale: string): PlanCardLabels {
+  const num = (n: number) => new Intl.NumberFormat(`${locale}-u-nu-latn`).format(n)
+  const perUser =
+    p.priceFromEgp && p.userLimit
+      ? t('perUser', {
+          currency: t('currency'),
+          amount: num(Math.round(p.priceFromEgp / p.userLimit)),
+          users: num(p.userLimit),
+        })
+      : ''
+  return {
+    popular: t('popular'),
+    from: t('from'),
+    price: t('price'),
+    perMonth: t('perMonth'),
+    currency: t('currency'),
+    cta: t('cta'),
+    visits: t('visits'),
+    visitsDetail: t('visitsDetail'),
+    users: t('users'),
+    usersValue: t('usersValue', { n: num(p.userLimit ?? 0) }),
+    usersDetail: t('usersDetail'),
+    response: t('response'),
+    responseValue: t('responseValue', { n: num(p.criticalResponseMinutes ?? 0) }),
+    responseDetail: t('responseDetail'),
+    perUser,
+  }
+}
 
 export async function PlansTeaser({
   locale,
@@ -43,14 +75,7 @@ export async function PlansTeaser({
               plan={p}
               locale={locale}
               whatsappHref={settings.wa(tw('planMessage', { plan: p.name }))}
-              labels={{
-                popular: t('popular'),
-                from: t('from'),
-                price: t('price'),
-                perMonth: t('perMonth'),
-                currency: t('currency'),
-                cta: t('cta'),
-              }}
+              labels={planCardLabels(t, p, locale)}
             />
           </Reveal>
         ))}

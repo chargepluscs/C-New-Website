@@ -41,8 +41,9 @@ export async function Partners({ locale, block }: { locale: string; block?: Part
         accent={h.accent}
         lede={h.lede}
       />
-      {/* Equal tiles in a centred grid; each logo fits the same box. Partners without a logo show their name. */}
-      <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6 lg:gap-5">
+      {/* Equal tiles, 2 / 3 / 6 a row; a part-filled last row is centred. Each logo fits the same box.
+          Partners without a logo show their name. */}
+      <ul className="mx-auto flex max-w-6xl flex-wrap justify-center gap-4 sm:gap-5">
         {partners.map((p, i) => {
           const media = rel(p.logo)
           const logo = mediaUrl(p.logo, 'thumbnail')
@@ -69,7 +70,7 @@ export async function Partners({ locale, block }: { locale: string; block?: Part
             <li
               key={p.id}
               dir="ltr"
-              className="logo-float"
+              className="logo-float w-[calc((100%-1rem)/2)] sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-6.25rem)/6)]"
               style={{ ['--d' as string]: `${-(i % 6) * 0.9}s` }}
             >
               {p.website ? (
