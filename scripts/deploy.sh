@@ -21,7 +21,12 @@ npm run build
 echo "▸ Assembling bundle"
 BUNDLE=".deploy/$TARGET"
 rm -rf "$BUNDLE" && mkdir -p "$BUNDLE/app" "$BUNDLE/tmp"
-cp -a .next/standalone/. "$BUNDLE/app/"
+# Copy only what the server runs. Next's file tracing pulls the whole project into standalone/
+# (laptop database and backups, media, test.env, deploy/, src, docs), which must never ship.
+for item in server.js package.json .next node_modules; do
+  cp -a ".next/standalone/$item" "$BUNDLE/app/"
+done
+rm -rf "$BUNDLE/app/.next/cache"
 cp -a .next/static "$BUNDLE/app/.next/static"
 cp -a public "$BUNDLE/app/public"
 rm -f "$BUNDLE/app/.env"                     # runtime config comes from cPanel, never from the bundle
@@ -29,7 +34,31 @@ cp scripts/start.cjs "$BUNDLE/start.cjs"
 cp scripts/backup-db.mjs "$BUNDLE/app/backup-db.mjs"   # uses the bundle's node_modules (daily cron)
 printf '{ "name": "chargeplus-web", "private": true }\n' > "$BUNDLE/package.json"
 
+# Last line of defence: refuse to ship databases, env files or keys.
+LEAKS=$(find "$BUNDLE" \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '.env*' -o -name '*.env' \
+  -o -name '*.pem' -o -name 'id_*' \) -not -path '*/node_modules/*' -print)
+if [[ -n "$LEAKS" ]]; then echo "✗ Refusing to deploy, sensitive files in bundle:" >&2; echo "$LEAKS" >&2; exit 1; fi
+
 if [[ "${DRY_RUN:-}" == "1" ]]; then echo "✓ DRY_RUN: bundle ready in $BUNDLE (not uploaded)"; exit 0; fi
+
+# No SSH on the account: PACKAGE=1 writes a tar.gz laid out from the cPanel home folder, to upload
+# and extract through cPanel (File Manager or the cPanel API). Private folders ship at mode 0700.
+if [[ "${PACKAGE:-}" == "1" ]]; then
+  STAGE=".deploy/package-$TARGET"
+  rm -rf "$STAGE" && mkdir -p "$STAGE"
+  cp -a "$BUNDLE" "$STAGE/$REMOTE_APP_ROOT"
+  mkdir -p "$STAGE/chargeplus-data" "$STAGE/chargeplus-media/$TARGET" "$STAGE/chargeplus-backups/$TARGET"
+  chmod 700 "$STAGE/chargeplus-data" "$STAGE/chargeplus-media" "$STAGE/chargeplus-media/$TARGET" \
+    "$STAGE/chargeplus-backups" "$STAGE/chargeplus-backups/$TARGET"
+  chmod 750 "$STAGE/$REMOTE_APP_ROOT"
+  touch "$STAGE/$REMOTE_APP_ROOT/tmp/restart.txt"
+  OUT=".deploy/chargeplus-$TARGET-$(date +%Y%m%d-%H%M).tar.gz"
+  # Name the top folders, never ".": a "./" entry would chmod the cPanel home folder on extract.
+  tar -C "$STAGE" --owner=0 --group=0 -czf "$OUT" "$REMOTE_APP_ROOT" chargeplus-data chargeplus-media chargeplus-backups
+  rm -rf "$STAGE"
+  echo "✓ PACKAGE: $OUT ($(du -h "$OUT" | cut -f1)). Upload to the home folder and extract there."
+  exit 0
+fi
 
 echo "▸ Uploading to $SSH_USER@$SSH_HOST:$REMOTE_APP_ROOT"
 # Leading "/" anchors excludes to the app root: protects cPanel's own node_modules symlink,

@@ -65,7 +65,9 @@ export async function fetchFeed(
   const res = await fetchImpl(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
     signal: AbortSignal.timeout(timeoutMs),
     headers: { accept: 'application/atom+xml' },
-    cache: 'no-store',
+    // Runs while public pages render. 'no-store' would switch an ISR page to dynamic at runtime
+    // and Next answers 500 ("Page changed from static to dynamic"). Hourly, like videos.ts.
+    next: { revalidate: 3600 },
   })
   if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`)
   return parseFeed(await res.text())
