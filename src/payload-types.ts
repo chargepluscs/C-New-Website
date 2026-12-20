@@ -2092,6 +2092,11 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Optional. Paste a video link from the Charge+ YouTube channel: its thumbnail and a link show after the article.
+   */
+  videoUrl?: string | null;
+  videoId?: string | null;
   publishedAt: string;
   readingMinutes?: number | null;
   author?: (number | null) | Team;
@@ -3479,6 +3484,8 @@ export interface PostsSelect<T extends boolean = true> {
   excerpt?: T;
   coverImage?: T;
   body?: T;
+  videoUrl?: T;
+  videoId?: T;
   publishedAt?: T;
   readingMinutes?: T;
   author?: T;

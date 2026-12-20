@@ -225,6 +225,11 @@
         "category": "Surveillance",
         "title": "Buying IP cameras? Seven questions to ask first",
         "excerpt": "Resolution, storage, night vision and who can watch: decide before you drill."
+      },
+      "care-plus-visit": {
+        "category": "Managed IT",
+        "title": "Care+ Visit: every device in your office, serviced every six months",
+        "excerpt": "Twice a year our engineers open, clean and service your whole IT fleet and renew the thermal paste, so your machines stay cool, quiet and fast."
       }
     },
     "guides": {

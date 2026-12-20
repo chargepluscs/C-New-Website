@@ -26,7 +26,8 @@
     "seed:case-studies": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/case-studies-2026-12-19.ts",
     "seed:software": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/software.ts",
     "seed:maintenance": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/maintenance-2026-12-20.ts",
-    "seed:plans": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/plans.ts"
+    "seed:plans": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/plans.ts",
+    "seed:care-visit": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/care-visit.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

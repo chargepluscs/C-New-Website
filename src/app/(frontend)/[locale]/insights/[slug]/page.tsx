@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -7,12 +8,14 @@ import { formatDate, PostCard } from '@/components/cards/post-card'
 import { FinalCta } from '@/components/home/final-cta'
 import { RichText } from '@/components/rich-text'
 import { Section } from '@/components/ui/section'
+import { VideoCard } from '@/components/video/video-card'
 import { Link } from '@/i18n/navigation'
 import { getPost, getPosts, mediaUrl, rel, rels } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { articleSchema } from '@/lib/structured-data'
 import { notFoundOrRedirect } from '@/lib/not-found'
 import { routes } from '@/lib/routes'
+import { watchUrl } from '@/lib/youtube/ids'
 import type { PostCategory, Service, Team } from '@/payload-types'
 
 type Props = { params: Promise<{ locale: string; slug: string }> }
@@ -55,6 +58,7 @@ export default async function InsightPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: 'InsightsPage' })
   const ti = await getTranslations({ locale, namespace: 'Insights' })
   const tc = await getTranslations({ locale, namespace: 'Common' })
+  const tv = await getTranslations({ locale, namespace: 'Videos' })
   const category = rel<PostCategory>(post.category)
   const author = rel<Team>(post.author)
   const services = rels<Service>(post.relatedServices)
@@ -100,6 +104,30 @@ export default async function InsightPage({ params }: Props) {
             </div>
           ) : null}
           <RichText data={post.body} locale={locale} />
+          {post.videoId ? (
+            <section aria-labelledby="post-video" className="mt-14">
+              <h2
+                id="post-video"
+                className="mb-6 text-2xl font-extrabold tracking-tight text-forest-900 rtl:font-bold rtl:tracking-normal"
+              >
+                {t('video')}
+              </h2>
+              <VideoCard
+                video={{ id: post.videoId, title: post.title }}
+                locale={locale}
+                playLabel={tv.raw('play') as string}
+              />
+              <a
+                href={watchUrl(post.videoId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-green-700 hover:text-green-600"
+              >
+                {tv('youtube')}
+                <ExternalLink aria-hidden className="size-4" />
+              </a>
+            </section>
+          ) : null}
           {services.length ? (
             <aside className="mt-14 rounded-3xl border border-slate-200 bg-mint-50 p-7">
               <h2 className="text-sm font-semibold tracking-[0.14em] text-slate-500 uppercase rtl:tracking-normal">

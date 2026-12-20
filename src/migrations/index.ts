@@ -7,6 +7,7 @@ import * as migration_20261217_222846_remove_case_study_presentation from './202
 import * as migration_20261218_120000_client_logos from './20261218_120000_client_logos';
 import * as migration_20261219_214603_software_catalogue from './20261219_214603_software_catalogue';
 import * as migration_20261219_223341_plans_visits from './20261219_223341_plans_visits';
+import * as migration_20261219_225511_post_video from './20261219_225511_post_video';
 import * as migration_20261220_203000_caefs_client from './20261220_203000_caefs_client';
 import * as migration_20261220_210000_caefs_case_study from './20261220_210000_caefs_case_study';
 import * as migration_20261220_214500_caefs_case_study_ar from './20261220_214500_caefs_case_study_ar';
@@ -56,6 +57,11 @@ export const migrations = [
     up: migration_20261219_223341_plans_visits.up,
     down: migration_20261219_223341_plans_visits.down,
     name: '20261219_223341_plans_visits',
+  },
+  {
+    up: migration_20261219_225511_post_video.up,
+    down: migration_20261219_225511_post_video.down,
+    name: '20261219_225511_post_video'
   },
   {
     up: migration_20261220_203000_caefs_client.up,

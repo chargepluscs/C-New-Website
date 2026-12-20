@@ -901,7 +901,74 @@ export const postCategories = [
 const INS = both('Insights')
 type PostId = keyof typeof INS.en.posts
 
-const postExtra: Record<PostId, { category: string; minutes: number; date: string; services: ServiceId[]; body: [unknown[], unknown[]] }> = {
+const postExtra: Record<
+  PostId,
+  {
+    category: string
+    minutes: number
+    date: string
+    services: ServiceId[]
+    body: [unknown[], unknown[]]
+    /** Cover image file (under public/), uploaded to the media library by the seed. */
+    cover?: { file: string; alt: [string, string] }
+    /** Real copy, not a placeholder: indexed by search engines. */
+    real?: boolean
+    /** YouTube link: its thumbnail and a link show after the article. */
+    video?: string
+  }
+> = {
+  'care-plus-visit': {
+    category: 'managed-it',
+    minutes: 3,
+    date: '2026-12-20',
+    services: ['maintenance', 'managed-it'],
+    real: true,
+    video: 'https://www.youtube.com/watch?v=NQWFJlAa3wA',
+    cover: {
+      file: 'public/brand/care-plus-visit-cover.png',
+      alt: ['Care+ Visit logo', 'شعار زيارة Care+'],
+    },
+    body: [
+      [
+        'Every six months, our engineers come to your office and service every device in your IT fleet, not only the one that broke. We call it the Care+ Visit.',
+        { h2: 'Why every six months' },
+        'Dust builds up inside computers, servers and printers faster than most people expect. It clogs fans, vents and heatsinks, and the thermal paste between the processor and its cooler dries out over time. The result is heat: machines slow themselves down to stay safe, fans get loud, and parts wear out early.',
+        { h2: 'What we do on every device' },
+        {
+          ul: [
+            'Open it up and clean the inside: dust removed from fans, heatsinks, vents and power supplies',
+            'Replace the thermal paste on the processor, so heat moves to the cooler again and temperatures stay under control',
+            'Check fans, cables and connectors, and fix anything loose or worn',
+            'Clean the outside: cases, keyboards and screens',
+            'Tell you about any part close to failing, so you replace it on your schedule, not in an emergency',
+          ],
+        },
+        { h2: 'Your whole fleet, not a sample' },
+        'Desktops, laptops, servers and printers: we work through every device on your list, so no machine is left running hot in a corner.',
+        { h2: 'What you get' },
+        'Cooler, quieter and faster machines, fewer surprise breakdowns, and a longer life from the hardware you have already paid for. Care+ Visits are how we look after our clients’ hardware. Talk to us to plan yours.',
+      ],
+      [
+        'كل ستة أشهر يزور مهندسونا مكتبك ويصونون كل جهاز في أسطول أجهزتك، وليس الجهاز المعطّل فقط. نسمّي ذلك زيارة Care+.',
+        { h2: 'لماذا كل ستة أشهر' },
+        'يتراكم الغبار داخل أجهزة الكمبيوتر والخوادم والطابعات أسرع مما يتوقع معظم الناس. فهو يسد المراوح وفتحات التهوية والمشتتات الحرارية، كما يجف المعجون الحراري بين المعالج والمبرّد مع الوقت. والنتيجة حرارة زائدة: تبطئ الأجهزة نفسها لتحمي نفسها، وتعلو أصوات المراوح، وتتلف القطع مبكرًا.',
+        { h2: 'ما نفعله في كل جهاز' },
+        {
+          ul: [
+            'نفتح الجهاز وننظف الداخل: إزالة الغبار من المراوح والمشتتات الحرارية وفتحات التهوية ووحدات الطاقة',
+            'نستبدل المعجون الحراري على المعالج لتنتقل الحرارة إلى المبرّد من جديد وتبقى درجات الحرارة تحت السيطرة',
+            'نفحص المراوح والكابلات والموصلات ونصلح أي شيء مفكوك أو متآكل',
+            'ننظف الخارج: الهيكل ولوحة المفاتيح والشاشة',
+            'نبلغك بأي قطعة قاربت على التلف، لتستبدلها في الوقت الذي يناسبك لا في حالة طوارئ',
+          ],
+        },
+        { h2: 'كل أجهزتك، لا عينة منها' },
+        'أجهزة مكتبية ومحمولة وخوادم وطابعات: نمر على كل جهاز في قائمتك، حتى لا يبقى جهاز يعمل وهو ساخن في أحد الأركان.',
+        { h2: 'ما تحصل عليه' },
+        'أجهزة أبرد وأهدأ وأسرع، وأعطال مفاجئة أقل، وعمر أطول للأجهزة التي دفعت ثمنها بالفعل. زيارات Care+ هي طريقتنا في العناية بأجهزة عملائنا. تواصل معنا لتحديد موعد زيارتك.',
+      ],
+    ],
+  },
   'email-authentication': {
     category: 'security',
     minutes: 5,
@@ -975,8 +1042,11 @@ export const posts = (Object.keys(postExtra) as PostId[]).map((id) => {
     body: brt(x.body[0] as never, x.body[1] as never),
     publishedAt: new Date(`${x.date}T08:00:00Z`).toISOString(),
     readingMinutes: x.minutes,
+    ...(x.video ? { videoUrl: x.video } : {}),
     _category: x.category,
     _services: x.services,
+    _cover: x.cover,
+    _real: Boolean(x.real),
   }
 })
 

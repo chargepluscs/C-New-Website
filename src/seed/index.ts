@@ -122,11 +122,12 @@ async function upload(
   payload: Payload,
   file: { data: Buffer; name: string; mimetype: string },
   alt: { en: string; ar: string },
+  placeholder = true,
 ): Promise<number> {
   const doc = (await payload.create({
     collection: 'media',
     locale: 'en',
-    data: { alt: alt.en, isPlaceholder: true },
+    data: { alt: alt.en, isPlaceholder: placeholder },
     file: { ...file, size: file.data.length },
     context: ctx,
   })) as unknown as Doc
@@ -280,13 +281,29 @@ async function main() {
   /* ---- Insights, guides */
   const postCategoryIds: Record<string, number> = {}
   for (const c of content.postCategories) postCategoryIds[c.slug] = (await createBi(payload, 'post-categories', c)).id
-  for (const { _category, _services, ...p } of content.posts) {
-    await createBi(payload, 'posts', {
-      ...p,
-      _status: 'published',
-      category: postCategoryIds[_category],
-      relatedServices: _services.map((s) => serviceIds[s]),
-    })
+  for (const { _category, _services, _cover, _real, ...p } of content.posts) {
+    // Real posts aren't deleted by a re-run, so add them only once.
+    if (_real && (await payload.count({ collection: 'posts', where: { slug: { equals: p.slug } } })).totalDocs) continue
+    const coverImage = _cover
+      ? await upload(
+          payload,
+          { data: await readFile(path.join(root, _cover.file)), name: path.basename(_cover.file), mimetype: 'image/png' },
+          { en: _cover.alt[0], ar: _cover.alt[1] },
+          !_real,
+        )
+      : undefined
+    await createBi(
+      payload,
+      'posts',
+      {
+        ...p,
+        _status: 'published',
+        coverImage,
+        category: postCategoryIds[_category],
+        relatedServices: _services.map((s) => serviceIds[s]),
+      },
+      !_real,
+    )
   }
   for (const g of content.guides) await createBi(payload, 'guides', g)
   log(`posts: ${content.posts.length}, guides: ${content.guides.length}`)
