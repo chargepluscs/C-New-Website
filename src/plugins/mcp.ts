@@ -12,6 +12,10 @@ import { z } from 'zod/v3'
  * other internal collections aren't exposed at all. See docs/MCP_DATA_ENTRY.md.
  */
 
+type ToolParameters = NonNullable<
+  NonNullable<NonNullable<Parameters<typeof mcpPlugin>[0]['mcp']>['tools']>[number]
+>['parameters']
+
 const edit = { find: true, create: true, update: true, delete: false }
 
 const collections: Partial<Record<CollectionSlug, { description: string; enabled: typeof edit }>> = {
@@ -89,6 +93,7 @@ export const chargePlusMcp = mcpPlugin({
           `Allowed: ${Object.entries(richTextFields)
             .map(([c, f]) => `${c}.${f.join('/')}`)
             .join(', ')}. Call once per language.`,
+        // zod/v3 at runtime; cast because the plugin types against its own nested copy of zod.
         parameters: {
           collection: z.enum(Object.keys(richTextFields) as [string, ...string[]]),
           id: z.union([z.string(), z.number()]).describe('Document ID'),
@@ -96,7 +101,7 @@ export const chargePlusMcp = mcpPlugin({
           locale: z.enum(['en', 'ar']),
           markdown: z.string().describe('Content in Markdown: headings, lists, bold, links'),
           draft: z.boolean().optional().describe('Save as draft (collections with drafts only)'),
-        },
+        } as unknown as ToolParameters,
         handler: async (args, req) => {
           const { collection, id, field, locale, markdown, draft } = args as {
             collection: string
