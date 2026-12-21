@@ -27,7 +27,8 @@
     "seed:software": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/software.ts",
     "seed:maintenance": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/maintenance-2026-12-20.ts",
     "seed:plans": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/plans.ts",
-    "seed:care-visit": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/care-visit.ts"
+    "seed:care-visit": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/care-visit.ts",
+    "seed:fra-fintech": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/fra-fintech.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

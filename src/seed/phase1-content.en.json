@@ -230,6 +230,11 @@
         "category": "Managed IT",
         "title": "Care+ Visit: every device in your office, serviced every six months",
         "excerpt": "Twice a year our engineers open, clean and service your whole IT fleet and renew the thermal paste, so your machines stay cool, quiet and fast."
+      },
+      "fra-fintech-compliance-egypt": {
+        "category": "Security",
+        "title": "FRA compliance for fintech in Egypt: what your technology has to prove",
+        "excerpt": "Law 5 of 2022 and the FRA's 2023 decrees decide what your IT must prove. Here's what the FRA expects, where companies usually fall short, and how Charge+ gets you compliant and audit-ready."
       }
     },
     "guides": {
