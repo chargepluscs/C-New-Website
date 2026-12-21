@@ -46,6 +46,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { YouTubeCache } from './globals/YouTubeCache'
 import { revalidateHooks } from './hooks/revalidate'
 import { migrations } from './migrations'
+import { chargePlusMcp } from './plugins/mcp'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -141,6 +142,7 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
+    chargePlusMcp,
     seoPlugin({
       collections: Object.keys(publicPath).filter((c) => c !== 'guides' && c !== 'jobs'),
       uploadsCollection: 'media',

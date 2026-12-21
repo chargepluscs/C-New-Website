@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -96,6 +97,7 @@ export interface Config {
     'rate-limits': RateLimit;
     'email-verifications': EmailVerification;
     redirects: Redirect;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -144,6 +146,7 @@ export interface Config {
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     'email-verifications': EmailVerificationsSelect<false> | EmailVerificationsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -174,7 +177,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: {
       crmSync: TaskCrmSync;
@@ -187,6 +190,24 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -2436,6 +2457,388 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  pages?: {
+    /**
+     * Allow clients to find pages.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create pages.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update pages.
+     */
+    update?: boolean | null;
+  };
+  services?: {
+    /**
+     * Allow clients to find services.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create services.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update services.
+     */
+    update?: boolean | null;
+  };
+  industries?: {
+    /**
+     * Allow clients to find industries.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create industries.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update industries.
+     */
+    update?: boolean | null;
+  };
+  caseStudies?: {
+    /**
+     * Allow clients to find case-studies.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create case-studies.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update case-studies.
+     */
+    update?: boolean | null;
+  };
+  plans?: {
+    /**
+     * Allow clients to find plans.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create plans.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update plans.
+     */
+    update?: boolean | null;
+  };
+  planFeatures?: {
+    /**
+     * Allow clients to find plan-features.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create plan-features.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update plan-features.
+     */
+    update?: boolean | null;
+  };
+  products?: {
+    /**
+     * Allow clients to find products.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create products.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update products.
+     */
+    update?: boolean | null;
+  };
+  productCategories?: {
+    /**
+     * Allow clients to find product-categories.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create product-categories.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update product-categories.
+     */
+    update?: boolean | null;
+  };
+  brands?: {
+    /**
+     * Allow clients to find brands.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create brands.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update brands.
+     */
+    update?: boolean | null;
+  };
+  software?: {
+    /**
+     * Allow clients to find software.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create software.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update software.
+     */
+    update?: boolean | null;
+  };
+  softwareCategories?: {
+    /**
+     * Allow clients to find software-categories.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create software-categories.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update software-categories.
+     */
+    update?: boolean | null;
+  };
+  videos?: {
+    /**
+     * Allow clients to find videos.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create videos.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update videos.
+     */
+    update?: boolean | null;
+  };
+  posts?: {
+    /**
+     * Allow clients to find posts.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create posts.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update posts.
+     */
+    update?: boolean | null;
+  };
+  postCategories?: {
+    /**
+     * Allow clients to find post-categories.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create post-categories.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update post-categories.
+     */
+    update?: boolean | null;
+  };
+  guides?: {
+    /**
+     * Allow clients to find guides.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create guides.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update guides.
+     */
+    update?: boolean | null;
+  };
+  testimonials?: {
+    /**
+     * Allow clients to find testimonials.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create testimonials.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update testimonials.
+     */
+    update?: boolean | null;
+  };
+  clients?: {
+    /**
+     * Allow clients to find clients.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create clients.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update clients.
+     */
+    update?: boolean | null;
+  };
+  partners?: {
+    /**
+     * Allow clients to find partners.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create partners.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update partners.
+     */
+    update?: boolean | null;
+  };
+  team?: {
+    /**
+     * Allow clients to find team.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create team.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update team.
+     */
+    update?: boolean | null;
+  };
+  faqs?: {
+    /**
+     * Allow clients to find faqs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create faqs.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update faqs.
+     */
+    update?: boolean | null;
+  };
+  jobs?: {
+    /**
+     * Allow clients to find jobs.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create jobs.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update jobs.
+     */
+    update?: boolean | null;
+  };
+  redirects?: {
+    /**
+     * Allow clients to find redirects.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create redirects.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update redirects.
+     */
+    update?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update media.
+     */
+    update?: boolean | null;
+  };
+  header?: {
+    /**
+     * Allow clients to find header global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update header global.
+     */
+    update?: boolean | null;
+  };
+  footer?: {
+    /**
+     * Allow clients to find footer global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update footer global.
+     */
+    update?: boolean | null;
+  };
+  quizConfig?: {
+    /**
+     * Allow clients to find quiz-config global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update quiz-config global.
+     */
+    update?: boolean | null;
+  };
+  'payload-mcp-tool'?: {
+    /**
+     * Write a rich-text field (body, description, challenge, solution, results) from Markdown. Allowed: services.body, case-studies.challenge/solution/results, products.description, software.body, posts.body, jobs.description. Call once per language.
+     */
+    setRichText?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2675,12 +3078,21 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'redirects';
         value: number | Redirect;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -2690,10 +3102,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -3869,6 +4286,204 @@ export interface RedirectsSelect<T extends boolean = true> {
       };
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  pages?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  services?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  industries?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  caseStudies?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  plans?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  planFeatures?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  products?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  productCategories?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  brands?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  software?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  softwareCategories?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  videos?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  posts?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  postCategories?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  guides?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  testimonials?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  clients?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  partners?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  team?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  faqs?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  jobs?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  redirects?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  header?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  footer?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  quizConfig?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  'payload-mcp-tool'?:
+    | T
+    | {
+        setRichText?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
