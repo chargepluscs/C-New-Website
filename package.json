@@ -34,6 +34,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",
+    "@payloadcms/plugin-mcp": "3.94.2",
     "@payloadcms/plugin-redirects": "^3.94.2",
     "@payloadcms/plugin-seo": "^3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",

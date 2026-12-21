@@ -56,6 +56,7 @@ node_modules/
 
 # Local SQLite database (see DATABASE_URL), backups and the old-site export.
 # The full success-story texts (written by hand, EN/AR) are kept in git.
+/backups/
 /data/*
 !/data/old-site/
 /data/old-site/*
