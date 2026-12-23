@@ -96,6 +96,8 @@ export interface Config {
     'recipient-emails': RecipientEmail;
     'rate-limits': RateLimit;
     'email-verifications': EmailVerification;
+    'mcp-connections': McpConnection;
+    'mcp-oauth-grants': McpOauthGrant;
     redirects: Redirect;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
@@ -145,6 +147,8 @@ export interface Config {
     'recipient-emails': RecipientEmailsSelect<false> | RecipientEmailsSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     'email-verifications': EmailVerificationsSelect<false> | EmailVerificationsSelect<true>;
+    'mcp-connections': McpConnectionsSelect<false> | McpConnectionsSelect<true>;
+    'mcp-oauth-grants': McpOauthGrantsSelect<false> | McpOauthGrantsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -2411,6 +2415,43 @@ export interface EmailVerification {
   createdAt: string;
 }
 /**
+ * Claude apps connected to this website by signing in. Delete one to disconnect it immediately.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections".
+ */
+export interface McpConnection {
+  id: number;
+  app: string;
+  user?: (number | null) | User;
+  lastUsedAt?: string | null;
+  /**
+   * Moves forward each time the connection is used.
+   */
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-grants".
+ */
+export interface McpOauthGrant {
+  id: number;
+  hash: string;
+  kind: 'code' | 'access' | 'refresh';
+  clientId: string;
+  expiresAt: string;
+  usedAt?: string | null;
+  connection?: (number | null) | McpConnection;
+  user?: (number | null) | User;
+  app?: string | null;
+  redirectUri?: string | null;
+  codeChallenge?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -4268,6 +4309,36 @@ export interface EmailVerificationsSelect<T extends boolean = true> {
   formId?: T;
   pending?: T;
   recipient?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections_select".
+ */
+export interface McpConnectionsSelect<T extends boolean = true> {
+  app?: T;
+  user?: T;
+  lastUsedAt?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-grants_select".
+ */
+export interface McpOauthGrantsSelect<T extends boolean = true> {
+  hash?: T;
+  kind?: T;
+  clientId?: T;
+  expiresAt?: T;
+  usedAt?: T;
+  connection?: T;
+  user?: T;
+  app?: T;
+  redirectUri?: T;
+  codeChallenge?: T;
   updatedAt?: T;
   createdAt?: T;
 }

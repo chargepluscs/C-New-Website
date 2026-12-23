@@ -20,6 +20,8 @@ import { Industries } from './collections/Industries'
 import { Jobs } from './collections/Jobs'
 import { EmailVerifications } from './collections/EmailVerifications'
 import { Leads } from './collections/Leads'
+import { McpConnections } from './collections/McpConnections'
+import { McpOauthGrants } from './collections/McpOauthGrants'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Partners } from './collections/Partners'
@@ -104,6 +106,8 @@ export default buildConfig({
     RecipientEmails,
     RateLimits,
     EmailVerifications,
+    McpConnections,
+    McpOauthGrants,
   ],
   globals: [Header, Footer, SiteSettings, QuizConfig, YouTubeCache],
   jobs: {

@@ -72,6 +72,16 @@ export function securityHeaderRules() {
   return [
     { source: '/:path*', headers: baseSecurityHeaders() },
     {
+      // Claude's sign-in page (src/lib/mcp-oauth/page.ts sets its own CSP). Claude may open it in a
+      // popup and wait for it to come back, which COOP same-origin would cut off.
+      source: '/api/mcp-oauth/authorize',
+      headers: [
+        { key: 'Cross-Origin-Opener-Policy', value: 'unsafe-none' },
+        { key: 'X-Frame-Options', value: 'DENY' },
+        { key: 'Referrer-Policy', value: 'no-referrer' },
+      ],
+    },
+    {
       source: '/((?!admin|api).*)',
       headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }],
     },

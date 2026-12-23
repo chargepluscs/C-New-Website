@@ -34,6 +34,14 @@ export const Users: CollectionConfig = {
     unlock: isAdmin,
   },
   hooks: {
+    beforeDelete: [
+      // Removing a person also ends their Claude access: connections and API keys.
+      async ({ id, req }) => {
+        const where = { user: { equals: id } }
+        await req.payload.delete({ collection: 'mcp-connections', where, req })
+        await req.payload.delete({ collection: 'payload-mcp-api-keys', where, req })
+      },
+    ],
     beforeChange: [
       // The first account is always an admin, so nobody gets locked out of user management.
       async ({ data, operation, req }) => {
