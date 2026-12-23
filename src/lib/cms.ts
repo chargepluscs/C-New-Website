@@ -28,6 +28,7 @@ import type {
   Post,
   Product,
   ProductCategory,
+  PromoPopup,
   Redirect,
   Service,
   SiteSetting,
@@ -188,7 +189,7 @@ export const getFaqs = cache((locale: L, topic?: string, serviceId?: number) => 
 
 /* ------------------------------------------------------------------ Globals */
 
-const getGlobal = async <T>(slug: 'header' | 'footer' | 'site-settings', locale: L) => {
+const getGlobal = async <T>(slug: 'header' | 'footer' | 'site-settings' | 'promo-popup', locale: L) => {
   const payload = await getPayloadClient()
   return (await payload.findGlobal({ slug, ...base(locale), depth: 1 })) as T
 }
@@ -198,6 +199,7 @@ export const getFooter = cache((locale: L) => getGlobal<Footer>('footer', locale
 export const getSiteSettingsDoc = cache((locale: L) =>
   getGlobal<SiteSetting>('site-settings', locale),
 )
+export const getPromoPopup = cache((locale: L) => getGlobal<PromoPopup>('promo-popup', locale))
 
 /* ------------------------------------------------------------------ Redirects */
 

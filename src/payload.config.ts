@@ -43,6 +43,7 @@ import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
+import { PromoPopup } from './globals/PromoPopup'
 import { QuizConfig } from './globals/QuizConfig'
 import { SiteSettings } from './globals/SiteSettings'
 import { YouTubeCache } from './globals/YouTubeCache'
@@ -109,7 +110,7 @@ export default buildConfig({
     McpConnections,
     McpOauthGrants,
   ],
-  globals: [Header, Footer, SiteSettings, QuizConfig, YouTubeCache],
+  globals: [Header, Footer, SiteSettings, PromoPopup, QuizConfig, YouTubeCache],
   jobs: {
     tasks: [crmSyncTask],
     // Retries leads CP Manager missed (§12.2 Stage 12). Runs inside the long-lived Node server

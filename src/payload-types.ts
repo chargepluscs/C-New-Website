@@ -165,6 +165,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'promo-popup': PromoPopup;
     'quiz-config': QuizConfig;
     'youtube-cache': YoutubeCache;
     'payload-jobs-stats': PayloadJobsStat;
@@ -173,6 +174,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'promo-popup': PromoPopupSelect<false> | PromoPopupSelect<true>;
     'quiz-config': QuizConfigSelect<false> | QuizConfigSelect<true>;
     'youtube-cache': YoutubeCacheSelect<false> | YoutubeCacheSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -4855,6 +4857,65 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * A promotion window that opens when someone visits the website, once per visit. Saving a change shows it again to everyone. Fill in English and Arabic (language switch, top right).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-popup".
+ */
+export interface PromoPopup {
+  id: number;
+  /**
+   * Untick to remove it. The text and image stay here for next time.
+   */
+  enabled?: boolean | null;
+  /**
+   * Optional. A wide picture works best, about 1200 × 675.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Optional small label above the title, e.g. "Limited offer".
+   */
+  badge?: string | null;
+  title?: string | null;
+  text?: string | null;
+  linkType?: ('reference' | 'custom' | 'none') | null;
+  reference?:
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'product-categories';
+        value: number | ProductCategory;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'software';
+        value: number | Software;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null);
+  /**
+   * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+   */
+  url?: string | null;
+  /**
+   * Empty = "Learn more".
+   */
+  buttonLabel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quiz-config".
  */
@@ -5069,6 +5130,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         maxMessagesPerChat?: T;
         retentionDays?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-popup_select".
+ */
+export interface PromoPopupSelect<T extends boolean = true> {
+  enabled?: T;
+  image?: T;
+  badge?: T;
+  title?: T;
+  text?: T;
+  linkType?: T;
+  reference?: T;
+  url?: T;
+  buttonLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
