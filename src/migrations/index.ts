@@ -14,6 +14,7 @@ import * as migration_20261220_214500_caefs_case_study_ar from './20261220_21450
 import * as migration_20261221_161047_mcp_api_keys from './20261221_161047_mcp_api_keys';
 import * as migration_20261221_190000_fra_fintech_insight from './20261221_190000_fra_fintech_insight';
 import * as migration_20261223_163029_mcp_oauth from './20261223_163029_mcp_oauth';
+import * as migration_20261223_170606_mcp_leads from './20261223_170606_mcp_leads';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261223_163029_mcp_oauth.up,
     down: migration_20261223_163029_mcp_oauth.down,
-    name: '20261223_163029_mcp_oauth'
+    name: '20261223_163029_mcp_oauth',
+  },
+  {
+    up: migration_20261223_170606_mcp_leads.up,
+    down: migration_20261223_170606_mcp_leads.down,
+    name: '20261223_170606_mcp_leads'
   },
 ];

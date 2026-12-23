@@ -511,3 +511,31 @@ describe('API keys', () => {
     expect(await works(randomUUID())).toBe(401)
   })
 })
+
+describe('Leads', () => {
+  const find = async (auth: string) =>
+    (await mcp('tools/call', auth, { name: 'findLeads', arguments: { limit: 100, sort: '-createdAt' } })).text()
+
+  it('admins can read them, never change them; editors are not offered them', async () => {
+    const lead = await payload.create({
+      collection: 'leads',
+      data: { name: 'Lead For Claude Test', email: 'lead@test.local', source: 'contact' },
+    })
+    try {
+      const admin = [(await connect('admin')).access_token, await makeKey('admin')]
+      const editor = [(await connect('editor')).access_token, await makeKey('editor')]
+      for (const auth of admin) {
+        const tools = await (await mcp('tools/list', auth)).text()
+        expect(tools).toContain('"findLeads"')
+        expect(tools).not.toMatch(/"(create|update|delete)Leads"/)
+        expect(await find(auth)).toContain('Lead For Claude Test')
+      }
+      for (const auth of editor) {
+        expect(await (await mcp('tools/list', auth)).text()).not.toContain('Leads"')
+        expect(await find(auth)).not.toContain('Lead For Claude Test')
+      }
+    } finally {
+      await payload.delete({ collection: 'leads', id: lead.id })
+    }
+  })
+})

@@ -62,7 +62,7 @@ export function signInPage(args: {
     'Connect to the Charge+ website',
     `<h1>Connect ${esc(args.app)} to the website</h1>
 <p>Sign in with your website admin email and password. Once connected, it can:</p>
-<ul><li>Read website content, including drafts</li><li>Add and edit content as you, within your role</li></ul>
+<ul><li>Read website content, including drafts</li><li>Add and edit content as you, within your role</li><li>Read leads, if you are an admin</li></ul>
 ${args.error ? `<p class="error" role="alert">${esc(args.error)}</p>` : ''}
 <form method="post" action="${AUTHORIZE_PATH}">${hidden}
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required value="${esc(args.email ?? '')}"${args.email ? '' : ' autofocus'}>

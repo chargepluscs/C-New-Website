@@ -2835,6 +2835,12 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  leads?: {
+    /**
+     * Allow clients to find leads.
+     */
+    find?: boolean | null;
+  };
   header?: {
     /**
      * Allow clients to find header global.
@@ -4525,6 +4531,11 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | {
         find?: T;
         update?: T;
+      };
+  leads?:
+    | T
+    | {
+        find?: T;
       };
   header?:
     | T

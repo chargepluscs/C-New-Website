@@ -12,7 +12,8 @@ Code: `src/plugins/mcp.ts` (official `@payloadcms/plugin-mcp`, pinned to the Pay
 |---|---|
 | Find, create and update content: pages, services, industries, case studies, plans, plan features, products, categories, brands, software, videos, insights, guides, testimonials, clients, partners, team, FAQs, jobs, redirects | Delete anything (do it in the admin) |
 | Edit the header, footer and health-check quiz | Upload images or files (upload in the admin under Media, then ask Claude to use them) |
-| Fix image alt text | See or change users, leads, chats, recipient emails or Site Settings |
+| Fix image alt text | Change or delete leads, or show them to anyone but an admin |
+| **Admins only:** read leads (name, contact details, message, status) | See or change users, chats, recipient emails or Site Settings |
 | Write long text (descriptions, articles) from Markdown via the `setRichText` tool | Do anything the person's own role can't do in the admin |
 
 Claude acts as the person who connected it. An **editor** can do through Claude exactly what that
