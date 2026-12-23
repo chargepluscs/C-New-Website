@@ -9,6 +9,7 @@ import { Assistant } from '@/components/assistant/assistant'
 import { AnnouncementBar } from '@/components/layout/announcement-bar'
 import { Footer } from '@/components/layout/footer'
 import { Navbar } from '@/components/layout/navbar'
+import { PromoPopup } from '@/components/layout/promo-popup'
 import { WhatsAppFab } from '@/components/layout/whatsapp-fab'
 import { JsonLd } from '@/components/seo/json-ld'
 import { isRtl, routing } from '@/i18n/routing'
@@ -159,6 +160,7 @@ export default async function LocaleLayout(props: {
         <Footer locale={locale} />
         <WhatsAppFab locale={locale} />
         <Assistant locale={locale} />
+        <PromoPopup locale={locale} />
         <JsonLd data={siteGraph(locale, settings, tm('description'))} />
       </body>
     </html>

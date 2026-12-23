@@ -13,6 +13,9 @@ import * as migration_20261220_210000_caefs_case_study from './20261220_210000_c
 import * as migration_20261220_214500_caefs_case_study_ar from './20261220_214500_caefs_case_study_ar';
 import * as migration_20261221_161047_mcp_api_keys from './20261221_161047_mcp_api_keys';
 import * as migration_20261221_190000_fra_fintech_insight from './20261221_190000_fra_fintech_insight';
+import * as migration_20261223_163029_mcp_oauth from './20261223_163029_mcp_oauth';
+import * as migration_20261223_170606_mcp_leads from './20261223_170606_mcp_leads';
+import * as migration_20261223_230502_promo_popup from './20261223_230502_promo_popup';
 
 export const migrations = [
   {
@@ -83,11 +86,26 @@ export const migrations = [
   {
     up: migration_20261221_161047_mcp_api_keys.up,
     down: migration_20261221_161047_mcp_api_keys.down,
-    name: '20261221_161047_mcp_api_keys'
+    name: '20261221_161047_mcp_api_keys',
   },
   {
     up: migration_20261221_190000_fra_fintech_insight.up,
     down: migration_20261221_190000_fra_fintech_insight.down,
     name: '20261221_190000_fra_fintech_insight',
+  },
+  {
+    up: migration_20261223_163029_mcp_oauth.up,
+    down: migration_20261223_163029_mcp_oauth.down,
+    name: '20261223_163029_mcp_oauth',
+  },
+  {
+    up: migration_20261223_170606_mcp_leads.up,
+    down: migration_20261223_170606_mcp_leads.down,
+    name: '20261223_170606_mcp_leads',
+  },
+  {
+    up: migration_20261223_230502_promo_popup.up,
+    down: migration_20261223_230502_promo_popup.down,
+    name: '20261223_230502_promo_popup'
   },
 ];

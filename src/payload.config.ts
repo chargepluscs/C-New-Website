@@ -20,6 +20,8 @@ import { Industries } from './collections/Industries'
 import { Jobs } from './collections/Jobs'
 import { EmailVerifications } from './collections/EmailVerifications'
 import { Leads } from './collections/Leads'
+import { McpConnections } from './collections/McpConnections'
+import { McpOauthGrants } from './collections/McpOauthGrants'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Partners } from './collections/Partners'
@@ -41,6 +43,7 @@ import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
 import { Footer } from './globals/Footer'
 import { Header } from './globals/Header'
+import { PromoPopup } from './globals/PromoPopup'
 import { QuizConfig } from './globals/QuizConfig'
 import { SiteSettings } from './globals/SiteSettings'
 import { YouTubeCache } from './globals/YouTubeCache'
@@ -104,8 +107,10 @@ export default buildConfig({
     RecipientEmails,
     RateLimits,
     EmailVerifications,
+    McpConnections,
+    McpOauthGrants,
   ],
-  globals: [Header, Footer, SiteSettings, QuizConfig, YouTubeCache],
+  globals: [Header, Footer, SiteSettings, PromoPopup, QuizConfig, YouTubeCache],
   jobs: {
     tasks: [crmSyncTask],
     // Retries leads CP Manager missed (§12.2 Stage 12). Runs inside the long-lived Node server

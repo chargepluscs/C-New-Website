@@ -96,6 +96,8 @@ export interface Config {
     'recipient-emails': RecipientEmail;
     'rate-limits': RateLimit;
     'email-verifications': EmailVerification;
+    'mcp-connections': McpConnection;
+    'mcp-oauth-grants': McpOauthGrant;
     redirects: Redirect;
     'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
@@ -145,6 +147,8 @@ export interface Config {
     'recipient-emails': RecipientEmailsSelect<false> | RecipientEmailsSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     'email-verifications': EmailVerificationsSelect<false> | EmailVerificationsSelect<true>;
+    'mcp-connections': McpConnectionsSelect<false> | McpConnectionsSelect<true>;
+    'mcp-oauth-grants': McpOauthGrantsSelect<false> | McpOauthGrantsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -161,6 +165,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'promo-popup': PromoPopup;
     'quiz-config': QuizConfig;
     'youtube-cache': YoutubeCache;
     'payload-jobs-stats': PayloadJobsStat;
@@ -169,6 +174,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'promo-popup': PromoPopupSelect<false> | PromoPopupSelect<true>;
     'quiz-config': QuizConfigSelect<false> | QuizConfigSelect<true>;
     'youtube-cache': YoutubeCacheSelect<false> | YoutubeCacheSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -2411,6 +2417,43 @@ export interface EmailVerification {
   createdAt: string;
 }
 /**
+ * Claude apps connected to this website by signing in. Delete one to disconnect it immediately.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections".
+ */
+export interface McpConnection {
+  id: number;
+  app: string;
+  user?: (number | null) | User;
+  lastUsedAt?: string | null;
+  /**
+   * Moves forward each time the connection is used.
+   */
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-grants".
+ */
+export interface McpOauthGrant {
+  id: number;
+  hash: string;
+  kind: 'code' | 'access' | 'refresh';
+  clientId: string;
+  expiresAt: string;
+  usedAt?: string | null;
+  connection?: (number | null) | McpConnection;
+  user?: (number | null) | User;
+  app?: string | null;
+  redirectUri?: string | null;
+  codeChallenge?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -2793,6 +2836,12 @@ export interface PayloadMcpApiKey {
      * Allow clients to update media.
      */
     update?: boolean | null;
+  };
+  leads?: {
+    /**
+     * Allow clients to find leads.
+     */
+    find?: boolean | null;
   };
   header?: {
     /**
@@ -4273,6 +4322,36 @@ export interface EmailVerificationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-connections_select".
+ */
+export interface McpConnectionsSelect<T extends boolean = true> {
+  app?: T;
+  user?: T;
+  lastUsedAt?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-oauth-grants_select".
+ */
+export interface McpOauthGrantsSelect<T extends boolean = true> {
+  hash?: T;
+  kind?: T;
+  clientId?: T;
+  expiresAt?: T;
+  usedAt?: T;
+  connection?: T;
+  user?: T;
+  app?: T;
+  redirectUri?: T;
+  codeChallenge?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -4454,6 +4533,11 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
     | {
         find?: T;
         update?: T;
+      };
+  leads?:
+    | T
+    | {
+        find?: T;
       };
   header?:
     | T
@@ -4773,6 +4857,65 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * A promotion window that opens when someone visits the website, once per visit. Saving a change shows it again to everyone. Fill in English and Arabic (language switch, top right).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-popup".
+ */
+export interface PromoPopup {
+  id: number;
+  /**
+   * Untick to remove it. The text and image stay here for next time.
+   */
+  enabled?: boolean | null;
+  /**
+   * Optional. A wide picture works best, about 1200 × 675.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Optional small label above the title, e.g. "Limited offer".
+   */
+  badge?: string | null;
+  title?: string | null;
+  text?: string | null;
+  linkType?: ('reference' | 'custom' | 'none') | null;
+  reference?:
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'product-categories';
+        value: number | ProductCategory;
+      } | null)
+    | ({
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'software';
+        value: number | Software;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null);
+  /**
+   * Internal path without the language, e.g. /plans or /services/network, or a full https:// URL.
+   */
+  url?: string | null;
+  /**
+   * Empty = "Learn more".
+   */
+  buttonLabel?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quiz-config".
  */
@@ -4987,6 +5130,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         maxMessagesPerChat?: T;
         retentionDays?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "promo-popup_select".
+ */
+export interface PromoPopupSelect<T extends boolean = true> {
+  enabled?: T;
+  image?: T;
+  badge?: T;
+  title?: T;
+  text?: T;
+  linkType?: T;
+  reference?: T;
+  url?: T;
+  buttonLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
