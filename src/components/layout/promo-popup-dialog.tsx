@@ -2,12 +2,15 @@
 
 import { X } from 'lucide-react'
 import Image from 'next/image'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { buttonVariants } from '@/components/ui/button'
 import { SmartLink } from '@/components/ui/smart-link'
 import { usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
+
+import { Fireworks, NewYearScene } from './new-year-scene'
+import festive from './new-year-scene.module.css'
 
 const SEEN_KEY = 'cp:promo-seen'
 /** Lets the page appear first, so the visitor sees where they are. */
@@ -24,6 +27,7 @@ export function PromoPopupDialog({
   text,
   image,
   href,
+  newYear,
   labels,
 }: {
   version: string
@@ -32,10 +36,13 @@ export function PromoPopupDialog({
   text: string
   image: { src: string; alt: string } | null
   href: string | null
+  /** Year shown in the New Year design, or null for the standard design. */
+  newYear: number | null
   labels: { button: string; close: string; external: string }
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const [open, setOpen] = useState(false)
   const onTarget = usePathname() === href
 
   useEffect(() => {
@@ -50,6 +57,7 @@ export function PromoPopupDialog({
         // Storage blocked: show it anyway.
       }
       dialog.current?.showModal()
+      setOpen(true)
       // Screen readers start at the title; no focus ring flashes on the close button.
       heading.current?.focus()
     }, DELAY_MS)
@@ -61,12 +69,16 @@ export function PromoPopupDialog({
   return (
     <dialog
       ref={dialog}
+      onClose={() => setOpen(false)}
       onClick={(e) => {
         // Click on the backdrop (outside the panel) closes it.
         if (e.target === dialog.current) close()
       }}
       aria-labelledby="promo-popup-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-forest-950 p-0 text-white shadow-2xl backdrop:bg-forest-950/70 backdrop:backdrop-blur-sm"
+      className={cn(
+        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-white/10 bg-forest-950 p-0 text-white shadow-2xl backdrop:bg-forest-950/70 backdrop:backdrop-blur-sm',
+        newYear && festive.panel,
+      )}
       data-promo-popup
     >
       <div className="relative">
@@ -78,12 +90,22 @@ export function PromoPopupDialog({
           <X aria-hidden className="size-5" />
           <span className="sr-only">{labels.close}</span>
         </button>
-        {image ? (
+        {newYear ? (
+          <>
+            <NewYearScene year={newYear} />
+            <Fireworks active={open} />
+          </>
+        ) : image ? (
           <div className="relative aspect-video bg-forest-900">
             <Image src={image.src} alt={image.alt} fill sizes="(min-width: 560px) 512px, 100vw" className="object-cover" />
           </div>
         ) : null}
-        <div className={cn('p-6 sm:p-8', !image && 'pt-14 sm:pt-14')}>
+        <div
+          className={cn(
+            'relative p-6 sm:p-8',
+            newYear ? cn(festive.rise, 'pt-4 sm:pt-5') : !image && 'pt-14 sm:pt-14',
+          )}
+        >
           {badge ? (
             <p className="mb-3 inline-block rounded-full bg-green-400 px-3 py-1 text-xs font-bold text-forest-950">
               {badge}
@@ -103,7 +125,11 @@ export function PromoPopupDialog({
               href={href}
               onClick={close}
               externalLabel={labels.external}
-              className={cn(buttonVariants({ size: 'lg' }), 'mt-6 h-auto min-h-13 w-full py-3 whitespace-normal')}
+              className={cn(
+                buttonVariants({ size: 'lg' }),
+                'mt-6 h-auto min-h-13 w-full py-3 whitespace-normal',
+                newYear && festive.shine,
+              )}
             >
               {labels.button}
             </SmartLink>

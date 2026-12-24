@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { getPromoPopup, mediaUrl, rel } from '@/lib/cms'
+import { celebratedYear } from '@/lib/new-year'
 import { promoHref } from '@/lib/promo'
 import type { Media, PromoPopup as Promo } from '@/payload-types'
 
@@ -26,6 +27,7 @@ export async function PromoPopup({ locale }: { locale: string }) {
       text={promo.text ?? ''}
       image={image ? { src: image, alt: rel<Media>(promo.image)?.alt ?? '' } : null}
       href={promoHref(promo)}
+      newYear={promo.design === 'new-year' ? celebratedYear() : null}
       labels={{
         button: promo.buttonLabel || t('learnMore'),
         close: t('close'),

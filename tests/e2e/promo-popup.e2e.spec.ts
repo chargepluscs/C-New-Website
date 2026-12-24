@@ -76,6 +76,24 @@ test.describe.serial('Promotion popup', () => {
     })
   }
 
+  test('New Year design: moves, and stays still for reduced motion', async ({ browser, request }) => {
+    expect((await save(request, { design: 'new-year' })).status()).toBe(200)
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      const context = await browser.newContext({ reducedMotion })
+      const page = await context.newPage()
+      await page.goto(`${BASE}/ar`)
+      await expect(popup(page)).toBeVisible()
+      await expect(popup(page).locator('h2')).toHaveText('عرض الشتاء')
+      const picture = () => popup(page).locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+      await page.waitForTimeout(2000)
+      const first = await picture()
+      await page.waitForTimeout(500)
+      expect((await picture()) === first).toBe(reducedMotion === 'reduce')
+      await context.close()
+    }
+    expect((await save(request, { design: 'standard' })).status()).toBe(200)
+  })
+
   test('off: gone from the site', async ({ page, request }) => {
     expect((await save(request, { enabled: false })).status()).toBe(200)
     await page.goto(`${BASE}/en`)

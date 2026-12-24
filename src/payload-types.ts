@@ -4885,6 +4885,10 @@ export interface PromoPopup {
    */
   enabled?: boolean | null;
   /**
+   * New Year shows fireworks and the year rolling over in place of the image. Switch back to Standard after the season.
+   */
+  design?: ('standard' | 'new-year') | null;
+  /**
    * Optional. A wide picture works best, about 1200 × 675.
    */
   image?: (number | null) | Media;
@@ -5156,6 +5160,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  */
 export interface PromoPopupSelect<T extends boolean = true> {
   enabled?: T;
+  design?: T;
   image?: T;
   badge?: T;
   title?: T;

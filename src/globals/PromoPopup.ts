@@ -35,6 +35,19 @@ export const PromoPopup: GlobalConfig = {
       admin: { description: 'Untick to remove it. The text and image stay here for next time.' },
     },
     {
+      name: 'design',
+      type: 'select',
+      defaultValue: 'standard',
+      options: [
+        { label: 'Standard', value: 'standard' },
+        { label: 'New Year (animated)', value: 'new-year' },
+      ],
+      admin: {
+        description:
+          'New Year shows fireworks and the year rolling over in place of the image. Switch back to Standard after the season.',
+      },
+    },
+    {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
