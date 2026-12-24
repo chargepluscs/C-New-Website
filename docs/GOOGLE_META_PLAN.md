@@ -1,6 +1,6 @@
 # Google, Meta and Pixel integration plan
 
-Draft, 2026-12-23. Nothing here is built yet.
+Draft, 2026-12-23. Built so far: the cookie consent banner (Stage 1, 2026-12-24).
 
 ## Goal
 
@@ -18,7 +18,7 @@ Out of scope: social feeds embedded on the site, Messenger chat, TikTok, running
 | Search Console verification | Ready through a build variable |
 | Form, quiz and assistant events | Fire already |
 | WhatsApp and phone click events | **Missing, and WhatsApp is the main call to action** |
-| Cookie consent banner | **Missing** |
+| Cookie consent banner | Built: `src/lib/consent.ts`, `src/components/layout/cookie-banner.tsx`. Loaders must check `getConsent()` and follow `subscribeConsent()` |
 | Ad source saved on the lead (UTM, `gclid`, `fbclid`) | **Missing** |
 | Content Security Policy (CSP) | Blocks Google and Meta scripts until their hosts are added |
 
@@ -63,7 +63,7 @@ Create these under a company-owned login with two admins, not an employee's or a
 
 ### Stage 1. Site foundation (needs no accounts)
 
-- Consent banner in English and Arabic: Accept, Reject, Choose (analytics / marketing). Equal-weight buttons, and a "Cookie settings" link in the footer.
+- [x] Consent banner in English and Arabic: Accept, Reject, Choose (analytics / marketing). Equal-weight buttons, and a "Cookie settings" link in the footer.
 - Read consent in the browser only. Pages are cached, so the server must not vary them by cookie.
 - Add WhatsApp, phone and content-view events; stop counting dropped bots.
 - Save first and last source, UTM values, `gclid`, `gbraid`, `wbraid`, `fbclid`, landing page and marketing consent on each lead. Keep ad identifiers in browser storage only after marketing consent.
@@ -74,6 +74,7 @@ Create these under a company-owned login with two admins, not an employee's or a
 
 ### Stage 2. Google
 
+- When consent is withdrawn, remove the cookies the tools have set and reload, so nothing keeps running.
 - Load GTM after consent, with the four consent signals set to denied first, then updated.
 - Configure GA4, the conversion linker and the Google Ads lead conversion in GTM.
 - Add Google's hosts to the CSP, including `www.google.com.eg`. Avoid Custom JavaScript variables in GTM: they need `unsafe-eval`, which we should not allow.

@@ -258,6 +258,7 @@
     "address": "34 Dr. Naguib Mahfouz St., Nasr City, Cairo, Egypt",
     "rights": "© {year} Charge+. All rights reserved.",
     "privacy": "Privacy",
+    "cookies": "Cookie settings",
     "terms": "Terms",
     "social": "Charge+ on social media"
   },
@@ -956,6 +957,29 @@
       "testing": "Testing",
       "partsIn": "Parts in",
       "warranty": "Every repair under warranty"
+    }
+  },
+  "Cookies": {
+    "title": "Your cookie choices",
+    "body": "We use a few cookies to make this site work. With your permission, we may also use cookies to measure visits and improve our ads.",
+    "privacy": "Privacy policy",
+    "accept": "Accept all",
+    "reject": "Reject all",
+    "choose": "Let me choose",
+    "save": "Save my choices",
+    "close": "Close cookie settings",
+    "alwaysOn": "Always on",
+    "necessary": {
+      "title": "Necessary",
+      "text": "Remember your language, your confirmed email and this choice, and protect our forms from spam. YouTube may set its own cookies when you play a video."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "text": "Show us which pages people use, so we can improve them."
+    },
+    "marketing": {
+      "title": "Marketing",
+      "text": "Tell us which ads bring people here, and help us show relevant ads on other sites."
     }
   }
 }

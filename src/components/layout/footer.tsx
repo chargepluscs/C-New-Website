@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 
 import { Logo } from '@/components/brand/logo'
 import { socialIcons, socialLabels, WhatsAppIcon } from '@/components/icons/social'
+import { CookieSettingsButton } from '@/components/layout/cookie-settings-button'
 import { Container } from '@/components/ui/container'
 import { SmartLink } from '@/components/ui/smart-link'
 import { Link } from '@/i18n/navigation'
@@ -166,14 +167,16 @@ export async function Footer({ locale }: { locale: string }) {
       </Container>
 
       <div className="border-t border-white/10">
-        <Container className="flex flex-col items-center justify-between gap-4 py-6 pb-24 text-xs text-white/60 sm:flex-row sm:pb-6">
+        <Container className="flex flex-col items-center justify-between gap-4 py-6 pb-40 text-xs text-white/60 sm:flex-row sm:pb-6">
           <p>{t('rights', { year: new Date().getFullYear() })}</p>
-          <div className="flex items-center gap-5">
+          {/* Clear of the floating WhatsApp and chat buttons: space below on phones, beside on desktop. */}
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:me-16 2xl:me-0">
             {legal.map((l) => (
               <SmartLink key={l.href} href={l.href} className="hover:text-white">
                 {l.label}
               </SmartLink>
             ))}
+            <CookieSettingsButton label={t('cookies')} className="cursor-pointer hover:text-white" />
             <Link
               href="/"
               locale={other}

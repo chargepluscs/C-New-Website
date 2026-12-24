@@ -381,7 +381,7 @@ export function AssistantChat({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={labels.open}
-        className={`group fixed end-4 bottom-[calc(5.25rem+var(--cp-fab-lift,0px))] z-40 flex h-14 items-center gap-2.5 rounded-full bg-forest-900 ps-4 pe-5 text-white shadow-[0_12px_32px_-8px_rgb(0_224_112/0.6)] ring-1 ring-green-400/50 transition-all duration-300 hover:-translate-y-0.5 hover:bg-forest-800 focus-visible:outline-white sm:end-6 sm:bottom-[calc(5.75rem+var(--cp-fab-lift,0px))] ${open ? 'pointer-events-none translate-y-2 opacity-0' : ''}`}
+        className={`group fixed end-4 bottom-[calc(5.25rem+max(var(--cp-fab-lift,0px),var(--cp-consent-lift,0px)))] z-40 flex h-14 items-center gap-2.5 rounded-full bg-forest-900 ps-4 pe-5 text-white shadow-[0_12px_32px_-8px_rgb(0_224_112/0.6)] ring-1 ring-green-400/50 transition-all duration-300 hover:-translate-y-0.5 hover:bg-forest-800 focus-visible:outline-white sm:end-6 sm:bottom-[calc(5.75rem+max(var(--cp-fab-lift,0px),var(--cp-consent-lift,0px)))] ${open ? 'pointer-events-none translate-y-2 opacity-0' : ''}`}
       >
         <span className="grid size-8 place-items-center rounded-full bg-green-400 text-forest-950">
           <Sparkles className="size-[1.15rem] transition-transform group-hover:rotate-12" aria-hidden />

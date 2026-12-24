@@ -7,6 +7,7 @@ import React from 'react'
 
 import { Assistant } from '@/components/assistant/assistant'
 import { AnnouncementBar } from '@/components/layout/announcement-bar'
+import { CookieConsent } from '@/components/layout/cookie-consent'
 import { Footer } from '@/components/layout/footer'
 import { Navbar } from '@/components/layout/navbar'
 import { PromoPopup } from '@/components/layout/promo-popup'
@@ -152,6 +153,7 @@ export default async function LocaleLayout(props: {
         </a>
         {/* Labels are resolved on the server and passed as props, and client navigation reads the
             locale from the URL (src/i18n/link.tsx), so no NextIntlClientProvider is needed. */}
+        <CookieConsent locale={locale} />
         <AnnouncementBar locale={locale} />
         <Navbar locale={locale} />
         <main id="main" tabIndex={-1} className="outline-none">

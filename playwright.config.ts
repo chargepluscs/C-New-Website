@@ -26,6 +26,24 @@ export default defineConfig({
     /* Base URL to use in actions like `await page.goto('/')`. */
     // baseURL: 'http://localhost:3000',
 
+    // Visitors who already answered the cookie banner, so it covers nothing a spec clicks on.
+    // cookie-consent.e2e.spec.ts starts without this cookie.
+    storageState: {
+      cookies: [
+        {
+          name: 'cp_consent',
+          value: '1.a0.m0',
+          domain: 'localhost',
+          path: '/',
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: 'Lax',
+        },
+      ],
+      origins: [],
+    },
+
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
