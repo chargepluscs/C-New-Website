@@ -9,8 +9,7 @@ import { Link, useLocale, usePathname } from '@/i18n/navigation'
 import { isExternal } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-/** `sub`: shown indented under the item before it (e.g. Client portal under Maintenance). */
-export type NavLink = { label: string; href: string; sub?: boolean }
+export type NavLink = { label: string; href: string }
 export type NavGroup = NavLink & { allLabel: string; children: NavLink[] }
 
 type Labels = {
@@ -265,10 +264,7 @@ function Dropdown({ group, external }: { group: NavGroup; external: string }) {
                 link={c}
                 external={external}
                 onNavigate={() => setOpen(false)}
-                className={cn(
-                  'flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/5 hover:text-green-400',
-                  c.sub && 'ms-4 -mt-1 py-2 text-[0.8125rem] text-white/60',
-                )}
+                className="flex items-center gap-1 rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/5 hover:text-green-400"
                 iconClassName="size-3.5"
               />
             </li>
@@ -330,10 +326,7 @@ function MobileGroup({
               link={c}
               external={external}
               onNavigate={onNavigate}
-              className={cn(
-                'flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white',
-                c.sub && 'ms-3 text-white/55',
-              )}
+              className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/5 hover:text-white"
               iconClassName="size-3.5"
             />
           </li>

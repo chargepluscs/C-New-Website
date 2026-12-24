@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
@@ -5,6 +6,7 @@ import { FaqSection } from '@/components/blocks/faq'
 import { PageHero } from '@/components/blocks/page-hero'
 import { JsonLd } from '@/components/seo/json-ld'
 import { WhatsAppButton } from '@/components/blocks/whatsapp-button'
+import { ButtonAnchor, ButtonLink } from '@/components/ui/button'
 import { getKitLabels } from '@/components/forms/labels'
 import {
   ServiceRequestButton,
@@ -23,7 +25,7 @@ import { Link } from '@/i18n/navigation'
 import { getCaseStudies, getFaqs, getService, getServices, rels } from '@/lib/cms'
 import { pageMetadata } from '@/lib/metadata'
 import { notFoundOrRedirect } from '@/lib/not-found'
-import { routes } from '@/lib/routes'
+import { isExternal, routes } from '@/lib/routes'
 import { getSettings } from '@/lib/settings'
 import { absoluteUrl } from '@/lib/site'
 import { serviceSchema } from '@/lib/structured-data'
@@ -89,6 +91,14 @@ export default async function ServicePage({ params }: Props) {
     url: absoluteUrl(`/${locale}${routes.service(slug)}`),
   })
 
+  // Hardware & Software Maintenance clients log tickets in the client portal, so that page offers it in WhatsApp's place.
+  const contactButton =
+    slug === PORTAL_SERVICE ? (
+      <PortalButton href={settings.clientPortalUrl} label={tc('nav.clientPortal')} />
+    ) : (
+      <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
+    )
+
   return (
     <>
       <JsonLd
@@ -112,7 +122,7 @@ export default async function ServicePage({ params }: Props) {
         actions={
           <>
             <ServiceRequestButton label={requestLabels.button} />
-            <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
+            {contactButton}
           </>
         }
         aside={<ServiceDemo slug={service.slug} icon={service.icon} locale={locale} />}
@@ -164,7 +174,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
           <div className="flex flex-wrap gap-3">
             <ServiceRequestButton label={requestLabels.button} />
-            <WhatsAppButton href={settings.wa(message)} label={tc('cta.whatsapp')} />
+            {contactButton}
           </div>
         </div>
       </Section>
@@ -205,5 +215,22 @@ export default async function ServicePage({ params }: Props) {
         whatsappHref={settings.wa(message)}
       />
     </>
+  )
+}
+
+/** Slug of the service whose page shows the client portal button instead of WhatsApp. */
+const PORTAL_SERVICE = 'maintenance'
+
+/** Client portal button: the real help desk opens in a new tab; the "Coming soon" page doesn't. */
+function PortalButton({ href, label }: { href: string; label: string }) {
+  return isExternal(href) ? (
+    <ButtonAnchor href={href} variant="outline" size="lg">
+      {label}
+      <ArrowUpRight aria-hidden className="rtl:-scale-x-100" />
+    </ButtonAnchor>
+  ) : (
+    <ButtonLink href={href} variant="outline" size="lg">
+      {label}
+    </ButtonLink>
   )
 }
