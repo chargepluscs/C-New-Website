@@ -105,7 +105,7 @@ export function NavbarClient({
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="block rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white"
+                    className="block rounded-full px-2 py-2 text-sm whitespace-nowrap xl:px-3 text-white/80 transition hover:bg-white/10 hover:text-white"
                   >
                     {item.label}
                   </Link>
@@ -248,7 +248,7 @@ function Dropdown({ group, external }: { group: NavGroup; external: string }) {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/80 transition hover:bg-white/10 hover:text-white aria-expanded:bg-white/10 aria-expanded:text-white"
+        className="flex items-center gap-1 rounded-full px-2 py-2 text-sm whitespace-nowrap xl:px-3 text-white/80 transition hover:bg-white/10 hover:text-white aria-expanded:bg-white/10 aria-expanded:text-white"
       >
         {group.label}
         <ChevronDown

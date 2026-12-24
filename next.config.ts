@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle (server.js + traced node_modules) for cPanel / Passenger.
   output: 'standalone',
   poweredByHeader: false,
+  // Pages render on the server, not at build time, so bake this in: otherwise production would send
+  // `noindex` unless cPanel also had the variable.
+  env: { SITE_INDEXABLE: process.env.SITE_INDEXABLE === 'true' ? 'true' : 'false' },
   // `next dev` only: let other computers on the office network open the dev server by IP
   // (e.g. http://192.168.1.55:3000). Without this Next blocks its dev scripts for any host but
   // localhost, React never starts, and every scroll-reveal section stays invisible.

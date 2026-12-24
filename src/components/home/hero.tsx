@@ -43,7 +43,7 @@ export async function Hero({ locale, block }: { locale: string; block?: HeroBloc
             {prefix ? (
               <span
                 aria-hidden
-                className="font-serif text-[0.8em] font-normal text-white/75 normal-case italic"
+                className="font-serif text-[0.8em] font-normal text-white/75 normal-case italic rtl:font-arabic rtl:not-italic"
               >
                 {prefix}
               </span>
