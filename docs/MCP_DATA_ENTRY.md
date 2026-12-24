@@ -11,7 +11,7 @@ Code: `src/plugins/mcp.ts` (official `@payloadcms/plugin-mcp`, pinned to the Pay
 | Can | Can't |
 |---|---|
 | Find, create and update content: pages, services, industries, case studies, plans, plan features, products, categories, brands, software, videos, insights, guides, testimonials, clients, partners, team, FAQs, jobs, redirects | Delete anything (do it in the admin) |
-| Edit the header, footer and health-check quiz | Upload images or files (upload in the admin under Media, then ask Claude to use them) |
+| Edit the header, footer, health-check quiz and promotion popup | Upload images or files (upload in the admin under Media, then ask Claude to use them) |
 | Fix image alt text | Change or delete leads, or show them to anyone but an admin |
 | **Admins only:** read leads (name, contact details, message, status) | See or change users, chats, recipient emails or Site Settings |
 | Write long text (descriptions, articles) from Markdown via the `setRichText` tool | Do anything the person's own role can't do in the admin |
@@ -65,6 +65,7 @@ claude mcp add --transport http chargeplus-cms https://chargepluscs.com/api/mcp 
 - "Add an FAQ under Managed IT: 'Do you support Mac?' Answer: yes, macOS and Windows. Arabic too."
 - "Create a draft insight about phishing for SMEs, ~400 words, English and Arabic."
 - "Which products have no Arabic description?"
+- "Prepare a promotion popup: 10% off cameras until 31 March. Don't show it yet."
 - "Add a redirect from /en/old-cameras to /en/products?category=cameras."
 
 ## Operations notes

@@ -539,3 +539,48 @@ describe('Leads', () => {
     }
   })
 })
+
+describe('Promotion popup', () => {
+  it('can be prepared in both languages while switched off', async () => {
+    const auth = (await connect('editor')).access_token
+    const call = async (name: string, args: Record<string, unknown>) =>
+      (await mcp('tools/call', auth, { name, arguments: args })).text()
+    const before = await payload.findGlobal({ slug: 'promo-popup', locale: 'all', depth: 0 })
+    try {
+      await call('updatePromoPopup', {
+        locale: 'en',
+        enabled: false,
+        title: 'Offer for tests',
+        linkType: 'custom',
+        url: '/plans',
+        buttonLabel: 'See the plans',
+      })
+      await call('updatePromoPopup', { locale: 'ar', title: 'عرض للاختبار', buttonLabel: 'الباقات' })
+
+      const saved = await payload.findGlobal({ slug: 'promo-popup', locale: 'all', depth: 0 })
+      expect(saved).toMatchObject({
+        enabled: false,
+        title: { en: 'Offer for tests', ar: 'عرض للاختبار' },
+        buttonLabel: { en: 'See the plans', ar: 'الباقات' },
+        linkType: 'custom',
+        url: '/plans',
+      })
+      expect(await call('findPromoPopup', { locale: 'en' })).toContain('Offer for tests')
+    } finally {
+      for (const locale of ['en', 'ar'] as const) {
+        const text = (field: unknown) => (field as Record<string, string> | null | undefined)?.[locale] ?? null
+        await payload.updateGlobal({
+          slug: 'promo-popup',
+          locale,
+          data: {
+            enabled: before.enabled,
+            linkType: before.linkType,
+            url: before.url,
+            title: text(before.title),
+            buttonLabel: text(before.buttonLabel),
+          },
+        })
+      }
+    }
+  })
+})

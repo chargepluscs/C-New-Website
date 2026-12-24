@@ -16,6 +16,7 @@ import * as migration_20261221_190000_fra_fintech_insight from './20261221_19000
 import * as migration_20261223_163029_mcp_oauth from './20261223_163029_mcp_oauth';
 import * as migration_20261223_170606_mcp_leads from './20261223_170606_mcp_leads';
 import * as migration_20261223_230502_promo_popup from './20261223_230502_promo_popup';
+import * as migration_20261224_124532_mcp_promo_popup from './20261224_124532_mcp_promo_popup';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261223_230502_promo_popup.up,
     down: migration_20261223_230502_promo_popup.down,
-    name: '20261223_230502_promo_popup'
+    name: '20261223_230502_promo_popup',
+  },
+  {
+    up: migration_20261224_124532_mcp_promo_popup.up,
+    down: migration_20261224_124532_mcp_promo_popup.down,
+    name: '20261224_124532_mcp_promo_popup'
   },
 ];

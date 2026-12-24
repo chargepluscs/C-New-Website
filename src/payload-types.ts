@@ -2873,6 +2873,16 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  promoPopup?: {
+    /**
+     * Allow clients to find promo-popup global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update promo-popup global.
+     */
+    update?: boolean | null;
+  };
   'payload-mcp-tool'?: {
     /**
      * Write a rich-text field (body, description, challenge, solution, results) from Markdown. Allowed: services.body, case-studies.challenge/solution/results, products.description, software.body, posts.body, jobs.description. Call once per language.
@@ -4552,6 +4562,12 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         update?: T;
       };
   quizConfig?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  promoPopup?:
     | T
     | {
         find?: T;
