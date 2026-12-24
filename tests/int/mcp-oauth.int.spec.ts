@@ -2,17 +2,20 @@
 import { createHash, randomBytes, randomUUID } from 'crypto'
 
 import { getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { GET as protectedResource } from '@/app/.well-known/oauth-protected-resource/[[...path]]/route'
 import { GET as serverInfo } from '@/app/.well-known/oauth-authorization-server/route'
-import { POST as payloadPost } from '@/app/(payload)/api/[...slug]/route'
+import { POST as mcpPost } from '@/app/api/mcp/route'
 import { GET as authorizeGet, POST as authorizePost } from '@/app/api/mcp-oauth/authorize/route'
 import { POST as registerPost } from '@/app/api/mcp-oauth/register/route'
 import { POST as tokenPost } from '@/app/api/mcp-oauth/token/route'
 import { createClient, readClient, redirectMatches } from '@/lib/mcp-oauth/clients'
 import { issuer, mcpUrl } from '@/lib/mcp-oauth/config'
 import config from '@/payload.config'
+
+const { revalidatePath } = vi.hoisted(() => ({ revalidatePath: vi.fn() }))
+vi.mock('next/cache', async (original) => ({ ...(await original<object>()), revalidatePath }))
 
 /** Signing in to the MCP endpoint from Claude: the whole flow and the ways it must refuse. */
 
@@ -98,7 +101,7 @@ const token = (params: Record<string, string>) =>
   )
 
 const mcp = (method: string, auth?: string, params: unknown = {}) =>
-  payloadPost(
+  mcpPost(
     new Request(mcpUrl(), {
       method: 'POST',
       headers: {
@@ -108,7 +111,6 @@ const mcp = (method: string, auth?: string, params: unknown = {}) =>
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     }),
-    { params: Promise.resolve({ slug: ['mcp'] }) },
   )
 
 const back = (res: Response) => new URL(res.headers.get('location')!).searchParams
@@ -582,5 +584,17 @@ describe('Promotion popup', () => {
         })
       }
     }
+  })
+
+  it('asks for the page refresh before the response is returned', async () => {
+    // Next.js drops a revalidatePath call made after the route handler has returned.
+    const auth = (await connect('editor')).access_token
+    revalidatePath.mockClear()
+    const res = await mcp('tools/call', auth, {
+      name: 'updatePromoPopup',
+      arguments: { locale: 'en', enabled: false },
+    })
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout')
+    expect(await res.text()).toContain('updated successfully')
   })
 })
